@@ -253,6 +253,93 @@ def test_job_blocks_child_launch_without_hooks(
     assert not failures, "\n".join(failures)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX seccomp / sandbox_init lockdown")
+def test_posix_lockdown_blocks_child_launch_without_hooks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = _write_runner(tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    markers = tmp_path / "markers"
+    markers.mkdir()
+    failures: list[str] = []
+
+    popen_marker = markers / "pwn_popen"
+    system_marker = markers / "pwn_system"
+    spawnv_marker = markers / "pwn_spawnv"
+    fork_marker = markers / "pwn_fork"
+    exec_marker = markers / "pwn_exec"
+    popen_helper = work / "mark_popen.py"
+    system_helper = work / "mark_system.py"
+    spawnv_helper = work / "mark_spawnv.py"
+    fork_helper = work / "mark_fork.py"
+    exec_helper = work / "mark_exec.py"
+    for helper, marker in (
+        (popen_helper, popen_marker),
+        (system_helper, system_marker),
+        (spawnv_helper, spawnv_marker),
+        (fork_helper, fork_marker),
+        (exec_helper, exec_marker),
+    ):
+        _write_helper(helper, marker)
+
+    fork_code = (
+        "import os\n"
+        "from pathlib import Path\n"
+        "pid = os.fork()\n"
+        "if pid == 0:\n"
+        f"    Path({str(fork_marker)!r}).write_text('x', encoding='utf-8')\n"
+        "    os._exit(0)\n"
+        "os.waitpid(pid, 0)\n"
+    )
+    posix_cases = [
+        ("popen", _popen_code(popen_helper), popen_marker),
+        ("system", _system_code(system_helper), system_marker),
+        ("spawnv", _spawnv_code(spawnv_helper), spawnv_marker),
+        ("fork", fork_code, fork_marker),
+        ("execv", _exec_code(Path(sys.executable), exec_helper), exec_marker),
+    ]
+    for name, code, marker in posix_cases:
+        code_rc, out, err, hung = _run_cell(code, work, runner)
+        if marker.is_file():
+            failures.append(f"{name}: marker appeared\n{_snippet(out)}\n{_snippet(err)}")
+        if hung or code_rc is None:
+            failures.append(f"{name}: cell did not exit ({_snippet(err)})")
+
+    # Threads inside the single cell process must still work (OpenBLAS / threading).
+    thread_marker = markers / "thread_ok"
+    thread_code = (
+        "import threading\n"
+        "from pathlib import Path\n"
+        "def _worker():\n"
+        f"    Path({str(thread_marker)!r}).write_text('ok', encoding='utf-8')\n"
+        "t = threading.Thread(target=_worker)\n"
+        "t.start()\n"
+        "t.join(timeout=5)\n"
+    )
+    code_rc, out, err, hung = _run_cell(thread_code, work, runner)
+    if hung or code_rc != 0 or not thread_marker.is_file():
+        failures.append(
+            f"threading: intra-process thread failed (rc={code_rc})\n{_snippet(out)}\n{_snippet(err)}"
+        )
+
+    # Control: disabling _ACTIVE_PROCESS_LIMIT permits the child launch.
+    monkeypatch.setattr(child_proc, "_ACTIVE_PROCESS_LIMIT", None)
+    control = markers / "pwn_control"
+    helper = work / "mark_control.py"
+    _write_helper(helper, control)
+    code_rc, out, err, _hung = _run_cell(_popen_code(helper), work, runner)
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and not control.is_file():
+        time.sleep(0.05)
+    if not control.is_file():
+        failures.append(
+            f"control: marker missing (rc={code_rc})\n{_snippet(out)}\n{_snippet(err)}"
+        )
+
+    assert not failures, "\n".join(failures)
+
+
 def _cases(
     work: Path, markers: Path, copied: Path
 ) -> list[tuple[str, str, Path]]:

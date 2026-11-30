@@ -54,11 +54,11 @@ runs as you, with full access, after you allow it.
 Be clear on this: the sandbox stops mistakes and ordinary code. It is not a
 security boundary against code written to escape it.
 
-Enforced by Windows (a job object around the process):
+Enforced by the operating system (a Windows job object, Linux seccomp-BPF, or macOS sandbox profile):
 
-- Only one process. Starting a second process fails.
-- The 2 GB memory cap and the 130 second CPU cap.
-- The process dies if Arelis stops waiting for it or closes.
+- Only one process. Starting a second process (`fork`, `vfork`, `clone`, `execve`, `posix_spawn`, or `CreateProcess`) fails at the kernel level.
+- On Windows, the 2 GB memory cap, the 130 second CPU cap, and automatic termination if Arelis stops waiting for the process or closes.
+- On Linux and macOS, the 130 second CPU cap via `RLIMIT_CPU`.
 
 Enforced by Arelis:
 
@@ -85,9 +85,7 @@ Best effort (a Python audit hook inside the sandboxed process):
   uses them internally. Listening on every interface (empty host,
   `0.0.0.0`, or `::`) is refused.
 
-On macOS and Linux there is no job object: the memory cap is not applied,
-the CPU cap uses the system limit, and the program guard is the audit hook
-plus the `fork_exec` patch above.
+On macOS and Linux there is no Windows job object, so the 2 GB memory cap is not applied at the kernel level, while the CPU cap uses `RLIMIT_CPU` and process creation is blocked at the kernel level (seccomp-BPF on Linux, `sandbox_init` on macOS) in addition to the audit hook and `fork_exec` patch above.
 
 ## Not in this version yet
 
