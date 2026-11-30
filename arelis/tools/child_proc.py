@@ -96,7 +96,7 @@ _THREAD_SUSPEND_RESUME = 0x0002
 # on Linux (seccomp-BPF) and macOS (sandbox_init) before the runner script runs.
 # Gated by _ACTIVE_PROCESS_LIMIT so tests can verify the control path.
 _POSIX_LOCKDOWN_BOOTSTRAP = """\
-import ctypes, os, platform, runpy, sys
+import ctypes, os, platform, sys
 
 def _lock_linux():
     mach = platform.machine().lower()
@@ -124,7 +124,8 @@ def _lock_linux():
         ]
 
     ALLOW = 0x7FFF0000
-    ERRNO = 0x00050001
+    ERRNO_ENOSYS = 0x00050026
+    ERRNO_EPERM = 0x00050001
     insns = [
         _Insn(0x20, 0, 0, 4),
         _Insn(0x15, 0, 11, arch),
@@ -133,13 +134,13 @@ def _lock_linux():
         _Insn(0x15, 8, 0, n_execveat),
         _Insn(0x15, 7, 0, n_fork),
         _Insn(0x15, 6, 0, n_vfork),
-        _Insn(0x15, 5, 0, n_clone3),
-        _Insn(0x15, 0, 3, n_clone),
+        _Insn(0x15, 4, 0, n_clone3),
+        _Insn(0x15, 0, 2, n_clone),
         _Insn(0x20, 0, 0, 16),
-        _Insn(0x45, 1, 0, 0x00010000),
-        _Insn(0x06, 0, 0, ERRNO),
+        _Insn(0x45, 0, 2, 0x00010000),
         _Insn(0x06, 0, 0, ALLOW),
-        _Insn(0x06, 0, 0, ERRNO),
+        _Insn(0x06, 0, 0, ERRNO_ENOSYS),
+        _Insn(0x06, 0, 0, ERRNO_EPERM),
     ]
     arr = (_Insn * len(insns))(*insns)
     prog = _Prog(len(insns), ctypes.cast(arr, ctypes.POINTER(_Insn)))
@@ -182,7 +183,9 @@ def _main():
         sys.path[0] = script_dir
     else:
         sys.path.insert(0, script_dir)
-    runpy.run_path(script, run_name="__main__")
+    with open(script, "rb") as _fh:
+        _code = compile(_fh.read(), script, "exec")
+    exec(_code, {"__name__": "__main__", "__file__": script, "__builtins__": __builtins__})
 
 _main()
 """
