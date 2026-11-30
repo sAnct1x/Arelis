@@ -600,6 +600,51 @@ def _with_round_gap(previous: str, incoming: str) -> str:
     return "\n\n" + body
 
 
+# Wait note painted while a discarded plain-only round is asked again. It is
+# a placeholder, not a draft, and never belongs in the finished reply.
+_RETRY_NOTE = "Checking again..."
+
+# A kept draft whose terms mostly reappear in the final round was restated by
+# it. Below this share the final round is a wrap-up and the draft stays.
+_RESTATED_SHARE = 0.6
+
+_DRAFT_TERM = re.compile(r"\d+(?:\.\d+)?|[^\W\d_]{4,}")
+
+
+def _draft_terms(text: str) -> set[str]:
+    return set(_DRAFT_TERM.findall(text.lower()))
+
+
+def _kept_draft(painted: str, final_streamed: str) -> str:
+    """What is still on screen above the final round's own text (#259).
+
+    ``painted`` already reflects every retract, so this is only what the
+    user is looking at, never a withdrawn round's draft. Empty when the
+    final round is not the tail of the bubble or nothing sits above it.
+    """
+    shown = painted.rstrip()
+    tail = final_streamed.strip()
+    if not tail or not shown.endswith(tail):
+        return ""
+    kept = shown[: len(shown) - len(tail)].strip()
+    if kept.startswith(_RETRY_NOTE):
+        kept = kept[len(_RETRY_NOTE) :].strip()
+    return kept
+
+
+def _restates(kept: str, final: str) -> bool:
+    """True when ``final`` repeats the kept draft rather than wrapping it up.
+
+    #389 appended every draft and a real wrap-up that re-derived the steps
+    saved them twice. Then the draft is dropped and the final stands alone.
+    """
+    terms = _draft_terms(kept)
+    if not terms:
+        return True
+    shared = len(terms & _draft_terms(final))
+    return shared / len(terms) >= _RESTATED_SHARE
+
+
 class _LiveAnswer:
     """Decides which part of a model stream is safe to paint into the chat now.
 
@@ -2315,9 +2360,15 @@ class AgentLoop:
         # that is never sealed.
         already = streamed.strip()
         if already and final.startswith(already):
+            # A draft from an earlier round can still sit above this one
+            # (#259: the worked steps, then a short wrap-up). DONE replaces
+            # the bubble, so the reply has to carry it or the steps vanish.
+            kept = _kept_draft(self._painted, already)
             remainder = final[len(already) :]
             if remainder.strip():
                 await self._publish_delta(remainder)
+            if kept and not _restates(kept, final):
+                final = f"{kept}\n\n{final}"
         else:
             await self._retract()
             await self._publish_delta(final)

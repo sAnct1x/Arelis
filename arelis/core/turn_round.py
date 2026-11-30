@@ -18,6 +18,7 @@ from typing import Any
 from arelis.core.agent_loop import (
     _CLOSE_PARTIAL,
     _MAX_TOOL_NUDGES,
+    _RETRY_NOTE,
     _WRITE_AFTER_PAGE_NOTICE,
     _WRITE_AFTER_THINK_NOTICE,
     _WRITE_AFTER_TOOL_NOTICE,
@@ -88,8 +89,27 @@ from arelis.tools.pdf_pages import ink_vision_walk
 from arelis.tools.python_handoff import rewrite_python_to_run_script
 
 _CHAIN_STILL_OPEN = "That result does not finish what they asked."
-_CHECKING_AGAIN = "Checking again..."
+_CHECKING_AGAIN = _RETRY_NOTE
 _DISCARDED_CALL = "not applied; this call was not run."
+# Pure computation: no side effect, so a rejected call cannot leave a claim
+# of work done. A draft in front of one is worked steps, not a receipt.
+_SIDE_EFFECT_FREE = frozenset({"calculator", "units", "cas"})
+
+
+def _keeps_draft_on_reask(
+    calls: list[tuple[str, dict[str, Any]]], calls_from_text: bool
+) -> bool:
+    """True when a discarded plain-only round's draft stays in the bubble.
+
+    #259: after a calculator answer the model paints its steps, then asks
+    for one more calculation. Swapping that draft for the wait note left the
+    steps only in thinking. A text-parsed call keeps the retract, because
+    its markup may be in the painted text. Any tool that acts keeps it too,
+    so a discarded "I fixed the row" never stays up.
+    """
+    if calls_from_text or not calls:
+        return False
+    return all(name in _SIDE_EFFECT_FREE for name, _args in calls)
 
 
 def _chain_continue_notice(owed: list[str]) -> str:
@@ -979,7 +999,8 @@ async def run_round(loop: Any, ctx: TurnContext, round_i: int) -> bool:
                     {"role": "user", "content": _WRITE_AFTER_TOOL_NOTICE}
                 )
                 append_tool_free_nudge(messages)
-                await _keep_bubble_on_retry(loop)
+                if not _keeps_draft_on_reask(calls, calls_from_text):
+                    await _keep_bubble_on_retry(loop)
                 await loop.bus.publish(
                     Event(
                         EventType.THINKING,
