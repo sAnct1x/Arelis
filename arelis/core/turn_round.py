@@ -108,6 +108,27 @@ def _chain_continue_notice(owed: list[str]) -> str:
     )
 
 
+def _append_assistant_round(
+    loop: Any,
+    messages: list[dict[str, Any]],
+    content: str,
+    *,
+    tool_calls: list[dict[str, Any]] | None = None,
+) -> None:
+    """Append the current round's assistant row with its reasoning_content intact."""
+    assistant_msg: dict[str, Any] = {
+        "role": "assistant",
+        "content": content,
+    }
+    if tool_calls:
+        assistant_msg["tool_calls"] = tool_calls
+    round_reasoning = getattr(loop, "_round_reasoning", "")
+    if round_reasoning:
+        assistant_msg["reasoning_content"] = round_reasoning
+        loop._round_reasoning = ""
+    messages.append(assistant_msg)
+
+
 async def _ask_for_tool_writeup(loop: Any, ctx: TurnContext, r: RoundScratch) -> None:
     """One write-up round. Schemas stay off. The model answers in words."""
     ctx.tool_answer_nudge_used = True
@@ -119,7 +140,7 @@ async def _ask_for_tool_writeup(loop: Any, ctx: TurnContext, r: RoundScratch) ->
     if not any(
         item.get("content") == _WRITE_AFTER_TOOL_NOTICE for item in r.messages
     ):
-        r.messages.append({"role": "assistant", "content": r.content})
+        _append_assistant_round(loop, r.messages, r.content)
         r.messages.append(
             {"role": "user", "content": _WRITE_AFTER_TOOL_NOTICE}
         )
@@ -141,7 +162,7 @@ async def _ask_for_next_step(loop: Any, ctx: TurnContext, r: RoundScratch) -> No
     """Hold the turn open. Do not add the plain-answer line that forbids calls."""
     owed = uncovered_named_steps(loop, ctx)
     await loop._retract()
-    r.messages.append({"role": "assistant", "content": r.content or ""})
+    _append_assistant_round(loop, r.messages, r.content or "")
     r.messages.append({"role": "user", "content": _chain_continue_notice(owed)})
     await loop.bus.publish(
         Event(
@@ -176,13 +197,7 @@ def _record_discarded_round(
     is dropped, and the tool rows say the work did not run, so the next
     answer cannot treat those claims as done.
     """
-    assistant_msg: dict[str, Any] = {
-        "role": "assistant",
-        "content": "",
-    }
-    if tool_calls:
-        assistant_msg["tool_calls"] = tool_calls
-    messages.append(assistant_msg)
+    _append_assistant_round(loop, messages, "", tool_calls=tool_calls)
     for call in tool_calls:
         fn = call.get("function") or {}
         name = str(fn.get("name") or "")
@@ -270,7 +285,7 @@ async def apply_no_call_path(
         if stray and stray["kind"] == "tool" and ctx.nudges < _MAX_TOOL_NUDGES:
             ctx.nudges += 1
             await loop._retract()
-            r.messages.append({"role": "assistant", "content": r.content})
+            _append_assistant_round(loop, r.messages, r.content)
             r.messages.append(
                 {
                     "role": "user",
@@ -340,7 +355,7 @@ async def apply_no_call_path(
                     ctx.document_nudge_used = True
                     ctx.nudges += 1
                     await loop._retract()
-                    r.messages.append({"role": "assistant", "content": r.content})
+                    _append_assistant_round(loop, r.messages, r.content)
                     r.messages.append(
                         {"role": "user", "content": document_force_notice()}
                     )
@@ -367,7 +382,7 @@ async def apply_no_call_path(
                     ctx.nudges += 1
                     strip_tool_schemas(ctx, r)
                     await loop._retract()
-                    r.messages.append({"role": "assistant", "content": r.content})
+                    _append_assistant_round(loop, r.messages, r.content)
                     r.messages.append(
                         {
                             "role": "user",
@@ -390,7 +405,7 @@ async def apply_no_call_path(
                     ctx.nudges += 1
                     strip_tool_schemas(ctx, r)
                     await loop._retract()
-                    r.messages.append({"role": "assistant", "content": r.content})
+                    _append_assistant_round(loop, r.messages, r.content)
                     r.messages.append(
                         {
                             "role": "user",
@@ -413,7 +428,7 @@ async def apply_no_call_path(
                         ctx.goal_unlock_used = True
                         ctx.nudges += 1
                         await loop._retract()
-                        r.messages.append({"role": "assistant", "content": r.content})
+                        _append_assistant_round(loop, r.messages, r.content)
                         r.messages.append(
                             {
                                 "role": "user",
@@ -549,7 +564,7 @@ async def apply_no_call_path(
                 ctx.think_write_nudge_used = True
                 ctx.nudges += 1
                 await loop._retract()
-                r.messages.append({"role": "assistant", "content": r.content})
+                _append_assistant_round(loop, r.messages, r.content)
                 r.messages.append(
                     {
                         "role": "user",

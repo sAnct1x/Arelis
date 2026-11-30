@@ -436,6 +436,10 @@ def _follow_without_reasoning(item: dict[str, Any]) -> dict[str, Any]:
     """Copy one saved tool-round row and leave the in-flight thought behind."""
     copied = copy.deepcopy(item)
     copied.pop("reasoning_content", None)
+    if copied.get("role") == "user" and isinstance(copied.get("content"), str):
+        body = copied["content"].strip()
+        if not body.startswith("<tool_response>"):
+            copied["content"] = f"<tool_response>\n{copied['content']}\n</tool_response>"
     return copied
 
 

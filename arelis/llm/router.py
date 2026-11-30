@@ -511,7 +511,11 @@ class ModelRouter:
         `rewarm_delay_s` keeps the research model resident for back-to-back
         deep questions, then returns VRAM to conversation.
         """
-        if role == self.default_role or not self.rewarm_after_switch:
+        if (
+            role == self.default_role
+            or not self.rewarm_after_switch
+            or self.same_chat_weights(self.default_role, role)
+        ):
             return
         self._schedule_rewarm_default(after=role)
 

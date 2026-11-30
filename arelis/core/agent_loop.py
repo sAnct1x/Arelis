@@ -705,13 +705,18 @@ def _pin_tool_round_hint(messages: list[dict[str, Any]]) -> None:
     """
     last_user = None
     for index in range(len(messages) - 1, -1, -1):
-        if messages[index].get("role") != "user":
-            continue
-        content = str(messages[index].get("content") or "").strip()
-        if content.startswith("<tool_response>"):
-            continue
-        last_user = index
-        break
+        if messages[index].get("turn_query"):
+            last_user = index
+            break
+    if last_user is None:
+        for index in range(len(messages) - 1, -1, -1):
+            if messages[index].get("role") != "user":
+                continue
+            content = str(messages[index].get("content") or "").strip()
+            if content.startswith("<tool_response>"):
+                continue
+            last_user = index
+            break
     if last_user is None:
         return
     slot = last_user + 1
@@ -720,6 +725,8 @@ def _pin_tool_round_hint(messages: list[dict[str, Any]]) -> None:
         and messages[slot].get("role") == "system"
         and messages[slot].get("content") == _TOOL_ROUND_HINT
     ):
+        return
+    if slot < len(messages):
         return
     messages.insert(slot, {"role": "system", "content": _TOOL_ROUND_HINT})
 
@@ -2145,10 +2152,15 @@ class AgentLoop:
                 break
         cut = None
         for index in range(len(sent) - 1, -1, -1):
-            item = sent[index]
-            if item.get("role") == "user" and item.get("content") == ask:
+            if sent[index].get("turn_query"):
                 cut = index
                 break
+        if cut is None:
+            for index in range(len(sent) - 1, -1, -1):
+                item = sent[index]
+                if item.get("role") == "user" and item.get("content") == ask:
+                    cut = index
+                    break
         if cut is None:
             return
         self.memory.remember_turn_follow(list(sent[cut + 1 :]))
