@@ -92,6 +92,104 @@ _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION = 9
 _TH32CS_SNAPTHREAD = 0x00000004
 _THREAD_SUSPEND_RESUME = 0x0002
 
+# Kernel-level process-creation lockdown executed inside the child interpreter
+# on Linux (seccomp-BPF) and macOS (sandbox_init) before the runner script runs.
+# Gated by _ACTIVE_PROCESS_LIMIT so tests can verify the control path.
+_POSIX_LOCKDOWN_BOOTSTRAP = """\
+import ctypes, os, platform, sys
+
+def _lock_linux():
+    mach = platform.machine().lower()
+    if mach in ("x86_64", "amd64"):
+        arch = 0xC000003E
+        n_clone, n_fork, n_vfork, n_execve, n_execveat, n_clone3 = 56, 57, 58, 59, 322, 435
+    elif mach in ("aarch64", "arm64"):
+        arch = 0xC00000B7
+        n_clone, n_fork, n_vfork, n_execve, n_execveat, n_clone3 = 220, 1079, 1071, 221, 281, 435
+    else:
+        raise OSError("unsupported linux arch: " + mach)
+
+    class _Insn(ctypes.Structure):
+        _fields_ = [
+            ("code", ctypes.c_uint16),
+            ("jt", ctypes.c_uint8),
+            ("jf", ctypes.c_uint8),
+            ("k", ctypes.c_uint32),
+        ]
+
+    class _Prog(ctypes.Structure):
+        _fields_ = [
+            ("len", ctypes.c_uint16),
+            ("filter", ctypes.POINTER(_Insn)),
+        ]
+
+    ALLOW = 0x7FFF0000
+    ERRNO_ENOSYS = 0x00050026
+    ERRNO_EPERM = 0x00050001
+    insns = [
+        _Insn(0x20, 0, 0, 4),
+        _Insn(0x15, 0, 11, arch),
+        _Insn(0x20, 0, 0, 0),
+        _Insn(0x15, 9, 0, n_execve),
+        _Insn(0x15, 8, 0, n_execveat),
+        _Insn(0x15, 7, 0, n_fork),
+        _Insn(0x15, 6, 0, n_vfork),
+        _Insn(0x15, 4, 0, n_clone3),
+        _Insn(0x15, 0, 2, n_clone),
+        _Insn(0x20, 0, 0, 16),
+        _Insn(0x45, 0, 2, 0x00010000),
+        _Insn(0x06, 0, 0, ALLOW),
+        _Insn(0x06, 0, 0, ERRNO_ENOSYS),
+        _Insn(0x06, 0, 0, ERRNO_EPERM),
+    ]
+    arr = (_Insn * len(insns))(*insns)
+    prog = _Prog(len(insns), ctypes.cast(arr, ctypes.POINTER(_Insn)))
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.prctl.argtypes = [
+        ctypes.c_int,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+    ]
+    libc.prctl.restype = ctypes.c_int
+    if libc.prctl(38, 1, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "PR_SET_NO_NEW_PRIVS failed")
+    if libc.prctl(22, 2, ctypes.addressof(prog), 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "PR_SET_SECCOMP failed")
+
+def _lock_darwin():
+    libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+    libc.sandbox_init.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_uint64,
+        ctypes.POINTER(ctypes.c_char_p),
+    ]
+    libc.sandbox_init.restype = ctypes.c_int
+    err = ctypes.c_char_p()
+    profile = b"(version 1)(allow default)(deny process-fork)(deny process-exec*)"
+    if libc.sandbox_init(profile, 0, ctypes.byref(err)) != 0:
+        raise OSError("sandbox_init failed")
+
+def _main():
+    script = os.path.abspath(sys.argv[1])
+    if sys.platform.startswith("linux"):
+        _lock_linux()
+    elif sys.platform == "darwin":
+        _lock_darwin()
+    sys.argv = [script, *sys.argv[2:]]
+    script_dir = os.path.dirname(script)
+    if sys.path and sys.path[0] == "":
+        sys.path[0] = script_dir
+    else:
+        sys.path.insert(0, script_dir)
+    with open(script, "rb") as _fh:
+        _code = compile(_fh.read(), script, "exec")
+    exec(_code, {"__name__": "__main__", "__file__": script, "__builtins__": __builtins__})
+
+_main()
+"""
+
 
 def _job_memory_bytes(override: int | None) -> int:
     """Bytes for the Windows job. The data cell's constant stays patchable.
@@ -133,7 +231,14 @@ def _spawn(
     """
     script = Path(runner) if runner is not None else _DEFAULT_RUNNER
     python, env = _windows_cell_python(python, env)
-    argv = [python, "-I", "-B", *[str(arg) for arg in (extra_args or ())], str(script)]
+    extra = [str(arg) for arg in (extra_args or ())]
+    if sys.platform != "win32" and _ACTIVE_PROCESS_LIMIT is not None:
+        if "MPL_IGNORE_SYSTEM_FONTS" not in env:
+            env = dict(env)
+            env["MPL_IGNORE_SYSTEM_FONTS"] = "1"
+        argv = [python, "-I", "-B", *extra, "-c", _POSIX_LOCKDOWN_BOOTSTRAP, str(script)]
+    else:
+        argv = [python, "-I", "-B", *extra, str(script)]
     kwargs: dict[str, Any] = {
         "cwd": str(cwd),
         "env": env,
