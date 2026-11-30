@@ -97,7 +97,12 @@ async def hold_for_owed_tools(
     ctx.nudges += 1
     await loop._retract()
     if note_assistant:
-        r.messages.append({"role": "assistant", "content": r.content})
+        assistant_msg: dict[str, Any] = {"role": "assistant", "content": r.content}
+        round_reasoning = getattr(loop, "_round_reasoning", "")
+        if round_reasoning:
+            assistant_msg["reasoning_content"] = round_reasoning
+            loop._round_reasoning = ""
+        r.messages.append(assistant_msg)
     r.messages.append({"role": "user", "content": _owed_continue_text(owed)})
     await loop.bus.publish(
         Event(

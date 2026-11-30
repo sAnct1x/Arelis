@@ -33,7 +33,7 @@ dependencies = [
   # works right up until the package that dragged it in drops it.
   "packaging>=23.0",
   "beautifulsoup4>=4.12",
-  "lxml>=5.0",
+  "lxml>=5.0,<6.2.1",
   "pandas>=2.2",
   "numpy>=1.26",
   "PySide6>=6.6,<6.12",
