@@ -264,15 +264,16 @@ def test_compound_ask_keeps_a_second_relevant_fact_once(tmp_path) -> None:
     """Each part of a two-part ask can bring its fact; duplicates take one slot."""
     store = MemoryStore(tmp_path / "memory.db")
     saturn = _add_fact(store, "Saturn exposures are 30 seconds tonight.")
-    finder_ids = {
-        _add_fact(store, text)
-        for text in (
-            "My finder scope is a 9x50 right angle finder.",
-            "Our finder scope is a 9x50 right-angle finder.",
-            "Finder scope: 9x50 right angle finder.",
-        )
-    }
-    assert len(finder_ids) == 3
+    finder_first = _add_fact(store, "My finder scope is a 9x50 right angle finder.")
+    finder_our = _add_fact(store, "Our finder scope is a 9x50 right-angle finder.")
+    assert finder_our != finder_first
+    # Store-level deduplication merges "Finder scope: ..." into finder_first,
+    # while legacy DBs or distinct owner pronouns ("My" vs "Our") can still hold
+    # multiple rows in the candidate pool that retrieval collapses to one slot.
+    assert (
+        _add_fact(store, "Finder scope: 9x50 right angle finder.") == finder_first
+    )
+    finder_ids = {finder_first, finder_our}
     sister = _add_fact(store, "My sister's finder scope is a 9x50 right angle finder.")
     noise = [
         _add_fact(store, text)
