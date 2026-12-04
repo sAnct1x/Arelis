@@ -16,6 +16,7 @@ stays the frozen core list. Growing that array is a later change.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from arelis.tools.base import ToolResult
@@ -138,3 +139,46 @@ def _group_names(groups: Any) -> tuple[list[str] | None, str | None]:
         if name not in ordered:
             ordered.append(name)
     return ordered, None
+
+
+def preload_group_schemas(
+    registry: Any,
+    groups: Sequence[str],
+    *,
+    config: dict[str, Any] | None = None,
+    reset: bool = False,
+) -> tuple[list[str], str]:
+    """Pre-load matching tool groups onto ``registry.loaded_groups`` for tail mode.
+
+    Returns ``(newly_loaded_groups, schema_lines)``. Skips groups that are
+    unknown, already loaded, or have no registered tools in ``registry``.
+    When ``reset`` is True, clears ``registry.loaded_groups`` first so a new
+    conversation does not inherit stale groups from an earlier session.
+    """
+    if registry is None or not hasattr(registry, "chat_tools"):
+        return [], ""
+    loaded = getattr(registry, "loaded_groups", None)
+    if not isinstance(loaded, list):
+        loaded = []
+        registry.loaded_groups = loaded
+    elif reset:
+        loaded.clear()
+
+    new_groups: list[str] = []
+    seen: set[str] = set()
+    for raw in groups:
+        name = (raw or "").strip()
+        if not name or name in seen or name not in GROUPS or name in loaded:
+            continue
+        seen.add(name)
+        if not any(registry.get(tool_name) is not None for tool_name in GROUPS[name]):
+            continue
+        new_groups.append(name)
+
+    if not new_groups:
+        return [], ""
+    loaded.extend(new_groups)
+    schema_lines = LoadTools(registry=registry, config=config)._schema_lines(
+        new_groups
+    )
+    return new_groups, schema_lines

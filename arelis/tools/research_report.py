@@ -20,6 +20,15 @@ from arelis.research import (
 from arelis.tools.base import ToolResult
 
 _RECENCY = frozenset({"day", "week", "month", "year"})
+_RECENCY_ALIASES: dict[str, str] = {
+    "today": "day",
+    "24h": "day",
+    "1d": "day",
+    "7d": "week",
+    "30d": "month",
+    "365d": "year",
+    "1y": "year",
+}
 # Kitchen-sink asks ("best piezo for U100A X Y axis hysteresis…") find
 # nothing. Drop SKUs, axis letters, and filler so a second search can hit.
 _SKU = re.compile(r"(?i)^[a-z]{0,3}\d+[a-z0-9-]*$")
@@ -141,12 +150,25 @@ class ResearchReportTool:
         self.output_dir = out if out.is_absolute() else user_data_dir() / out
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        query = str(kwargs.get("query") or "").strip()
+        query = str(
+            kwargs.get("query")
+            or kwargs.get("topic")
+            or kwargs.get("question")
+            or ""
+        ).strip()
         if not query:
             return ToolResult(ok=False, output="Missing query")
 
         max_sources = self.max_sources
-        raw_max = kwargs.get("max_sources")
+        raw_max = (
+            kwargs.get("max_sources")
+            if kwargs.get("max_sources") is not None
+            else (
+                kwargs.get("limit")
+                if kwargs.get("limit") is not None
+                else kwargs.get("sources")
+            )
+        )
         if raw_max is not None:
             try:
                 max_sources = max(1, min(20, int(raw_max)))
@@ -154,7 +176,9 @@ class ResearchReportTool:
                 max_sources = self.max_sources
 
         recency = kwargs.get("recency")
-        recency_s = str(recency).lower() if recency else None
+        recency_s = str(recency).strip().lower() if recency else None
+        if recency_s:
+            recency_s = _RECENCY_ALIASES.get(recency_s, recency_s)
         if recency_s and recency_s not in _RECENCY:
             recency_s = None
 

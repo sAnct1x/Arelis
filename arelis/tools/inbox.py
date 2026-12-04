@@ -229,6 +229,22 @@ class InboxTool:
 
     async def run(self, **kwargs: Any) -> ToolResult:
         action = str(kwargs.get("action") or "list").strip().lower()
+        if action == "unread":
+            action = "list"
+            if "unread" not in kwargs:
+                kwargs = {**kwargs, "action": "list", "unread": True}
+        else:
+            read_aliases = {
+                "find": "search",
+                "open": "read",
+                "get": "read",
+                "show": "read",
+                "summary": "summarize",
+                "labels": "folders",
+            }
+            if action in read_aliases:
+                action = read_aliases[action]
+                kwargs = {**kwargs, "action": action}
         if action == "delete":
             action = "trash"
             kwargs = {**kwargs, "action": "trash"}

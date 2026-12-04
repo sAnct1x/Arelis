@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import inspect
+import json
 import re
 from pathlib import Path
 from typing import Any, Protocol
@@ -128,22 +129,37 @@ class VisionTool:
 
     def _collect_paths(self, kwargs: dict[str, Any]) -> list[str]:
         raw = kwargs.get("paths")
+        if raw is None or raw == "":
+            raw = kwargs.get("images")
+        extra: list[str] = []
         if isinstance(raw, str):
-            extra = [part.strip() for part in raw.split(",") if part.strip()]
+            text = raw.strip()
+            if text.startswith("["):
+                try:
+                    decoded = json.loads(text)
+                except json.JSONDecodeError:
+                    decoded = None
+                if isinstance(decoded, list):
+                    extra = [str(part).strip() for part in decoded if str(part).strip()]
+            if not extra:
+                extra = [part.strip() for part in text.split(",") if part.strip()]
         elif isinstance(raw, (list, tuple)):
             extra = [str(part).strip() for part in raw if str(part).strip()]
-        else:
-            extra = []
         # A filled leftover `path=` (last generate) must not become page 1
         # when the call already named the homework pages.
         if extra:
             return extra
-        single = str(kwargs.get("path") or "").strip()
+        single = str(
+            kwargs.get("path") or kwargs.get("image") or kwargs.get("file") or ""
+        ).strip()
         return [single] if single else []
 
     async def run(self, **kwargs: Any) -> ToolResult:
         path_list = self._collect_paths(kwargs)
-        question = str(kwargs.get("question") or "").strip() or _DEFAULT_QUESTION
+        question = (
+            str(kwargs.get("question") or kwargs.get("prompt") or "").strip()
+            or _DEFAULT_QUESTION
+        )
         if not path_list:
             return ToolResult(ok=False, output="Missing path")
         try:

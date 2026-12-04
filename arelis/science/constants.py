@@ -95,6 +95,49 @@ _CODATA_2022: tuple[PublishedConstant, ...] = (
         "CODATA 2022",
         "Exact given other SI defining constants.",
     ),
+    PublishedConstant(
+        "m_e",
+        "electron mass",
+        9.1093837139e-31,
+        "kg",
+        "CODATA 2022",
+    ),
+    PublishedConstant(
+        "m_p",
+        "proton mass",
+        1.67262192595e-27,
+        "kg",
+        "CODATA 2022",
+    ),
+    PublishedConstant(
+        "eps_0",
+        "vacuum electric permittivity",
+        8.8541878188e-12,
+        "F/m",
+        "CODATA 2022",
+    ),
+    PublishedConstant(
+        "mu_0",
+        "vacuum magnetic permeability",
+        1.25663706127e-6,
+        "N/A**2",
+        "CODATA 2022",
+    ),
+    PublishedConstant(
+        "alpha",
+        "fine-structure constant",
+        7.2973525643e-3,
+        "dimensionless",
+        "CODATA 2022",
+    ),
+    PublishedConstant(
+        "g_n",
+        "standard acceleration of gravity",
+        9.80665,
+        "m/s**2",
+        "CODATA 2022",
+        "Exact (CGPM 1901).",
+    ),
 )
 
 # IAU 2015 nominal values (not a mass measurement this turn).
@@ -138,6 +181,20 @@ _IAU_2015: tuple[PublishedConstant, ...] = (
         "W",
         "IAU 2015",
         "Nominal.",
+    ),
+    PublishedConstant(
+        "M_earth",
+        "nominal Earth mass",
+        5.9722e24,
+        "kg",
+        "IAU 2015 (nominal, via GM_earth)",
+    ),
+    PublishedConstant(
+        "R_earth",
+        "nominal equatorial Earth radius",
+        6.3781e6,
+        "m",
+        "IAU 2015",
     ),
 )
 
@@ -216,7 +273,28 @@ _ALIASES: dict[str, str] = {
     "hubble": "H0_planck",
     "hubble constant": "H0_planck",
     "h0": "H0_planck",
+    "electron mass": "m_e",
+    "proton mass": "m_p",
+    "vacuum permittivity": "eps_0",
+    "permittivity of free space": "eps_0",
+    "epsilon_0": "eps_0",
+    "epsilon0": "eps_0",
+    "vacuum permeability": "mu_0",
+    "permeability of free space": "mu_0",
+    "mu0": "mu_0",
+    "fine structure constant": "alpha",
+    "fine-structure constant": "alpha",
+    "standard gravity": "g_n",
+    "earth mass": "M_earth",
+    "mass of earth": "M_earth",
+    "earth radius": "R_earth",
+    "radius of earth": "R_earth",
 }
+
+
+def available_constant_ids() -> tuple[str, ...]:
+    """Return every supported constant identifier."""
+    return tuple(CONSTANTS.keys())
 
 
 def lookup_constant(name: str) -> PublishedConstant | tuple[PublishedConstant, ...] | None:

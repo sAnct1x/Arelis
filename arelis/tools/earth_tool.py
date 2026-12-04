@@ -78,7 +78,21 @@ class EarthTool:
     }
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = {
+            "open": "enter",
+            "show": "enter",
+            "exit": "leave",
+            "close": "leave",
+            "info": "status",
+            "state": "status",
+            "fly": "goto",
+            "flyto": "goto",
+            "fly_to": "goto",
+            "move": "goto",
+            "layers": "layer",
+            "find": "search",
+        }.get(raw_action, raw_action)
         if action == "status":
             return self._status()
         if not stage_ok() and action not in {"status"}:

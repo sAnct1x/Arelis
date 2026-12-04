@@ -212,19 +212,58 @@ def _missing_inline(raw: Any) -> bool:
     return not str(raw).strip()
 
 
-def normalize_plot_args(payload: dict[str, Any]) -> dict[str, Any]:
-    """Take the subplots key the model sends when it means panels.
+_PLOT_ACTION_ALIASES: dict[str, str] = {
+    "hist": "histogram",
+    "bars": "bar",
+    "curve": "line",
+    "function": "line",
+    "plot": "line",
+    "xy": "scatter",
+    "points": "scatter",
+    "residual": "residuals",
+    "grid": "subplots",
+    "multi": "subplots",
+}
+_PLOT_LOOK_ALIASES: dict[str, str] = {
+    "publication": "paper",
+    "presentation": "slide",
+    "print": "poster",
+}
+_PLOT_PARAM_ALIASES: tuple[tuple[str, str], ...] = (
+    ("file", "path"),
+    ("x_label", "xlabel"),
+    ("y_label", "ylabel"),
+    ("output", "out"),
+    ("filename", "out"),
+    ("formula", "expr"),
+    ("function", "expr"),
+)
 
-    The declared argument is panels. A call that says subplots= instead is
-    the same request, and leaving the extra key on the call gets it rejected
-    before this tool can draw.
-    """
-    if not isinstance(payload, dict) or "subplots" not in payload:
+
+def normalize_plot_args(payload: dict[str, Any]) -> dict[str, Any]:
+    """Normalize common plot action, look, subplots, and parameter aliases."""
+    if not isinstance(payload, dict):
         return payload
     out = dict(payload)
-    stray = out.pop("subplots")
-    if _missing_inline(out.get("panels")) and not _missing_inline(stray):
-        out["panels"] = stray
+    if "subplots" in out:
+        stray = out.pop("subplots")
+        if _missing_inline(out.get("panels")) and not _missing_inline(stray):
+            out["panels"] = stray
+    raw_action = out.get("action")
+    if isinstance(raw_action, str):
+        act_l = raw_action.strip().lower()
+        if act_l in _PLOT_ACTION_ALIASES:
+            out["action"] = _PLOT_ACTION_ALIASES[act_l]
+    raw_look = out.get("look")
+    if isinstance(raw_look, str):
+        look_l = raw_look.strip().lower()
+        if look_l in _PLOT_LOOK_ALIASES:
+            out["look"] = _PLOT_LOOK_ALIASES[look_l]
+    for alias, target in _PLOT_PARAM_ALIASES:
+        if alias in out:
+            val = out.pop(alias)
+            if _missing_inline(out.get(target)) and not _missing_inline(val):
+                out[target] = val
     return out
 
 

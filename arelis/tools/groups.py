@@ -3,12 +3,14 @@
 load_tools.py and tool_surface.py import CORE, GROUPS, and MENU under that
 flag (default remains off). Core stays in the always-loaded set. Every other
 tool sits in exactly one group. Menu phrases and keywords are plain lowercase
-text a later menu can show and match; KEYWORDS is retained for the upcoming
-keyword pre-load step and is not yet consumed by a product matcher.
-Insertion order of GROUPS is the menu order.
+text a later menu can show and match; ``match_groups`` consumes ``KEYWORDS``
+to pre-load matching groups cleanly in tail mode. Insertion order of GROUPS
+is the menu order.
 """
 
 from __future__ import annotations
+
+import re
 
 CORE: tuple[str, ...] = (
     "recall",
@@ -90,6 +92,10 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "diagrams",
         "diagramme",
         "screenshot",
+        "mermaid",
+        "flowchart",
+        "svg",
+        "typst",
     ),
     "comms": (
         "sms",
@@ -100,9 +106,11 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "email",
         "e mail",
         "mail",
+        "gmail",
         "inbox",
         "contact",
         "contacts",
+        "address book",
         "phone book",
         "message",
     ),
@@ -142,6 +150,12 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "graph",
         "data cell",
         "fits",
+        "horizons",
+        "arxiv",
+        "apod",
+        "derivative",
+        "integral",
+        "satellite",
     ),
     "files": (
         "file",
@@ -157,9 +171,16 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "sql",
         "database",
         "spreadsheet",
+        "csv",
+        "xlsx",
+        "docx",
+        "sqlite",
         "transcribe",
         "transcription",
         "audio",
+        "whisper",
+        "wav",
+        "mp3",
     ),
     "code": (
         "git",
@@ -170,7 +191,12 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "run script",
         "run a script",
         "run task",
+        "project tasks",
         "code",
+        "pytest",
+        "ruff",
+        "diff",
+        "branch",
     ),
     "research": (
         "research",
@@ -187,8 +213,27 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
         "pc",
         "watch",
         "window",
+        "house watch",
+        "open ports",
+        "rate limit",
+        "lockouts",
+        "egress",
+        "screen",
     ),
-    "sentinel": ("sentinel", "sentinels", "swarm", "caste", "castes", "emp"),
+    "sentinel": (
+        "sentinel",
+        "sentinels",
+        "swarm",
+        "caste",
+        "castes",
+        "emp",
+        "harvester",
+        "warden",
+        "sanitizer",
+        "tripwire",
+        "cryptarch",
+        "interceptor",
+    ),
 }
 
 _BY_TOOL: dict[str, str] = {name: "core" for name in CORE}
@@ -207,3 +252,32 @@ def tools_in(group: str) -> tuple[str, ...]:
     if group == "core":
         return CORE
     return GROUPS[group]
+
+
+def _compile_keyword_patterns() -> dict[str, re.Pattern[str]]:
+    patterns: dict[str, re.Pattern[str]] = {}
+    for group in GROUPS:
+        parts: list[str] = []
+        for phrase in KEYWORDS[group]:
+            escaped = re.escape(phrase)
+            if " " in phrase:
+                parts.append(rf"(?<!\w){escaped}(?!\w)")
+            else:
+                parts.append(rf"\b{escaped}\b")
+        patterns[group] = re.compile("|".join(parts))
+    return patterns
+
+
+_KEYWORD_PATTERNS: dict[str, re.Pattern[str]] = _compile_keyword_patterns()
+
+
+def match_groups(text: str) -> list[str]:
+    """Return group names matching ``KEYWORDS`` in ``GROUPS`` order."""
+    lowered = (text or "").lower()
+    if not lowered.strip():
+        return []
+    return [
+        group
+        for group in GROUPS
+        if _KEYWORD_PATTERNS[group].search(lowered) is not None
+    ]

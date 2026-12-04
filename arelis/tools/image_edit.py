@@ -20,6 +20,7 @@ watercolor") is the image tool with path=, not this module.
 from __future__ import annotations
 
 import asyncio
+import re
 from pathlib import Path
 from typing import Any
 
@@ -432,7 +433,15 @@ class ImageEditTool:
             return ToolResult(ok=False, output=f"[fail:image_edit] {missing}")
         try:
             source = resolve_image(
-                self.workspace, str(kwargs.get("path") or ""), suffixes=EDIT_SUFFIXES
+                self.workspace,
+                str(
+                    kwargs.get("path")
+                    or kwargs.get("image")
+                    or kwargs.get("file")
+                    or kwargs.get("source")
+                    or ""
+                ),
+                suffixes=EDIT_SUFFIXES,
             )
         except (ValueError, PermissionError, FileNotFoundError) as exc:
             return ToolResult(ok=False, output=f"[fail:image_edit] {exc}")
@@ -448,7 +457,13 @@ class ImageEditTool:
             return ToolResult(ok=False, output=f"[fail:image_edit] {exc}")
 
         adjusting = {k: v for k, v in factors.items() if abs(v - 1.0) > 1e-6}
-        overlay = str(kwargs.get("text") or "").strip()
+        overlay = str(
+            kwargs.get("text")
+            or kwargs.get("caption")
+            or kwargs.get("overlay")
+            or kwargs.get("label")
+            or ""
+        ).strip()
         if overlay:
             overlay = overlay[:_MAX_OVERLAY_CHARS]
         align = str(kwargs.get("text_align") or "center").strip().lower()
@@ -462,8 +477,16 @@ class ImageEditTool:
             )
         rotate = None
         if kwargs.get("rotate") is not None:
+            raw_rot = kwargs.get("rotate")
+            if isinstance(raw_rot, str):
+                raw_rot = re.sub(
+                    r"(?:\s*(?:\u00b0|deg(?:rees?)?))+$",
+                    "",
+                    raw_rot.strip(),
+                    flags=re.IGNORECASE,
+                ).strip()
             try:
-                rotate = float(kwargs.get("rotate"))
+                rotate = float(raw_rot)
             except (TypeError, ValueError):
                 return ToolResult(
                     ok=False, output="[fail:image_edit] rotate must be a number of degrees."

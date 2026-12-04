@@ -60,17 +60,36 @@ class SendEmailTool:
         account: MailAccount,
         mailer: Mailer,
         workspace: Any = None,
+        contacts_loader: Any = None,
     ) -> None:
         self.account = account
         self.mailer = mailer
         self.workspace = workspace
+        self._load_contacts = contacts_loader
 
     async def run(self, **kwargs: Any) -> ToolResult:
         from arelis.core.dash_filter import clean_dashes
 
         subject = clean_dashes(str(kwargs.get("subject") or "")).strip()
-        body = clean_dashes(str(kwargs.get("body") or "")).strip()
-        attach_raw = str(kwargs.get("attach") or kwargs.get("path") or "").strip()
+        body_raw = (
+            kwargs.get("body")
+            or kwargs.get("text")
+            or kwargs.get("message")
+            or kwargs.get("content")
+            or ""
+        )
+        body = clean_dashes(str(body_raw)).strip()
+        raw_attach = (
+            kwargs.get("attach")
+            if kwargs.get("attach") not in (None, "")
+            else kwargs.get("path")
+        )
+        if raw_attach in (None, "") and kwargs.get("attachments") not in (None, ""):
+            raw_attach = kwargs.get("attachments")
+        if isinstance(raw_attach, (list, tuple)):
+            attach_raw = ", ".join(str(p).strip() for p in raw_attach if str(p).strip())
+        else:
+            attach_raw = str(raw_attach or "").strip()
         if not body and not attach_raw:
             return ToolResult(
                 ok=False,
@@ -83,6 +102,7 @@ class SendEmailTool:
         if not body and attach_raw:
             body = f"Please see the attached file ({Path(attach_raw).name})."
 
+        from arelis.contacts import load_contacts, resolve_contact
         from arelis.core.email_complete import (
             _SELF_TO,
             repair_email_address,
@@ -93,7 +113,27 @@ class SendEmailTool:
             strip_it_to_recipient(str(kwargs.get("to") or ""))
         )
         if requested and requested.lower() not in _SELF_TO:
-            to = requested
+            if not valid_address(requested):
+                loader = self._load_contacts or load_contacts
+                contact = resolve_contact(requested, loader())
+                if contact is not None:
+                    addr = str(contact.email or "").strip()
+                    if valid_address(addr):
+                        to = addr
+                    else:
+                        label = contact.display_name or contact.alias
+                        return ToolResult(
+                            ok=False,
+                            output=(
+                                f"[fail:send_email] Contact {label!r} has no email "
+                                "address saved. Ask the user for their email. "
+                                "Do not claim the email was sent."
+                            ),
+                        )
+                else:
+                    to = requested
+            else:
+                to = requested
         else:
             to = self.account.recipient("")
         if not valid_address(to):

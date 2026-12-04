@@ -137,7 +137,18 @@ class SolarTool:
         self._on_progress = on_progress
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = {
+            "play": "resume",
+            "start": "resume",
+            "unpause": "resume",
+            "stop": "pause",
+            "info": "status",
+            "state": "status",
+            "speed": "rate",
+            "focus": "lock",
+            "follow": "lock",
+        }.get(raw_action, raw_action)
         if action == "hohmann":
             return self._hohmann(kwargs)
         if action == "fetch_maps":
@@ -145,7 +156,10 @@ class SolarTool:
         if action == "load":
             return await self._load(kwargs)
         if action == "body":
-            return self._body(str(kwargs.get("name") or ""))
+            name = str(
+                kwargs.get("name") or kwargs.get("target") or kwargs.get("body") or ""
+            )
+            return self._body(name)
         if not world_stage_allowed() and action not in {"status", "body"}:
             return ToolResult(
                 ok=False,

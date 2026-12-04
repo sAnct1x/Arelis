@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -50,6 +51,13 @@ _CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
 _CREATE_NEW_PROCESS_GROUP = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
 _HOST = Path(__file__).with_name("run_script_host.py")
 _STATUS_PREFIX = "ARELIS_RUN_STATUS "
+_FENCE_RE = re.compile(r"^\s*```[a-zA-Z0-9_-]*\s*\r?\n(.*?)\r?\n```\s*$", re.DOTALL)
+
+
+def _strip_code_fence(text: str) -> str:
+    """Strip outer triple-backtick markdown fences while preserving bare code."""
+    m = _FENCE_RE.match(text or "")
+    return m.group(1) if m else (text or "")
 
 
 class RunScriptTool:
@@ -181,12 +189,13 @@ class RunScriptTool:
                 ok=False,
                 output="Already inside a run_script process. Refusing to nest.",
             )
-        path_str = str(kwargs.get("path") or "").strip()
-        code = str(kwargs.get("code") or "")
+        path_str = str(kwargs.get("path") or kwargs.get("file") or "").strip()
+        code = str(kwargs.get("code") or kwargs.get("source") or kwargs.get("script") or "")
         if code.strip() and path_str:
             return ToolResult(ok=False, output="Pass code or path, not both.")
         if code.strip():
-            return self._run_sandbox(kwargs)
+            sandbox_kwargs = kwargs if kwargs.get("code") else {**kwargs, "code": code}
+            return self._run_sandbox(sandbox_kwargs)
         if not path_str:
             return ToolResult(
                 ok=False,
@@ -345,7 +354,7 @@ class RunScriptTool:
             timeout_s = sandbox.SANDBOX_TIMEOUT_S
         timeout_s = max(1.0, min(timeout_s, sandbox.SANDBOX_MAX_TIMEOUT_S))
         run = sandbox.run_sandboxed(
-            str(kwargs.get("code") or ""),
+            _strip_code_fence(str(kwargs.get("code") or "")),
             _argv_list(kwargs.get("args")),
             timeout_s=timeout_s,
             grants=grants,

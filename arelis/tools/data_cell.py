@@ -97,7 +97,10 @@ class DataCellTool:
         room = self._room_dir()
         if room is None:
             return ToolResult(ok=False, output=READ_REFUSAL)
-        code = str(kwargs.get("code") or "").strip()
+        raw_code = str(
+            kwargs.get("code") or kwargs.get("source") or kwargs.get("script") or ""
+        ).strip()
+        code = _strip_code_fences(raw_code)
         if not code:
             return ToolResult(ok=False, output="Tell me what to work out from the files.")
         names, error = _file_names(kwargs.get("files"))
@@ -227,6 +230,24 @@ def _needs_file_list(summary: str, code: str, room: Path) -> bool:
         if not (room / match.group(1)).is_file():
             return True
     return False
+
+
+def _strip_code_fences(raw: str) -> str:
+    """Unwrap an outer markdown ```python ... ``` fence if present."""
+    text = (raw or "").strip()
+    if not text.startswith("```"):
+        return text
+    first_nl = text.find("\n")
+    if first_nl < 0:
+        return text
+    header = text[3:first_nl].strip().lower()
+    if header and header not in {"python", "py", "python3"}:
+        return text
+    rest = text[first_nl + 1 :]
+    if rest.rstrip().endswith("```"):
+        end_idx = rest.rfind("```")
+        return rest[:end_idx].strip()
+    return text
 
 
 def _with_file_list(summary: str, code: str, room: Path) -> str:

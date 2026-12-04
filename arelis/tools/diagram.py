@@ -38,6 +38,65 @@ _RENDER = {
 }
 _MAX_SOURCE = 200_000
 _SAFE_STEM = re.compile(r"[^a-zA-Z0-9._-]+")
+_DIAGRAM_KIND_ALIASES: dict[str, str] = {
+    "vega-lite": "vegalite",
+    "vega_lite": "vegalite",
+    "vega": "vegalite",
+    "flowchart": "mermaid",
+    "sequence": "mermaid",
+    "mmd": "mermaid",
+    "typ": "typst",
+}
+_MERMAID_HEAD = re.compile(
+    r"^(?:graph|flowchart|sequencediagram|statediagram(?:-v2)?|"
+    r"classdiagram|erdiagram|gantt|pie)\b",
+    re.IGNORECASE,
+)
+
+
+def _strip_diagram_fences(raw: str) -> str:
+    text = (raw or "").strip()
+    if not text.startswith("```"):
+        return text
+    first_nl = text.find("\n")
+    if first_nl < 0:
+        return text
+    tag = text[3:first_nl].strip().lower()
+    allowed_tags = {
+        "",
+        "mermaid",
+        "mmd",
+        "json",
+        "vegalite",
+        "vega-lite",
+        "typst",
+        "typ",
+        "svg",
+        "xml",
+    }
+    if tag not in allowed_tags:
+        return text
+    rest = text[first_nl + 1 :]
+    if rest.rstrip().endswith("```"):
+        end_idx = rest.rfind("```")
+        return rest[:end_idx].strip()
+    return text
+
+
+def _normalize_kind(raw_kind: str, text: str) -> str:
+    kind = _DIAGRAM_KIND_ALIASES.get(raw_kind, raw_kind)
+    if kind:
+        return kind
+    stripped = (text or "").lstrip()
+    if not stripped:
+        return ""
+    if stripped.lower().startswith("<svg"):
+        return "svg"
+    if stripped.startswith("{"):
+        return "vegalite"
+    if _MERMAID_HEAD.match(stripped):
+        return "mermaid"
+    return ""
 
 
 def _contained(path: Path, folder: Path) -> bool:
@@ -135,7 +194,10 @@ class DiagramTool:
         return png
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        kind = str(kwargs.get("kind") or "").strip().lower()
+        raw_source = _diagram_source(kwargs)
+        text = _strip_diagram_fences(raw_source)
+        raw_kind = str(kwargs.get("kind") or "").strip().lower()
+        kind = _normalize_kind(raw_kind, text)
         # A drawing is painted on the window thread. Moving that work to a
         # worker and waiting for the window deadlocks when the window thread
         # is the one running this call (tests, and a headless proof).
@@ -144,7 +206,9 @@ class DiagramTool:
         return await asyncio.to_thread(self._run, kwargs)
 
     def _run(self, kwargs: dict[str, Any]) -> ToolResult:
-        kind = str(kwargs.get("kind") or "").strip().lower()
+        text = _strip_diagram_fences(_diagram_source(kwargs))
+        raw_kind = str(kwargs.get("kind") or "").strip().lower()
+        kind = _normalize_kind(raw_kind, text)
         if kind not in _RENDER:
             return ToolResult(
                 ok=False,
@@ -154,8 +218,6 @@ class DiagramTool:
                 ),
                 data={"fail_class": "fail:kind"},
             )
-        source = kwargs.get("source")
-        text = source if isinstance(source, str) else "" if source is None else str(source)
         if not text.strip():
             return ToolResult(
                 ok=False,
@@ -213,7 +275,13 @@ class DiagramTool:
     def _dests(
         self, kwargs: dict[str, Any], kind: str, folder: Path
     ) -> tuple[Path, Path, Path]:
-        raw = str(kwargs.get("out") or "").strip().replace("\\", "/")
+        raw = str(
+            kwargs.get("out")
+            or kwargs.get("output")
+            or kwargs.get("filename")
+            or kwargs.get("path")
+            or ""
+        ).strip().replace("\\", "/")
         leaf = Path(raw).name if raw else "diagram"
         stem = _SAFE_STEM.sub("-", Path(leaf).stem).strip(".-") or "diagram"
         suffix = _SOURCE_SUFFIX[kind]
@@ -236,3 +304,14 @@ class DiagramTool:
                 path.unlink(missing_ok=True)
             except OSError:
                 continue
+
+
+def _diagram_source(kwargs: dict[str, Any]) -> str:
+    for key in ("source", "code", "text", "content"):
+        val = kwargs.get(key)
+        if val is None:
+            continue
+        text = val if isinstance(val, str) else str(val)
+        if text.strip():
+            return text
+    return ""

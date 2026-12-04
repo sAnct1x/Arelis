@@ -112,7 +112,10 @@ class ContactsTool:
         self.path = path or CONTACTS_PATH
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = {"search": "get", "find": "get", "lookup": "get"}.get(
+            raw_action, raw_action
+        )
         if action == "list":
             return self._list()
         if action == "get":
@@ -121,6 +124,7 @@ class ContactsTool:
                     kwargs.get("who")
                     or kwargs.get("id")
                     or kwargs.get("name")
+                    or kwargs.get("query")
                     or ""
                 )
             )
@@ -129,7 +133,14 @@ class ContactsTool:
         if action == "update":
             return self._update(kwargs)
         if action == "remove":
-            return self._remove(str(kwargs.get("who") or kwargs.get("id") or ""))
+            return self._remove(
+                str(
+                    kwargs.get("who")
+                    or kwargs.get("id")
+                    or kwargs.get("name")
+                    or ""
+                )
+            )
         return ToolResult(
             ok=False,
             output="Unknown action. Use list, get, add, update, or remove.",
@@ -172,21 +183,31 @@ class ContactsTool:
         who = who.strip()
         if not who:
             return ToolResult(ok=False, output="Pass who= (or id=) to look someone up.")
-        contact = resolve_contact(who, load_contacts(self.path))
+        book = load_contacts(self.path)
+        contact = resolve_contact(who, book)
         if contact is None:
-            return ToolResult(ok=False, output=f"No contact matches {who!r}.")
+            needle = who.casefold()
+            matches = [c for c in book.values() if _contact_matches_sub(c, needle)]
+            if len(matches) == 1:
+                contact = matches[0]
+            elif len(matches) > 1:
+                lines = [format_contact(c) for c in matches]
+                lines.append(f"\n{len(matches)} matching contact(s).")
+                return ToolResult(
+                    ok=True,
+                    output="\n\n".join(lines),
+                    data={"matches": [_contact_dict(c) for c in matches]},
+                )
+            else:
+                msg = f"No contact matches {who!r}."
+                if book:
+                    avail = ", ".join(sorted(book)[:8])
+                    msg += f" Available: {avail}."
+                return ToolResult(ok=False, output=msg)
         return ToolResult(
             ok=True,
             output=format_contact(contact),
-            data={
-                "id": contact.alias,
-                "name": contact.display_name,
-                "title": contact.title,
-                "phone": contact.phone,
-                "work_phone": contact.work_phone,
-                "aliases": list(contact.aliases),
-                "email": contact.email,
-            },
+            data=_contact_dict(contact),
         )
 
     def _add(self, kwargs: dict[str, Any]) -> ToolResult:
@@ -246,3 +267,29 @@ class ContactsTool:
             output=f"Removed {result.display_name} ({result.alias}).",
             data={"id": result.alias},
         )
+
+
+def _contact_dict(contact: Any) -> dict[str, Any]:
+    return {
+        "id": contact.alias,
+        "name": contact.display_name,
+        "title": contact.title,
+        "phone": contact.phone,
+        "work_phone": contact.work_phone,
+        "aliases": list(contact.aliases),
+        "email": contact.email,
+    }
+
+
+def _contact_matches_sub(contact: Any, needle: str) -> bool:
+    fields = [
+        contact.alias,
+        contact.display_name,
+        contact.title,
+        contact.email,
+        contact.phone,
+        contact.work_phone,
+        contact.notes,
+        *contact.aliases,
+    ]
+    return any(needle in str(val or "").casefold() for val in fields if val)

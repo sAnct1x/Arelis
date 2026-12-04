@@ -71,8 +71,10 @@ BOARD_SKIP_TOOLS = frozenset(
         "transcribe",
         "sql",
         "pdf",
-        # Short description exists; the board has no data_cell turn yet.
+        # Short description exists; the board has no data_cell/diagram/run_task turn yet.
         "data_cell",
+        "diagram",
+        "run_task",
     }
 )
 

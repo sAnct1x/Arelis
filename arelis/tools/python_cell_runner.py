@@ -1054,7 +1054,21 @@ def _system_read_roots() -> list[Path]:
         add(_CACHE_ROOT)
     if sys.platform == "win32":
         for key in ("SystemRoot", "WINDIR"):
-            add(os.environ.get(key))
+            base = os.environ.get(key)
+            if not base:
+                continue
+            win_root = Path(base)
+            for sub in (
+                "System32",
+                "SysWOW64",
+                "Fonts",
+                "WinSxS",
+                "Globalization",
+                "SystemResources",
+            ):
+                candidate = win_root / sub
+                if candidate.exists():
+                    add(candidate)
     else:
         for raw in (
             "/usr/lib",

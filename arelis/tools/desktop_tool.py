@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from arelis.browser.pixels import parse_xy
@@ -26,6 +27,29 @@ _ACTIONS = (
     "screenshot",
     "wait",
 )
+_ACTION_ALIASES: dict[str, str] = {
+    "look": "screenshot",
+    "capture": "screenshot",
+    "screen": "screenshot",
+    "launch": "open",
+    "start": "open",
+    "run": "open",
+    "list_windows": "windows",
+    "list_monitors": "monitors",
+    "displays": "monitors",
+    "screens": "monitors",
+    "switch": "focus",
+    "activate": "focus",
+    "sleep": "wait",
+    "shortcut": "hotkey",
+    "combo": "hotkey",
+    "press_key": "press",
+    "type_text": "type",
+    "input": "type",
+    "write": "type",
+}
+_INT_LEADING = re.compile(r"[-+]?\d+")
+_FLOAT_LEADING = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)")
 
 
 class DesktopTool:
@@ -154,7 +178,9 @@ class DesktopTool:
             "snap_left": "snap_left",
             "snap_right": "snap_right",
         }
-        target = str(kwargs.get("target") or kwargs.get("url") or "").strip()
+        target = _first_str(
+            kwargs, ("target", "app", "window", "title", "name", "monitor", "url")
+        )
         if raw_action in arrange_aliases:
             result = await self.session.arrange(arrange_aliases[raw_action], target=target)
             return ToolResult(ok=result.ok, output=result.output, data=result.data)
@@ -178,8 +204,9 @@ class DesktopTool:
                 pixel_ok=self.pixel_ok,
             )
             return ToolResult(ok=result.ok, output=result.output, data=result.data)
-        pointer_verb = pointer_aliases.get(raw_action, "click")
-        action = "click" if raw_action in pointer_aliases else raw_action
+        mapped = _ACTION_ALIASES.get(raw_action, raw_action)
+        pointer_verb = pointer_aliases.get(mapped, "click")
+        action = "click" if mapped in pointer_aliases else mapped
         if action not in _ACTIONS:
             return ToolResult(
                 ok=False,
@@ -204,12 +231,13 @@ class DesktopTool:
             elif action == "read":
                 result = await self.session.read()
             elif action == "type":
-                text = str(kwargs.get("text") or "")
+                text = _first_str(kwargs, ("text", "value", "content"))
                 if not text:
                     return ToolResult(ok=False, output="type needs text.")
+                into = _first_str(kwargs, ("into", "field")) or target
                 result = await self.session.type_into(
                     text,
-                    into=str(kwargs.get("into") or ""),
+                    into=into,
                     ref=str(kwargs.get("ref") or ""),
                     clear=bool(kwargs.get("clear", False)),
                 )
@@ -219,16 +247,13 @@ class DesktopTool:
                     return ToolResult(ok=False, output="press needs key.")
                 result = await self.session.press(key)
             elif action == "hotkey":
-                combo = str(kwargs.get("keys") or kwargs.get("key") or "").strip()
+                combo = _hotkey_combo(kwargs)
                 if not combo:
                     return ToolResult(ok=False, output="hotkey needs keys (e.g. ctrl+s).")
                 result = await self.session.hotkey(combo)
             elif action == "click":
                 x, y = parse_xy(kwargs)
-                try:
-                    nth = int(kwargs.get("nth") or 0)
-                except (TypeError, ValueError):
-                    nth = 0
+                nth = _parse_int(kwargs.get("nth"), 0)
                 result = await self.session.click(
                     ref=str(kwargs.get("ref") or ""),
                     text=str(kwargs.get("text") or ""),
@@ -239,9 +264,18 @@ class DesktopTool:
                     verb=pointer_verb,
                 )
             elif action == "scroll":
+                raw_amount = kwargs.get("amount")
+                if raw_amount is None:
+                    raw_amount = kwargs.get("clicks")
+                amount = _parse_int(raw_amount, 3)
+                raw_dir = kwargs.get("direction")
+                direction = str(raw_dir or "down")
+                if amount < 0 and not str(raw_dir or "").strip():
+                    direction = "up"
+                    amount = abs(amount)
                 result = await self.session.scroll(
-                    str(kwargs.get("direction") or "down"),
-                    amount=int(kwargs.get("amount") or 3),
+                    direction,
+                    amount=amount,
                 )
             elif action == "screenshot":
                 result = await self.session.screenshot(
@@ -249,8 +283,65 @@ class DesktopTool:
                     find=str(kwargs.get("find") or ""),
                 )
             else:
-                result = await self.session.wait(float(kwargs.get("seconds") or 1.0))
+                result = await self.session.wait(
+                    _parse_float(kwargs.get("seconds"), 1.0)
+                )
         except Exception as exc:
             log.debug("desktop %s failed", action, exc_info=True)
             return ToolResult(ok=False, output=str(exc))
         return ToolResult(ok=result.ok, output=result.output, data=result.data)
+
+
+def _first_str(kwargs: dict[str, Any], keys: tuple[str, ...]) -> str:
+    for key in keys:
+        val = kwargs.get(key)
+        if val is None:
+            continue
+        text = str(val).strip()
+        if text:
+            return text
+    return ""
+
+
+def _hotkey_combo(kwargs: dict[str, Any]) -> str:
+    for key in ("keys", "shortcut", "combo", "key"):
+        val = kwargs.get(key)
+        if val is None:
+            continue
+        if isinstance(val, (list, tuple)):
+            parts = [str(part).strip() for part in val if str(part).strip()]
+            if parts:
+                return "+".join(parts)
+        else:
+            text = str(val).strip()
+            if text:
+                return text
+    return ""
+
+
+def _parse_int(raw: Any, default: int) -> int:
+    if raw is None or isinstance(raw, bool):
+        return default
+    if isinstance(raw, (int, float)):
+        return int(raw)
+    hit = _INT_LEADING.search(str(raw).strip())
+    if hit:
+        try:
+            return int(hit.group(0))
+        except ValueError:
+            return default
+    return default
+
+
+def _parse_float(raw: Any, default: float) -> float:
+    if raw is None or isinstance(raw, bool):
+        return default
+    if isinstance(raw, (int, float)):
+        return float(raw)
+    hit = _FLOAT_LEADING.search(str(raw).strip())
+    if hit:
+        try:
+            return float(hit.group(0))
+        except ValueError:
+            return default
+    return default

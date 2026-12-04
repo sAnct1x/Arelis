@@ -44,10 +44,11 @@ CAP_RAISE_TOKENS = 500
 CAP_RAISE_COLD_SECONDS = 1.7
 # Ratcheted down after the surface shrank (issue 291). On main 03a92aa:
 # default 6,171 here, about 6,391 with Windows desktop; worst 7,216.
+# Track 2 (+15) and Track 3 (+22) added enums for notes/remind/pdf/analyze.
 SCHEMA_TOKEN_CAP = {
-    "default": 6_600,
-    "default_desktop": 6_752,
-    "worst": 7_552,
+    "default": 6_637,
+    "default_desktop": 6_789,
+    "worst": 7_589,
 }
 
 _EXAMPLE_MAIL = MailAccount(address="person@example.com", password="example-password")

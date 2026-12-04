@@ -57,8 +57,8 @@ def native_arg_problem(name: str, args: dict[str, Any] | None) -> str | None:
     args = args or {}
     action = str(args.get("action") or "").strip().lower()
     
-    # notes add needs text (or content/body/fact aliases)
-    if tool == "notes" and action == "add":
+    # notes add/append/update need text (or content/body/fact aliases)
+    if tool == "notes" and action in {"add", "append", "update"}:
         text = str(
             args.get("text")
             or args.get("content")
@@ -67,10 +67,12 @@ def native_arg_problem(name: str, args: dict[str, Any] | None) -> str | None:
             or ""
         )
         if not text.strip():
-            return (
-                "notes add needs text=<the note body>. "
-                "Call notes again with action=add, title, text."
-            )
+            if action == "add":
+                return (
+                    "notes add needs text=<the note body>. "
+                    "Call notes again with action=add, title, text."
+                )
+            return f"notes {action} needs text=<note text> and id/path."
     
     # workspace write needs content (None is invalid, empty string is valid)
     if tool == "workspace" and action == "write":

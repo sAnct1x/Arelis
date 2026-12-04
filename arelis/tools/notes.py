@@ -18,12 +18,13 @@ from arelis.tools.base import ToolResult
 from arelis.workspace import WorkspaceRoots
 
 # Parent policy.py: add this to the action_is_write table under "notes".
-NOTES_WRITE_ACTIONS = frozenset({"add"})
+NOTES_WRITE_ACTIONS = frozenset({"add", "append", "update", "delete"})
 WRITE_ACTIONS = NOTES_WRITE_ACTIONS
 
 _NOTE_DIR = "notes"
 _NOTE_SUFFIX = ".md"
 _DATE_STEM = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:-|$)")
+_KEPT_FOOTER = re.compile(r"\n*Kept\s+[^\n]+\.\s*$")
 _DEFAULT_LIMIT = 40
 _MAX_LIMIT = 80
 _SEARCH_DEFAULT = 20
@@ -37,22 +38,26 @@ class NotesTool:
     description = (
         "Desk notes under the active project's notes/ folder, the same "
         "pages 'keep this' / /keep already write. add needs text (optional "
-        "title) and calls the existing desk writer; list titles, dates, and "
-        "paths; search note bodies by keyword; read one note by id or path. "
+        "title) and calls the existing desk writer; append adds text to an "
+        "existing note; update replaces a note's body (and optional title); "
+        "delete removes a note; list titles, dates, and paths; search note "
+        "bodies by keyword; read one note by id, path, or title. "
         "Do not use memory remember for a page they want to reopen. "
-        "add is a write; list/search/read are free."
+        "add/append/update/delete are writes; list/search/read are free."
     )
-    # list/search/read dominate. Parent policy gates add via NOTES_WRITE_ACTIONS.
+    # list/search/read dominate. Parent policy gates mutating actions via NOTES_WRITE_ACTIONS.
     risk = "read"
     parameters_schema: dict[str, Any] = {
         "type": "object",
         "properties": {
             "action": {
                 "type": "string",
-                "enum": ["add", "list", "search", "read"],
+                "enum": ["add", "append", "update", "delete", "list", "search", "read"],
                 "description": (
-                    "add writes a note (same as keep this), list the active "
-                    "project's notes/, search bodies, or read one by id/path"
+                    "add writes a note (same as keep this), append adds to a "
+                    "note, update replaces a note's body, delete removes a "
+                    "note, list the active project's notes/, search bodies, "
+                    "or read one by id/path"
                 ),
             },
             "text": {
@@ -108,8 +113,31 @@ class NotesTool:
 
     async def run(self, **kwargs: Any) -> ToolResult:
         action = str(kwargs.get("action") or "").strip().lower()
+        if not action:
+            has_body = bool(
+                str(
+                    kwargs.get("text")
+                    or kwargs.get("content")
+                    or kwargs.get("body")
+                    or kwargs.get("fact")
+                    or ""
+                ).strip()
+            )
+            has_target = bool(str(kwargs.get("id") or kwargs.get("path") or "").strip())
+            if has_body and not has_target:
+                action = "add"
+            elif str(kwargs.get("query") or "").strip():
+                action = "search"
+            elif has_target and not has_body:
+                action = "read"
         if action == "add":
             return self._add(kwargs)
+        if action == "append":
+            return self._append(kwargs)
+        if action == "update":
+            return self._update(kwargs)
+        if action == "delete":
+            return self._delete(kwargs)
         if action == "list":
             return self._list(kwargs)
         if action == "search":
@@ -118,7 +146,7 @@ class NotesTool:
             return self._read(kwargs)
         return ToolResult(
             ok=False,
-            output="Unknown action. Use add, list, search, or read.",
+            output="Unknown action. Use add, append, update, delete, list, search, or read.",
         )
 
     def _add(self, kwargs: dict[str, Any]) -> ToolResult:
@@ -210,6 +238,125 @@ class NotesTool:
         shown = page if len(page) <= _READ_CHARS else page[:_READ_CHARS] + "\n…"
         return ToolResult(ok=True, output=shown, data=row)
 
+    def _resolve_writable_note(self, raw: str) -> tuple[Path, str] | ToolResult:
+        try:
+            path, root_name = self._resolve_note(raw)
+        except (PermissionError, ValueError) as exc:
+            return ToolResult(ok=False, output=str(exc))
+        root_entry = self.workspace.root_named(root_name)
+        if root_entry is not None and root_entry.read_only:
+            return ToolResult(
+                ok=False,
+                output=f"Workspace root `{root_name}` is read-only; cannot edit notes there.",
+            )
+        return path, root_name
+
+    def _append(self, kwargs: dict[str, Any]) -> ToolResult:
+        raw = str(kwargs.get("id") or kwargs.get("path") or "").strip()
+        if not raw:
+            return ToolResult(ok=False, output="append needs id or path.")
+        addition = _note_body(kwargs)
+        if not addition:
+            return ToolResult(ok=False, output="append needs non-empty text.")
+        resolved = self._resolve_writable_note(raw)
+        if isinstance(resolved, ToolResult):
+            return resolved
+        path, root_name = resolved
+        try:
+            existing = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            return ToolResult(ok=False, output=f"Could not read that note: {exc}")
+        footer_hit = _KEPT_FOOTER.search(existing)
+        if footer_hit:
+            head = existing[: footer_hit.start()].rstrip()
+            footer = footer_hit.group(0).lstrip("\n")
+            updated = f"{head}\n\n{addition}\n\n{footer}\n" if head else f"{addition}\n\n{footer}\n"
+        else:
+            head = existing.rstrip()
+            updated = f"{head}\n\n{addition}\n" if head else f"{addition}\n"
+        if len(updated) > _READ_CHARS:
+            return ToolResult(
+                ok=False,
+                output=f"Updated note exceeds {_READ_CHARS} characters.",
+            )
+        try:
+            path.write_text(updated, encoding="utf-8")
+        except OSError as exc:
+            return ToolResult(ok=False, output=f"Could not write that note: {exc}")
+        row = self._row_for(path, root_name=root_name, page=updated)
+        if self.store is not None:
+            self.store.record(
+                str(path),
+                label=row["title"],
+                kind="note",
+                source="keep",
+                root_name=root_name,
+            )
+        return ToolResult(ok=True, output=f"Appended to: {row['title']}", data=row)
+
+    def _update(self, kwargs: dict[str, Any]) -> ToolResult:
+        raw = str(kwargs.get("id") or kwargs.get("path") or "").strip()
+        if not raw:
+            return ToolResult(ok=False, output="update needs id or path.")
+        body = _note_body(kwargs)
+        if not body:
+            return ToolResult(ok=False, output="update needs non-empty text.")
+        resolved = self._resolve_writable_note(raw)
+        if isinstance(resolved, ToolResult):
+            return resolved
+        path, root_name = resolved
+        try:
+            existing = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            return ToolResult(ok=False, output=f"Could not read that note: {exc}")
+        footer_hit = _KEPT_FOOTER.search(existing)
+        footer = footer_hit.group(0).lstrip("\n") if footer_hit else ""
+        explicit_title = str(kwargs.get("title") or "").strip()
+        heading = explicit_title or _heading(existing)
+        if body.lstrip().startswith("# "):
+            main = body
+        elif heading:
+            main = f"# {heading}\n\n{body}"
+        else:
+            main = body
+        updated = f"{main.rstrip()}\n\n{footer}\n" if footer else f"{main.rstrip()}\n"
+        if len(updated) > _READ_CHARS:
+            return ToolResult(
+                ok=False,
+                output=f"Updated note exceeds {_READ_CHARS} characters.",
+            )
+        try:
+            path.write_text(updated, encoding="utf-8")
+        except OSError as exc:
+            return ToolResult(ok=False, output=f"Could not write that note: {exc}")
+        row = self._row_for(path, root_name=root_name, page=updated)
+        if self.store is not None:
+            self.store.record(
+                str(path),
+                label=row["title"],
+                kind="note",
+                source="keep",
+                root_name=root_name,
+            )
+        return ToolResult(ok=True, output=f"Updated note: {row['title']}", data=row)
+
+    def _delete(self, kwargs: dict[str, Any]) -> ToolResult:
+        raw = str(kwargs.get("id") or kwargs.get("path") or "").strip()
+        if not raw:
+            return ToolResult(ok=False, output="delete needs id or path.")
+        resolved = self._resolve_writable_note(raw)
+        if isinstance(resolved, ToolResult):
+            return resolved
+        path, root_name = resolved
+        row = self._row_for(path, root_name=root_name)
+        try:
+            path.unlink()
+        except OSError as exc:
+            return ToolResult(ok=False, output=f"Could not delete that note: {exc}")
+        if self.store is not None:
+            self.store.drop(str(path))
+        return ToolResult(ok=True, output=f"Deleted note: {row['title']}", data=row)
+
     def _iter_notes(self, *, active_only: bool) -> list[tuple[str, Path]]:
         """`.md` files sitting in notes/ under workspace roots. No walk."""
         entries = (
@@ -240,9 +387,22 @@ class NotesTool:
         name = Path(candidate).name
         if candidate in {name, f"{_NOTE_DIR}/{name}"} or "/" not in candidate:
             stem = name[: -len(_NOTE_SUFFIX)] if name.lower().endswith(_NOTE_SUFFIX) else name
-            for root_name, path in self._iter_notes(active_only=False):
+            notes = self._iter_notes(active_only=False)
+            for root_name, path in notes:
                 if path.stem == stem or path.name == name:
                     return path, root_name
+            if "/" not in candidate and ".." not in candidate:
+                wanted_title = raw.strip().casefold()
+                for root_name, path in notes:
+                    try:
+                        page = path.read_text(encoding="utf-8")
+                    except OSError:
+                        continue
+                    if _heading(page).casefold() == wanted_title:
+                        return path, root_name
+            if notes:
+                avail = ", ".join(p.stem for _, p in notes[:5])
+                raise ValueError(f"No note matching {raw!r}. Available notes: {avail}")
             raise ValueError(f"No note matching {raw!r}.")
 
         try:
@@ -367,6 +527,16 @@ def _excerpt(page: str, query: str) -> str:
     if start + _EXCERPT < len(text):
         chunk = chunk + "…"
     return chunk
+
+
+def _note_body(kwargs: dict[str, Any]) -> str:
+    return str(
+        kwargs.get("text")
+        or kwargs.get("content")
+        or kwargs.get("body")
+        or kwargs.get("fact")
+        or ""
+    ).strip()
 
 
 def _cap(raw: Any, default: int, ceiling: int) -> int:

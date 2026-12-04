@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from datetime import time as dt_time
 from pathlib import Path
 from typing import Any
 
@@ -77,23 +79,68 @@ def as_aware(dt: datetime) -> datetime:
     return dt.replace(tzinfo=local_now().tzinfo)
 
 
-def parse_local_datetime(text: str) -> datetime:
-    """ISO or ``YYYY-MM-DD HH:MM`` local time. Naive clocks stay local."""
+_CLOCK_RE = re.compile(
+    r"^(?:(?P<day>today|tomorrow)\s+)?"
+    r"(?:at\s+)?"
+    r"(?P<hour>\d{1,2})(?::(?P<minute>\d{2}))?"
+    r"\s*(?P<ampm>am|pm)?$",
+    re.IGNORECASE,
+)
+
+
+def _parse_clock(text: str, *, stamp: datetime) -> datetime | None:
+    hit = _CLOCK_RE.fullmatch(text.strip())
+    if hit is None:
+        return None
+    hour = int(hit.group("hour"))
+    minute_raw = hit.group("minute")
+    ampm = (hit.group("ampm") or "").lower()
+    if minute_raw is None and not ampm:
+        return None
+    minute = int(minute_raw) if minute_raw is not None else 0
+    if minute < 0 or minute > 59:
+        return None
+    if ampm:
+        if hour < 1 or hour > 12:
+            return None
+        if ampm == "am":
+            hour = 0 if hour == 12 else hour
+        elif hour != 12:
+            hour += 12
+    elif hour < 0 or hour > 23:
+        return None
+    day_word = (hit.group("day") or "").lower()
+    target_date = stamp.date() + (
+        timedelta(days=1) if day_word == "tomorrow" else timedelta()
+    )
+    due = datetime.combine(target_date, dt_time(hour, minute), tzinfo=stamp.tzinfo)
+    if not day_word and due <= stamp:
+        due += timedelta(days=1)
+    return due
+
+
+def parse_local_datetime(text: str, *, now: datetime | None = None) -> datetime:
+    """ISO, ``YYYY-MM-DD HH:MM``, or short local clock times (e.g. ``3:30pm``)."""
     raw = (text or "").strip()
     if not raw:
         raise ReminderError(
-            "Could not read that as a time. Use ISO or YYYY-MM-DD HH:MM."
+            "Could not read that as a time. Use ISO, YYYY-MM-DD HH:MM, or a clock time like 3:30pm."
         )
     cleaned = raw.replace("Z", "+00:00")
     if "T" not in cleaned and " " in cleaned:
         cleaned = cleaned.replace(" ", "T", 1)
     try:
         parsed = datetime.fromisoformat(cleaned)
+        return as_aware(parsed)
     except ValueError:
+        stamp = as_aware(now or local_now())
+        clock_due = _parse_clock(raw, stamp=stamp)
+        if clock_due is not None:
+            return clock_due
         raise ReminderError(
-            f"Could not read {text!r} as a time. Use ISO or YYYY-MM-DD HH:MM."
+            f"Could not read {text!r} as a time. Use ISO, YYYY-MM-DD HH:MM, "
+            "or a clock time like 3:30pm."
         ) from None
-    return as_aware(parsed)
 
 
 def normalize_message(raw: Any) -> str:
@@ -161,7 +208,7 @@ class ReminderStore:
         now: datetime | None = None,
     ) -> Reminder:
         stamp = as_aware(now or local_now())
-        due = when if isinstance(when, datetime) else parse_local_datetime(when)
+        due = when if isinstance(when, datetime) else parse_local_datetime(when, now=stamp)
         due = as_aware(due)
         delta = (due - stamp).total_seconds()
         if delta <= 0:
@@ -169,6 +216,78 @@ class ReminderStore:
         if delta > MAX_DELAY_SECONDS:
             raise ReminderError(_LONG_DELAY)
         return self._add(message, due, created=stamp)
+
+    def snooze(
+        self,
+        reminder_id: str | int,
+        *,
+        minutes: Any = 0,
+        seconds: Any = 0,
+        hours: Any = 0,
+        now: datetime | None = None,
+    ) -> Reminder | None:
+        delay = delay_seconds(hours=hours, minutes=minutes, seconds=seconds)
+        stamp = as_aware(now or local_now())
+        wanted = _id_text(reminder_id)
+        if not wanted:
+            return None
+        with self._lock:
+            items = self._load_unlocked()
+            target: Reminder | None = None
+            for item in items:
+                if item.id == wanted and not item.fired:
+                    target = item
+                    break
+            if target is None:
+                return None
+            base = max(target.due_at(), stamp)
+            new_due = as_aware(base + timedelta(seconds=delay))
+            if (new_due - stamp).total_seconds() > MAX_DELAY_SECONDS:
+                raise ReminderError(_LONG_DELAY)
+            target.due_iso = new_due.isoformat(timespec="seconds")
+            self._save_unlocked(items=items, next_id=self._next_id)
+            return target
+
+    def update(
+        self,
+        reminder_id: str | int,
+        *,
+        message: str | None = None,
+        when: datetime | str | None = None,
+        now: datetime | None = None,
+    ) -> Reminder | None:
+        if message is None and when is None:
+            raise ReminderError("Update needs a new message or time.")
+        new_msg = normalize_message(message) if message is not None else None
+        stamp = as_aware(now or local_now())
+        new_due_iso: str | None = None
+        if when is not None:
+            due = when if isinstance(when, datetime) else parse_local_datetime(when, now=stamp)
+            due = as_aware(due)
+            delta = (due - stamp).total_seconds()
+            if delta <= 0:
+                raise ReminderError("That time is already past. Use a future time.")
+            if delta > MAX_DELAY_SECONDS:
+                raise ReminderError(_LONG_DELAY)
+            new_due_iso = due.isoformat(timespec="seconds")
+        wanted = _id_text(reminder_id)
+        if not wanted:
+            return None
+        with self._lock:
+            items = self._load_unlocked()
+            target: Reminder | None = None
+            for item in items:
+                if item.id == wanted and not item.fired:
+                    target = item
+                    break
+            if target is None:
+                return None
+            if new_msg is not None:
+                target.message = new_msg
+            if new_due_iso is not None:
+                target.due_iso = new_due_iso
+            self._save_unlocked(items=items, next_id=self._next_id)
+            return target
 
     def list_pending(self) -> list[Reminder]:
         with self._lock:

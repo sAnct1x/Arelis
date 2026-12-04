@@ -314,7 +314,15 @@ class ClipboardTool:
         self.max_chars = max(256, int(max_chars))
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "read").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        if raw_action:
+            action = raw_action
+        elif str(
+            kwargs.get("text") or kwargs.get("content") or kwargs.get("value") or ""
+        ):
+            action = "write"
+        else:
+            action = "read"
         if action == "write":
             return await self._write(kwargs)
         if action != "read":
@@ -325,7 +333,9 @@ class ClipboardTool:
         return await self._read(kwargs)
 
     async def _write(self, kwargs: dict[str, Any]) -> ToolResult:
-        text = str(kwargs.get("text") or "")
+        text = str(
+            kwargs.get("text") or kwargs.get("content") or kwargs.get("value") or ""
+        )
         if not text:
             # Writing "" would call EmptyClipboard and wipe what they had,
             # which is never what "copy this" meant.

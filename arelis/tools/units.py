@@ -7,7 +7,7 @@ from typing import Any
 
 from pint import DimensionalityError, UndefinedUnitError, UnitRegistry
 
-from arelis.science.constants import format_constant, lookup_constant
+from arelis.science.constants import available_constant_ids, format_constant, lookup_constant
 from arelis.tools.base import ToolResult
 
 _UREG = UnitRegistry()
@@ -63,8 +63,16 @@ class UnitsTool:
 
     async def run(self, **kwargs: Any) -> ToolResult:
         action = str(kwargs.get("action") or "").strip().lower()
-        if not action and (kwargs.get("quantity") or kwargs.get("to")):
-            action = "convert"
+        if not action:
+            if kwargs.get("name"):
+                action = "constant"
+            elif (
+                kwargs.get("quantity")
+                or kwargs.get("to")
+                or kwargs.get("to_unit")
+                or kwargs.get("value") is not None
+            ):
+                action = "convert"
         if action not in _ACTIONS:
             return ToolResult(
                 ok=False,
@@ -82,20 +90,23 @@ class UnitsTool:
             if pair is not None:
                 return _convert(*pair)
             return result
-        return _convert(
-            str(kwargs.get("quantity") or ""),
-            str(kwargs.get("to") or ""),
-        )
+        quantity = str(kwargs.get("quantity") or "").strip()
+        if not quantity and kwargs.get("value") is not None:
+            unit_from = str(kwargs.get("from_unit") or kwargs.get("from") or "").strip()
+            quantity = f"{kwargs.get('value')} {unit_from}".strip()
+        dest = str(kwargs.get("to") or kwargs.get("to_unit") or kwargs.get("target") or "").strip()
+        return _convert(quantity, dest)
 
 
 def _lookup(name: str) -> ToolResult:
     found = lookup_constant(name)
     if found is None:
+        ids = ", ".join(available_constant_ids())
         return ToolResult(
             ok=False,
             output=(
                 f"No published constant named {name!r} in the local table. "
-                "I will not recite one from memory."
+                f"I will not recite one from memory. Available constants: {ids}."
             ),
             data={"fail_class": "fail:unknown_constant", "name": name},
         )
@@ -335,11 +346,35 @@ _FORCE_POUND = re.compile(
 )
 
 
+_COMMON_UNIT_REWRITES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?i)\bsquare[_\s]+(?:feet|foot)\b|\bsq\.?\s*ft\.?\b|\bsqft\b"), "foot ** 2"),
+    (re.compile(r"(?i)\bsquare[_\s]+inch(?:es)?\b|\bsq\.?\s*in\.?\b|\bsqin\b"), "inch ** 2"),
+    (re.compile(r"(?i)\bsquare[_\s]+miles?\b|\bsq\.?\s*mi\.?\b|\bsqmi\b"), "mile ** 2"),
+    (
+        re.compile(
+            r"(?i)\bsquare[_\s]+(?:kilometers?|kilometres?|km)\b|\bsq\.?\s*km\b|\bsqkm\b"
+        ),
+        "kilometer ** 2",
+    ),
+    (re.compile(r"(?i)\bsquare[_\s]+(?:meters?|metres?)\b|\bsq\.?\s*m\b|\bsqm\b"), "meter ** 2"),
+    (re.compile(r"(?i)\bmpg\b"), "(mile / gallon)"),
+    (re.compile(r"(?i)\bkph\b"), "(kilometer / hour)"),
+    (re.compile(r"(?i)\bfl\.?\s*oz\.?\b|\bfloz\b"), "fluid_ounce"),
+    (re.compile(r"(?i)\bgbps\b"), "(gigabit / second)"),
+    (re.compile(r"(?i)\bmbps\b"), "(megabit / second)"),
+    (re.compile(r"(?i)\bkbps\b"), "(kilobit / second)"),
+    (re.compile(r"(?i)\bbps\b"), "(bit / second)"),
+)
+
+
 def _normalize_unit(text: str) -> str:
     out = _map_astro_au((text or "").strip())
     for pattern, repl in _TEMP_UNIT:
         out = pattern.sub(repl, out)
-    return _FORCE_POUND.sub("force_pound", out)
+    out = _FORCE_POUND.sub("force_pound", out)
+    for pattern, repl in _COMMON_UNIT_REWRITES:
+        out = pattern.sub(repl, out)
+    return out
 
 
 def _dimensionality(text: str):

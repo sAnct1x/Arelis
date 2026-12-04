@@ -204,7 +204,15 @@ class AgendaTool:
         self._config = config
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        has_start = bool(str(kwargs.get("start") or "").strip())
+        action = {
+            "week": "range" if has_start else "list",
+            "upcoming": "range" if has_start else "list",
+            "availability": "free",
+            "available": "free",
+            "slots": "free",
+        }.get(raw_action, raw_action)
         if (
             action in _READ_ACTIONS
             or action in AGENDA_WRITE_ACTIONS

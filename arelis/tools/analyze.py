@@ -85,6 +85,10 @@ _WHERE_OPS: tuple[str, ...] = (
 )
 
 _AGGS = ("sum", "mean", "median", "min", "max", "count", "nunique", "std")
+_AGG_ALIASES = {"avg": "mean", "average": "mean", "distinct": "nunique"}
+_ANALYZE_ACTIONS = frozenset(
+    {"summary", "head", "describe", "query", "columns", "value_counts", "corr"}
+)
 
 
 class QueryError(ValueError):
@@ -173,7 +177,13 @@ def apply_where(df: Any, where: str) -> Any:
         elif op == "endswith":
             mask = series.astype(str).str.endswith(str(value), na=False)
         elif op == "in":
-            wanted = [_coerce(part) for part in str(value).split(",")]
+            raw_list = str(value).strip()
+            if len(raw_list) >= 2 and (
+                (raw_list[0] == "(" and raw_list[-1] == ")")
+                or (raw_list[0] == "[" and raw_list[-1] == "]")
+            ):
+                raw_list = raw_list[1:-1].strip()
+            wanted = [_coerce(part) for part in raw_list.split(",") if part.strip()]
             mask = series.isin(wanted)
         elif op in {"==", "="}:
             mask = series.isna() if value is None else series == value
@@ -227,7 +237,7 @@ class AnalyzeTool:
             },
             "action": {
                 "type": "string",
-                "enum": ["summary", "head", "describe", "query"],
+                "enum": ["summary", "head", "describe", "query", "columns", "value_counts", "corr"],
                 "description": "Analysis action (default summary)",
             },
             "rows": {"type": "integer", "description": "Row count for head (default 5)"},
@@ -348,19 +358,26 @@ class AnalyzeTool:
         raise ValueError(f"{suffix or 'that file'} is not a table. {_redirect(suffix)}")
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        path_str = kwargs.get("path")
+        path_str = kwargs.get("path") or kwargs.get("file")
         if not path_str:
             return ToolResult(ok=False, output="Missing path")
-        action = (kwargs.get("action") or "summary").lower()
-        if action not in {"summary", "head", "describe", "query"}:
+        normalized = _normalize_kwargs(kwargs)
+        action = str(normalized.get("action") or "").strip().lower()
+        if not action:
+            has_query = any(
+                normalized.get(k) not in (None, "")
+                for k in ("where", "group_by", "agg", "on", "select", "sort")
+            )
+            action = "query" if has_query else "summary"
+        if action not in _ANALYZE_ACTIONS:
             return ToolResult(ok=False, output=f"Unknown action: {action}")
         try:
-            rows = int(kwargs.get("rows", 5))
+            rows = int(normalized.get("rows", 5))
         except (TypeError, ValueError):
             rows = 5
         # pandas parsing is CPU and I/O bound and holds the GIL in chunks. Run
         # it off the event loop so streaming, stop, and confirm stay responsive.
-        return await asyncio.to_thread(self._analyze, str(path_str), action, rows, dict(kwargs))
+        return await asyncio.to_thread(self._analyze, str(path_str), action, rows, normalized)
 
     def _analyze(
         self,
@@ -382,6 +399,12 @@ class AnalyzeTool:
                 body = df.head(rows).to_string()
             elif action == "describe":
                 body = df.describe(include="all").to_string()
+            elif action == "columns":
+                body = _columns_summary(df)
+            elif action == "value_counts":
+                body = _value_counts(df, kwargs)
+            elif action == "corr":
+                body = _corr_matrix(df, kwargs)
             elif action == "query":
                 body = _run_query(df, kwargs)
             else:
@@ -439,9 +462,10 @@ def _run_query(df: Any, kwargs: dict[str, Any]) -> str:
 
     group_by = [_check_column(df, c) for c in _columns(kwargs.get("group_by"))]
     on = [_check_column(df, c) for c in _columns(kwargs.get("on"))]
-    agg = str(kwargs.get("agg") or "").strip().lower()
+    raw_agg = str(kwargs.get("agg") or "").strip().lower()
+    agg = _AGG_ALIASES.get(raw_agg, raw_agg)
     if agg and agg not in _AGGS:
-        raise QueryError(f"unknown agg {agg!r}. Use one of: {', '.join(_AGGS)}")
+        raise QueryError(f"unknown agg {raw_agg!r}. Use one of: {', '.join(_AGGS)}")
 
     try:
         limit = int(kwargs.get("limit") or _QUERY_DEFAULT_ROWS)
@@ -484,3 +508,102 @@ def _run_query(df: Any, kwargs: dict[str, Any]) -> str:
     shown = result.head(limit)
     tail = "" if len(result) <= limit else f"\n[showing {limit} of {len(result)} result rows]"
     return f"{header}.\n{shown.to_string(index=False)}{tail}"
+
+
+def _normalize_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
+    out = dict(kwargs)
+    if not out.get("where") and out.get("filter") is not None:
+        out["where"] = out.get("filter")
+    if not out.get("on") and out.get("column") is not None:
+        out["on"] = out.get("column")
+    if not out.get("sort"):
+        out["sort"] = out.get("sort_by") or out.get("order_by")
+    if out.get("rows") is None and out.get("n") is not None:
+        out["rows"] = out.get("n")
+    if out.get("limit") is None:
+        if out.get("top") is not None:
+            out["limit"] = out.get("top")
+        elif out.get("n") is not None:
+            out["limit"] = out.get("n")
+    return out
+
+
+def _columns_summary(df: Any) -> str:
+    import pandas as pd
+
+    lines = [f"{df.shape[0]} rows x {df.shape[1]} cols:"]
+    rows_data: list[dict[str, Any]] = []
+    for col in df.columns:
+        series = df[col]
+        non_null = int(series.notna().sum())
+        nunique = int(series.nunique(dropna=True))
+        valid = series.dropna()
+        sample = ""
+        if len(valid) > 0:
+            sample = str(valid.iloc[0]).replace("\n", " ")[:40]
+        rows_data.append(
+            {
+                "column": str(col),
+                "dtype": str(series.dtype),
+                "non_null": non_null,
+                "unique": nunique,
+                "sample": sample,
+            }
+        )
+    if not rows_data:
+        return "Table has no columns."
+    lines.append(pd.DataFrame(rows_data).to_string(index=False))
+    return "\n".join(lines)
+
+
+def _value_counts(df: Any, kwargs: dict[str, Any]) -> str:
+    where = str(kwargs.get("where") or "").strip()
+    if where:
+        df = apply_where(df, where)
+    cols = (
+        _columns(kwargs.get("on"))
+        or _columns(kwargs.get("select"))
+        or _columns(kwargs.get("group_by"))
+    )
+    if not cols:
+        raise QueryError(
+            f"value_counts needs a target column via on=. Columns are: {list(df.columns)}"
+        )
+    col = _check_column(df, cols[0])
+    try:
+        limit = int(kwargs.get("limit") or _QUERY_DEFAULT_ROWS)
+    except (TypeError, ValueError):
+        limit = _QUERY_DEFAULT_ROWS
+    limit = max(1, min(limit, _QUERY_MAX_ROWS))
+    matched = len(df)
+    if matched == 0:
+        return f"0 rows matched (filter: {where or '(none)'})."
+    counts = df[col].value_counts(dropna=False).head(limit)
+    out = counts.rename("count").to_frame().reset_index()
+    out = out.rename(columns={"index": col}) if col not in out.columns else out
+    out["pct"] = (out["count"] / matched * 100.0).round(2)
+    return f"value_counts for {col} ({matched} rows):\n{out.to_string(index=False)}"
+
+
+def _corr_matrix(df: Any, kwargs: dict[str, Any]) -> str:
+    where = str(kwargs.get("where") or "").strip()
+    if where:
+        df = apply_where(df, where)
+    numeric = df.select_dtypes(include="number")
+    cols = _columns(kwargs.get("on")) or _columns(kwargs.get("select"))
+    if cols:
+        checked = [_check_column(df, c) for c in cols]
+        missing_num = [c for c in checked if c not in numeric.columns]
+        if missing_num:
+            raise QueryError(
+                f"non-numeric column(s) for corr: {missing_num}. "
+                f"Numeric columns: {list(numeric.columns)}"
+            )
+        numeric = numeric[checked]
+    if numeric.shape[1] < 2:
+        raise QueryError(
+            "corr needs at least 2 numeric columns. "
+            f"Available numeric columns: {list(numeric.columns)}"
+        )
+    mat = numeric.corr(method="pearson").round(4)
+    return f"Pearson correlation ({len(df)} rows):\n{mat.to_string()}"

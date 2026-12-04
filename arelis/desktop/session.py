@@ -138,7 +138,7 @@ class DesktopSession:
         key, _ = resolve_app(target, aliases=self.aliases)
         hit = match_window(target) or match_window(key or "")
         if hit is None:
-            return DeskResult(ok=False, output=f"No window matching {target!r}.")
+            return DeskResult(ok=False, output=_no_window_message(target))
         if not focus_window(hit.hwnd):
             return DeskResult(ok=False, output=f"Could not focus {hit.title!r}.")
         self.refs.clear()
@@ -153,7 +153,7 @@ class DesktopSession:
             key, _ = resolve_app(target, aliases=self.aliases)
             hit = match_window(target) or match_window(key or "")
             if hit is None:
-                return DeskResult(ok=False, output=f"No window matching {target!r}.")
+                return DeskResult(ok=False, output=_no_window_message(target))
             hwnd = hit.hwnd
             title = hit.title
             if mode != "minimize":
@@ -588,6 +588,20 @@ class DesktopSession:
         cap = max(0.2, min(float(seconds or 1.0), 8.0))
         await cooperative_wait(cap)
         return DeskResult(ok=True, output=f"Waited {cap:.1f}s.")
+
+
+def _no_window_message(target: str) -> str:
+    msg = f"No window matching {target!r}."
+    try:
+        rows = list_windows()
+    except Exception:
+        # Listing windows is best-effort only; return the base miss message if enumeration fails.
+        return msg
+    titles = [str(getattr(r, "title", "") or "").strip() for r in rows]
+    titles = [t for t in titles if t]
+    if titles:
+        msg += f" Open windows: {', '.join(titles[:8])}."
+    return msg
 
 
 def _wall_result(hit: Wall) -> DeskResult:

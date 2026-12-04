@@ -60,6 +60,7 @@ from arelis.core.tool_subset import (
     turn_round_budget,
 )
 from arelis.core.tool_surface import (
+    _tool_loading_mode,
     apply_expected,
     base_surface,
     cap_to_room,
@@ -69,6 +70,8 @@ from arelis.core.turn_context import TurnContext
 from arelis.core.turn_telemetry import TurnTimer, turn_telemetry_enabled
 from arelis.llm.router import ModelRole
 from arelis.memory.retrieval import memories_prompt_for_turn
+from arelis.tools.groups import GROUPS, group_of, match_groups
+from arelis.tools.load_tools import preload_group_schemas
 
 log = logging.getLogger(__name__)
 
@@ -869,6 +872,34 @@ async def prepare_turn(
     ):
         loop._think_off_next = True
     chat_tools = session_tool_schemas(loop.tools, agent_cfg)
+    if _tool_loading_mode(agent_cfg) == "tail":
+        is_fresh_chat = len(getattr(loop.memory, "messages", ())) <= 1
+        target_groups = match_groups(classify_text)
+        for tool_name in sorted(loop._expected_tools):
+            grp = group_of(tool_name)
+            if grp in GROUPS and grp not in target_groups:
+                target_groups.append(grp)
+        loaded_now, schema_lines = preload_group_schemas(
+            loop.tools,
+            target_groups,
+            config=loop.config,
+            reset=is_fresh_chat,
+        )
+        shared_loaded = getattr(loop.tools, "loaded_groups", None)
+        if isinstance(shared_loaded, list):
+            loop.loaded_groups = shared_loaded
+        if loaded_now and schema_lines:
+            turn_tail.append(
+                {
+                    "role": "system",
+                    "content": (
+                        f"Preloaded tool schemas ({', '.join(loaded_now)}):\n"
+                        f"{schema_lines}"
+                    ),
+                }
+            )
+            if loop._timer is not None:
+                loop._timer.mark("tool_preload", groups=",".join(loaded_now))
     loop.memory.remember_turn_block(turn_tail)
     if loop._timer is not None and not offer_tools:
         loop._timer.mark("chat_fast_path", tools=0)

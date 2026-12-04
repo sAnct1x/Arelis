@@ -285,7 +285,8 @@ class ScheduleTool:
     }
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = "list" if raw_action == "show" else raw_action
         if action == "list":
             return self._list()
         if action == "create":
@@ -302,7 +303,7 @@ class ScheduleTool:
             ok=False,
             output=(
                 f"Unknown action {action!r}. Use create, create_briefing, "
-                "list, delete, or run_now."
+                "update, list, delete, or run_now."
             ),
         )
 

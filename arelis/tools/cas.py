@@ -48,6 +48,52 @@ _ACTIONS = frozenset(
         "expand",
     }
 )
+_CAS_ACTION_ALIASES: dict[str, str] = {
+    "differentiate": "diff",
+    "derivative": "diff",
+    "d": "diff",
+    "integral": "integrate",
+    "antiderivative": "integrate",
+    "roots": "solve",
+    "equation": "solve",
+    "ode": "dsolve",
+    "taylor": "series",
+    "maclaurin": "series",
+    "summation": "sum",
+    "grad": "gradient",
+    "dir_deriv": "directional",
+    "directional_derivative": "directional",
+}
+
+
+def _normalize_cas_expr(raw: str) -> str:
+    text = (raw or "").strip()
+    if len(text) >= 4 and text.startswith("$$") and text.endswith("$$"):
+        text = text[2:-2].strip()
+    elif len(text) >= 2 and text.startswith("$") and text.endswith("$"):
+        text = text[1:-1].strip()
+    for src, dst in (
+        ("\u2212", "-"),
+        ("\u2013", "-"),
+        ("\u00d7", "*"),
+        ("\u00b7", "*"),
+        ("\u00f7", "/"),
+        ("\u03c0", "pi"),
+        ("\u221e", "oo"),
+    ):
+        text = text.replace(src, dst)
+    return text
+
+
+def _first_arg(kwargs: dict[str, Any], keys: tuple[str, ...]) -> str | None:
+    for key in keys:
+        val = kwargs.get(key)
+        if val is None:
+            continue
+        text = str(val).strip()
+        if text:
+            return text
+    return None
 # These can sit inside one C call the thread tracer never gets to interrupt:
 # integrate(), or math.gcd on a series coefficient. shutdown(wait=False)
 # then leaves that thread holding the interpreter, and a later import looks
@@ -246,7 +292,8 @@ class CasTool:
     }
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "integrate").strip().lower()
+        raw_action = str(kwargs.get("action") or "integrate").strip().lower()
+        action = _CAS_ACTION_ALIASES.get(raw_action, raw_action)
         if action not in _ACTIONS:
             return ToolResult(
                 ok=False,
@@ -258,18 +305,19 @@ class CasTool:
                 ),
                 data={"fail_class": "fail:action"},
             )
-        expr = str(kwargs.get("expr") or "").strip()
+        raw_expr = _first_arg(kwargs, ("expr", "expression", "equation", "function", "formula"))
+        expr = _normalize_cas_expr(raw_expr or "")
         if not expr:
             return ToolResult(
                 ok=False,
                 output="Missing expr.",
                 data={"fail_class": "fail:args"},
             )
-        wrt = str(kwargs.get("wrt") or "").strip() or None
+        wrt = _first_arg(kwargs, ("wrt", "var", "variable"))
         symbol = str(kwargs.get("symbol") or "").strip() or None
-        lo = str(kwargs.get("lo") or "").strip() or None
-        hi = str(kwargs.get("hi") or "").strip() or None
-        at = str(kwargs.get("at") or "").strip() or None
+        lo = _first_arg(kwargs, ("lo", "lower", "a", "from"))
+        hi = _first_arg(kwargs, ("hi", "upper", "b", "to"))
+        at = _first_arg(kwargs, ("at", "point", "x0"))
         n: int | None = None
         n_raw = kwargs.get("n")
         if n_raw is not None and str(n_raw).strip() != "":
@@ -299,7 +347,7 @@ class CasTool:
                     output="n must be 1–20 for series.",
                     data={"fail_class": "fail:args", "action": action, "expr": expr},
                 )
-        direction = str(kwargs.get("dir") or "").strip() or None
+        direction = _first_arg(kwargs, ("dir", "direction", "vector"))
         try:
             result = await asyncio.to_thread(
                 _run_timed,

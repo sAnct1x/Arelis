@@ -27,32 +27,43 @@ import re
 from pathlib import Path
 from typing import Any
 
-from arelis.core.document_refs import resolve_reported_output_path
+from arelis.core.document_refs import resolve_drop_file, resolve_reported_output_path
 from arelis.paths import display_path, ensure
 from arelis.tools.base import ToolResult
 from arelis.workspace import WorkspaceRoots
 
 # Parent policy.py: add this under "pdf" if risk is ever read + write-actions.
-PDF_WRITE_ACTIONS = frozenset({"merge", "split", "rotate"})
+PDF_WRITE_ACTIONS = frozenset({"merge", "split", "rotate", "reorder", "delete_pages"})
 WRITE_ACTIONS = PDF_WRITE_ACTIONS
 
-_ACTIONS = PDF_WRITE_ACTIONS
+_ACTIONS = PDF_WRITE_ACTIONS | frozenset({"info"})
 _SAFE_STEM = re.compile(r"[^a-zA-Z0-9._-]+")
 _PAGE_TOKEN = re.compile(r"^(\d+)(?:-(\d+))?$")
+_PAGE_PREFIX = re.compile(r"^(?:pages?|p\.?)\s*", re.IGNORECASE)
+_PAGE_TO = re.compile(r"\s+to\s+", re.IGNORECASE)
+_DEG_SUFFIX = re.compile(r"(?:\s*(?:°|deg(?:rees?)?))+$", re.IGNORECASE)
 
 MAX_SOURCE_PAGES = 50
 MAX_FILE_BYTES = 8 * 1024 * 1024
 
 
-def parse_pages(spec: str) -> list[int]:
+def parse_pages(spec: Any, *, allow_reverse: bool = False) -> list[int]:
     """1-based inclusive ranges: ``1-3,5`` → [1, 2, 3, 5]. Order is kept."""
-    text = (spec or "").strip()
+    if isinstance(spec, (list, tuple)):
+        tokens = [str(item).strip() for item in spec if str(item).strip()]
+        text = ",".join(tokens)
+    elif isinstance(spec, int) and not isinstance(spec, bool):
+        text = str(spec)
+    else:
+        text = (str(spec or "")).strip()
+    text = _PAGE_PREFIX.sub("", text).strip()
+    text = _PAGE_TO.sub("-", text)
     if not text:
         raise ValueError("pages is empty.")
     out: list[int] = []
     seen: set[int] = set()
     for raw in text.split(","):
-        token = raw.strip()
+        token = _PAGE_PREFIX.sub("", raw.strip()).strip()
         if not token:
             continue
         match = _PAGE_TOKEN.fullmatch(token)
@@ -62,9 +73,10 @@ def parse_pages(spec: str) -> list[int]:
         end = int(match.group(2) or start)
         if start < 1 or end < 1:
             raise ValueError("pages are 1-based; 0 is not a page.")
-        if end < start:
+        if end < start and not allow_reverse:
             raise ValueError(f"page range {token} is backwards.")
-        for number in range(start, end + 1):
+        step = 1 if end >= start else -1
+        for number in range(start, end + step, step):
             if number in seen:
                 continue
             seen.add(number)
@@ -111,10 +123,13 @@ def _parse_path_list(raw: Any) -> list[str]:
 def _degrees(raw: Any) -> int:
     if raw is None or raw == "":
         raise ValueError("rotate needs degrees: 90, 180, or 270.")
+    cleaned = _DEG_SUFFIX.sub("", str(raw).strip()).strip() if isinstance(raw, str) else raw
     try:
-        value = float(raw)
+        value = float(cleaned)
     except (TypeError, ValueError) as exc:
         raise ValueError("rotate degrees must be 90, 180, or 270.") from exc
+    if value in {-90.0, -180.0, -270.0}:
+        value = (360.0 + value) % 360.0
     if value not in {90.0, 180.0, 270.0}:
         raise ValueError("rotate degrees must be 90, 180, or 270, not 0 or 45.")
     return int(value)
@@ -123,15 +138,16 @@ def _degrees(raw: Any) -> int:
 class PdfAssembleTool:
     name = "pdf"
     description = (
-        "Merge, split, or rotate PDFs under workspace roots. Writes a NEW file "
-        "(never overwrites a source). Default dest is the active project's "
-        "outputs/ folder; pass dest= for another workspace path. merge takes "
-        "paths (comma list or JSON array) in that order. split needs path plus "
-        "pages (1-based, e.g. 1-3,5). rotate needs path plus degrees 90/180/270 "
-        "and optional pages (those pages only, rotated). Caps: 50 source pages "
-        "copied, 8 MB per file. Form fill is not supported, pypdf appearances "
-        "are not reliable here; use document to make a new PDF. Allow is required. "
-        "Do not use doc_extract (that reads) or document (that creates from text)."
+        "Inspect or reshape PDFs under workspace roots. info reads page count, "
+        "sizes, and metadata without writing. merge, split, rotate, reorder, "
+        "and delete_pages write a NEW file (never overwrite a source). Default "
+        "dest is the active project's outputs/ folder; pass dest= for another "
+        "workspace path. merge takes paths in order. split/reorder/delete_pages "
+        "need path plus pages (1-based, e.g. 1-3,5). rotate needs path plus "
+        "degrees 90/180/270 and optional pages. Caps: 50 source pages copied, "
+        "8 MB per file. Form fill is not supported, pypdf appearances are not "
+        "reliable here; use document to make a new PDF. Write actions require "
+        "Allow. Do not use doc_extract (that reads) or document (that creates from text)."
     )
     risk = "write"
     parameters_schema: dict[str, Any] = {
@@ -139,10 +155,12 @@ class PdfAssembleTool:
         "properties": {
             "action": {
                 "type": "string",
-                "enum": ["merge", "split", "rotate"],
+                "enum": ["info", "merge", "split", "rotate", "reorder", "delete_pages"],
                 "description": (
-                    "merge concatenates PDFs in paths order; split writes the "
-                    "pages list; rotate writes a new file at 90/180/270 degrees"
+                    "info inspects page count/sizes/metadata; merge concatenates PDFs "
+                    "in paths order; split writes the pages list; rotate rotates at "
+                    "90/180/270 degrees; reorder writes pages in new order; "
+                    "delete_pages omits listed pages"
                 ),
             },
             "path": {
@@ -197,21 +215,32 @@ class PdfAssembleTool:
             return ToolResult(
                 ok=False,
                 output=(
-                    "Unknown action. Use merge, split, or rotate. "
+                    "Unknown action. Use info, merge, split, rotate, reorder, or delete_pages. "
                     "Form fill is not supported."
                 ),
             )
+        normalized = dict(kwargs)
+        if not normalized.get("paths") and normalized.get("files") is not None:
+            normalized["paths"] = normalized.get("files")
+        if not normalized.get("path") and normalized.get("file") is not None:
+            normalized["path"] = normalized.get("file")
+        if not normalized.get("dest"):
+            normalized["dest"] = normalized.get("output") or normalized.get("out")
+        if normalized.get("degrees") is None and normalized.get("angle") is not None:
+            normalized["degrees"] = normalized.get("angle")
         try:
-            sources = self._sources(action, kwargs)
-            picked = self._page_picks(action, kwargs, sources)
+            sources = self._sources(action, normalized)
+            if action == "info":
+                return self._info(sources[0])
+            picked = self._page_picks(action, normalized, sources)
             dest = self._dest(
-                str(kwargs.get("dest") or "").strip(),
+                str(normalized.get("dest") or "").strip(),
                 action=action,
                 sources=sources,
                 pages=picked,
-                degrees=kwargs.get("degrees"),
+                degrees=normalized.get("degrees"),
             )
-            n_pages, degrees = self._write(action, sources, picked, dest, kwargs)
+            n_pages, degrees = self._write(action, sources, picked, dest, normalized)
         except PermissionError as exc:
             return ToolResult(ok=False, output=str(exc))
         except ValueError as exc:
@@ -274,40 +303,110 @@ class PdfAssembleTool:
         """Name a source the model can pass back.
 
         A file inside a workspace root keeps the workspace label. A file
-        opened from the data-folder output path keeps that short form.
+        opened from the data-folder output or drop path keeps that short form.
         Anything else still raises, so a label cannot point outside both.
         """
         try:
             hit = self.workspace.resolve(str(path), for_write=False)
         except PermissionError:
             reported = resolve_reported_output_path(str(path))
-            if not reported or Path(reported).resolve() != path.resolve():
-                raise
-            return display_path(path)
+            if reported and Path(reported).resolve() == path.resolve():
+                return display_path(path)
+            dropped = resolve_drop_file(str(path), suffixes={".pdf"})
+            if dropped and Path(dropped).resolve() == path.resolve():
+                return display_path(path)
+            raise
         return hit.qualified(multi=len(self.workspace) > 1)
 
     def _open_source(self, item: str) -> Path:
-        """Workspace read, then the path document or research_report reported.
+        """Workspace read, then reported outputs or staged drop files.
 
         A relative outputs/documents path is joined onto the project and
-        misses the drop tray. An absolute research file sits in the data
-        folder, outside the project on an install. Parent segments and
-        other outside paths still raise from the workspace check.
+        misses the drop tray. Parent segments and arbitrary outside paths
+        still raise from the workspace check.
         """
         try:
             resolved = self.workspace.resolve_read(item)
         except PermissionError:
             reported = resolve_reported_output_path(item)
-            if not reported:
-                raise
-            return Path(reported)
+            if reported:
+                return Path(reported)
+            dropped = resolve_drop_file(item, suffixes={".pdf"})
+            if dropped:
+                return Path(dropped)
+            raise
         path = resolved.path
         if path.is_file():
             return path
         reported = resolve_reported_output_path(item)
         if reported:
             return Path(reported)
+        dropped = resolve_drop_file(item, suffixes={".pdf"})
+        if dropped:
+            return Path(dropped)
         return path
+
+    def _info(self, path: Path) -> ToolResult:
+        from pypdf import PdfReader
+
+        label = self._label(path)
+        size_bytes = path.stat().st_size
+        size_str = (
+            f"{size_bytes / (1024 * 1024):.2f} MB"
+            if size_bytes >= 1024 * 1024
+            else f"{max(1, size_bytes // 1024)} KB"
+        )
+        reader = PdfReader(str(path))
+        encrypted = bool(getattr(reader, "is_encrypted", False))
+        if encrypted:
+            return ToolResult(
+                ok=True,
+                output=f"{label}: encrypted PDF ({size_str}).",
+                data={
+                    "path": label,
+                    "abs_path": str(path.resolve()),
+                    "action": "info",
+                    "encrypted": True,
+                    "size_bytes": size_bytes,
+                },
+            )
+        n_pages = len(reader.pages)
+        meta: dict[str, str] = {}
+        raw_meta = getattr(reader, "metadata", None)
+        if raw_meta:
+            for key, field in (("/Title", "title"), ("/Author", "author"), ("/Creator", "creator")):
+                val = raw_meta.get(key)
+                if val is not None and str(val).strip():
+                    meta[field] = str(val).strip()
+        page_rows: list[str] = []
+        for idx, page in enumerate(reader.pages[:20], start=1):
+            box = page.mediabox
+            w = round(float(box.width))
+            h = round(float(box.height))
+            rot = int(page.get("/Rotate", 0) or 0)
+            rot_note = f" rot={rot}" if rot else ""
+            page_rows.append(f"p{idx}: {w}x{h}pt{rot_note}")
+        lines = [f"{label}: {n_pages} page(s), {size_str}."]
+        if meta:
+            lines.append(
+                "Metadata: " + ", ".join(f"{k}={v}" for k, v in meta.items())
+            )
+        if page_rows:
+            suffix = f" (+{n_pages - 20} more)" if n_pages > 20 else ""
+            lines.append("Pages: " + "; ".join(page_rows) + suffix)
+        return ToolResult(
+            ok=True,
+            output="\n".join(lines),
+            data={
+                "path": label,
+                "abs_path": str(path.resolve()),
+                "action": "info",
+                "encrypted": False,
+                "n_pages": n_pages,
+                "size_bytes": size_bytes,
+                "metadata": meta,
+            },
+        )
 
     def _page_picks(
         self,
@@ -317,10 +416,15 @@ class PdfAssembleTool:
     ) -> list[int]:
         from pypdf import PdfReader
 
-        raw = str(kwargs.get("pages") or "").strip()
-        if action == "split" and not raw:
-            raise ValueError("split needs pages, e.g. 1-3,5.")
-        wanted = parse_pages(raw) if raw else None
+        raw_pages = kwargs.get("pages")
+        raw = "" if raw_pages is None else str(raw_pages).strip()
+        if action in {"split", "reorder", "delete_pages"} and not raw_pages:
+            raise ValueError(f"{action} needs pages, e.g. 1-3,5.")
+        wanted = (
+            parse_pages(raw_pages, allow_reverse=(action == "reorder"))
+            if raw_pages is not None and raw != ""
+            else None
+        )
 
         counts: list[int] = []
         total = 0
@@ -353,6 +457,16 @@ class PdfAssembleTool:
             raise ValueError(
                 f"{sources[0].name} has {n} page(s); {missing[0]} is past the end."
             )
+        if action == "delete_pages":
+            drop_set = set(wanted)
+            kept = [page for page in range(1, n + 1) if page not in drop_set]
+            if not kept:
+                raise ValueError(f"Refusing to remove every page from {sources[0].name}.")
+            if len(kept) > MAX_SOURCE_PAGES:
+                raise ValueError(
+                    f"Refusing {len(kept)} source pages (cap {MAX_SOURCE_PAGES})."
+                )
+            return kept
         if len(wanted) > MAX_SOURCE_PAGES:
             raise ValueError(
                 f"Refusing {len(wanted)} source pages (cap {MAX_SOURCE_PAGES})."
@@ -406,6 +520,10 @@ class PdfAssembleTool:
         if action == "split":
             label = ",".join(str(n) for n in pages[:8])
             return _stem(f"{base}-p{label}", f"{base}-split")
+        if action == "reorder":
+            return f"{base}-reordered"
+        if action == "delete_pages":
+            return f"{base}-trimmed"
         deg = ""
         try:
             deg = str(_degrees(degrees))
@@ -428,7 +546,7 @@ class PdfAssembleTool:
         if action == "merge":
             for path in sources:
                 writer.append(str(path))
-        elif action == "split":
+        elif action in {"split", "reorder", "delete_pages"}:
             reader = PdfReader(str(sources[0]))
             for number in pages:
                 writer.add_page(reader.pages[number - 1])

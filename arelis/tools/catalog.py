@@ -24,6 +24,30 @@ from arelis.science.keys import ScienceKeys, load_science_keys
 from arelis.tools.base import ToolResult
 
 _ACTIONS = frozenset({"arxiv", "horizons", "apod", "ads"})
+_CATALOG_ACTION_ALIASES: dict[str, str] = {
+    "jpl": "horizons",
+    "ephemeris": "horizons",
+    "planet": "horizons",
+    "sky": "horizons",
+    "papers": "arxiv",
+    "preprint": "arxiv",
+    "preprints": "arxiv",
+    "nasa_apod": "apod",
+    "picture_of_the_day": "apod",
+    "nasa_ads": "ads",
+}
+
+
+def _normalize_catalog_date(raw: str) -> str:
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    if text.lower() in {"today", "now"}:
+        return date.today().isoformat()
+    hit = re.match(r"^(\d{4}-\d{2}-\d{2})(?:[T\s].*)?$", text)
+    if hit:
+        return hit.group(1)
+    return text
 _MAX_QUERY = 200
 _MAX_HITS = 8
 _TIMEOUT_S = 20.0
@@ -125,13 +149,22 @@ class CatalogTool:
         self._location = location
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = _CATALOG_ACTION_ALIASES.get(raw_action, raw_action)
+        if not action:
+            if kwargs.get("target") or kwargs.get("table"):
+                action = "horizons"
+            elif kwargs.get("query"):
+                action = "arxiv"
+            elif kwargs.get("date"):
+                action = "apod"
         if action not in _ACTIONS:
             return ToolResult(
                 ok=False,
                 output="Unknown action. Use arxiv, horizons, apod, or ads.",
                 data={"fail_class": "fail:action"},
             )
+        day_norm = _normalize_catalog_date(str(kwargs.get("date") or ""))
         try:
             if action == "arxiv":
                 return await self._arxiv(str(kwargs.get("query") or ""))
@@ -143,11 +176,11 @@ class CatalogTool:
                     target = str(kwargs.get("name") or "").strip()
                 return await self._horizons(
                     target,
-                    str(kwargs.get("date") or ""),
+                    day_norm,
                     str(kwargs.get("table") or "observer"),
                 )
             if action == "apod":
-                return await self._apod(str(kwargs.get("date") or ""))
+                return await self._apod(day_norm)
             return await self._ads(str(kwargs.get("query") or ""))
         except EgressMutedError:
             return ToolResult(

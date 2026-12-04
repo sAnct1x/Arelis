@@ -702,7 +702,9 @@ class ImageTool:
                     raise asyncio.CancelledError()
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        prompt = str(kwargs.get("prompt") or "").strip()
+        prompt = str(
+            kwargs.get("prompt") or kwargs.get("description") or kwargs.get("text") or ""
+        ).strip()
         if not prompt:
             return ToolResult(ok=False, output="Missing prompt")
         negative = str(kwargs.get("negative") or DEFAULT_NEGATIVE)
@@ -710,7 +712,13 @@ class ImageTool:
         steps = int(kwargs.get("steps") or self.steps)
         cfg = float(kwargs.get("cfg") if kwargs.get("cfg") is not None else self.cfg)
         style = str(kwargs.get("style") or "").strip()
-        path_str = str(kwargs.get("path") or "").strip()
+        path_str = str(
+            kwargs.get("path")
+            or kwargs.get("image")
+            or kwargs.get("source")
+            or kwargs.get("file")
+            or ""
+        ).strip()
         denoise_raw = kwargs.get("denoise")
         n = clamp_n(kwargs.get("n"), self.default_n)
         upscale = int(kwargs.get("upscale") or 0) == 2

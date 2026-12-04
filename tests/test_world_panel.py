@@ -11,9 +11,11 @@ from arelis.spatial.scene import WorldScene
 
 def _mouse(kind: QEvent.Type, x: float, y: float, *, grab: bool) -> QMouseEvent:
     buttons = Qt.MouseButton.LeftButton if grab else Qt.MouseButton.NoButton
+    pos = QPointF(x, y)
     return QMouseEvent(
         kind,
-        QPointF(x, y),
+        pos,
+        pos,
         Qt.MouseButton.LeftButton,
         buttons,
         Qt.KeyboardModifier.NoModifier,

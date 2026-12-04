@@ -118,9 +118,9 @@ class PythonTool:
         "Use calculator for a single "
         "arithmetic expression; use cas for one symbolic integrate/diff/solve; "
         "use this when you need a script (projectile range, quadratic time of "
-        "flight, systems of equations). matplotlib is not allowed, print "
-        "comma-separated xs and ys, then call plot with those numbers and "
-        "out='name.png' (path= is a CSV, not the picture)."
+        "flight, systems of equations). matplotlib.pyplot is allowed; "
+        "plt.savefig('name.png') saves a chart into the work folder and "
+        "displays it in chat."
     )
     risk = "read"
     parameters_schema: dict[str, Any] = {
@@ -146,9 +146,14 @@ class PythonTool:
     }
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        code = str(
-            kwargs.get("code") or kwargs.get("source") or kwargs.get("script") or ""
+        raw = str(
+            kwargs.get("code")
+            or kwargs.get("source")
+            or kwargs.get("script")
+            or kwargs.get("expression")
+            or ""
         ).strip()
+        code = _strip_code_fences(raw)
         if not code:
             return ToolResult(
                 ok=False,
@@ -160,6 +165,24 @@ class PythonTool:
                 output=f"Code is longer than {_MAX_CHARS} characters.",
             )
         return await _run_in_child(code, self._root_payload, self._science_io)
+
+
+def _strip_code_fences(raw: str) -> str:
+    """Unwrap an outer markdown ```python ... ``` fence if the model emitted one."""
+    text = raw.strip()
+    if not text.startswith("```"):
+        return text
+    first_nl = text.find("\n")
+    if first_nl < 0:
+        return text
+    header = text[3:first_nl].strip().lower()
+    if header and header not in {"python", "py", "python3"}:
+        return text
+    rest = text[first_nl + 1 :]
+    if rest.rstrip().endswith("```"):
+        end_idx = rest.rfind("```")
+        return rest[:end_idx].strip()
+    return text
 
 
 async def _run_in_child(
@@ -198,6 +221,9 @@ def _run_in_child_sync(
     before_pngs = _png_stamps(cwd) if work_dir else {}
     env = child_env(
         {
+            "TEMP": str(scratch),
+            "TMP": str(scratch),
+            "TMPDIR": str(scratch),
             "PYTHONUNBUFFERED": "1",
             "PYTHONIOENCODING": "utf-8",
             "MPLBACKEND": "Agg",

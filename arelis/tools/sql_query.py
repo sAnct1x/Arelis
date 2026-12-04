@@ -28,12 +28,15 @@ from __future__ import annotations
 import asyncio
 import re
 import sqlite3
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from arelis.core.cell_work import resolve_cell_work_file
+from arelis.core.document_refs import resolve_drop_file, resolve_reported_document_path
 from arelis.paths import state_dir
 from arelis.tools.base import ToolResult
-from arelis.workspace import WorkspaceRoots
+from arelis.workspace import ResolvedPath, WorkspaceRoots
 
 # Result caps. A SELECT without LIMIT on messages would otherwise dump the
 # whole archive into the model's context.
@@ -61,7 +64,7 @@ MEMORY_TABLES: frozenset[str] = frozenset(
     }
 )
 
-_TABLE_SUFFIXES = {".csv", ".tsv", ".tab", ".json"}
+_TABLE_SUFFIXES = {".csv", ".tsv", ".tab", ".json", ".xlsx", ".xls"}
 
 _DENIED_FUNCS = frozenset({"load_extension", "writefile", "readfile", "eval"})
 
@@ -93,7 +96,7 @@ class SqlTool:
     description = (
         "Read-only SQL against memory.db (allowlisted tables: messages, "
         "document_chunks, facts, tasks, goals, sessions, summaries, documents, "
-        "mail_messages, decisions, episodes) or a workspace CSV/TSV/JSON "
+        "mail_messages, decisions, episodes) or a workspace CSV/TSV/JSON/Excel "
         "loaded as table `data` (and the file stem). SELECT / WITH / EXPLAIN "
         "only, no INSERT/UPDATE/DELETE/DROP/ATTACH/PRAGMA. For a simple "
         "where/group_by/agg on one spreadsheet, use analyze action=query "
@@ -117,7 +120,7 @@ class SqlTool:
             "path": {
                 "type": "string",
                 "description": (
-                    "Workspace CSV/TSV/JSON to load as table `data`. "
+                    "Workspace CSV/TSV/JSON/Excel to load as table `data`. "
                     "Omit to query memory.db. name:relative/path when multi-root."
                 ),
             },
@@ -145,8 +148,9 @@ class SqlTool:
             self.memory_path = Path(memory_path)
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        sql = str(kwargs.get("sql") or kwargs.get("query") or "").strip()
-        path = str(kwargs.get("path") or "").strip()
+        raw_sql = str(kwargs.get("sql") or kwargs.get("query") or "").strip()
+        sql = _strip_sql_fences(raw_sql)
+        path = str(kwargs.get("path") or kwargs.get("file") or "").strip()
         try:
             limit = int(kwargs.get("limit") or _DEFAULT_ROWS)
         except (TypeError, ValueError):
@@ -160,9 +164,12 @@ class SqlTool:
         reason = denied_reason(sql)
         if reason is not None:
             return ToolResult(ok=False, output=f"sql refused: {reason}")
+        active_tables: set[str] | None = None
         try:
             if path:
+                active_tables = {"data"}
                 return self._query_file(sql, path, limit)
+            active_tables = set(MEMORY_TABLES)
             return self._query_memory(sql, limit)
         except PermissionError as exc:
             return ToolResult(ok=False, output=f"sql refused: {exc}")
@@ -171,9 +178,37 @@ class SqlTool:
         except ValueError as exc:
             return ToolResult(ok=False, output=f"sql refused: {exc}")
         except sqlite3.Error as exc:
-            return ToolResult(ok=False, output=_sqlite_refusal(exc))
+            return ToolResult(
+                ok=False,
+                output=_sqlite_refusal(exc, available_tables=active_tables),
+            )
         except Exception as exc:
             return ToolResult(ok=False, output=f"sql failed: {exc}")
+
+    def _resolve_file(self, path_str: str) -> ResolvedPath:
+        work = resolve_cell_work_file(path_str, suffixes=_TABLE_SUFFIXES)
+        if work:
+            path = Path(work)
+            return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+        try:
+            hit = self.workspace.resolve_read(path_str)
+        except Exception as first:
+            drop = resolve_drop_file(path_str, suffixes=_TABLE_SUFFIXES)
+            if drop:
+                path = Path(drop)
+                return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+            raise first
+        if hit.path.is_file():
+            return hit
+        reported = resolve_reported_document_path(path_str)
+        if reported:
+            path = Path(reported)
+            return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+        drop = resolve_drop_file(path_str, suffixes=_TABLE_SUFFIXES)
+        if drop:
+            path = Path(drop)
+            return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+        return hit
 
     def _query_memory(self, sql: str, limit: int) -> ToolResult:
         path = self.memory_path
@@ -198,7 +233,7 @@ class SqlTool:
         )
 
     def _query_file(self, sql: str, path_str: str, limit: int) -> ToolResult:
-        resolved = self.workspace.resolve_read(path_str)
+        resolved = self._resolve_file(path_str)
         path = resolved.path
         if not path.is_file():
             return ToolResult(ok=False, output=f"Not a file: {path}")
@@ -207,8 +242,8 @@ class SqlTool:
             return ToolResult(
                 ok=False,
                 output=(
-                    f"{suffix or 'that file'} is not a CSV/TSV/JSON table. "
-                    "Use analyze for Excel, or omit path to query memory.db."
+                    f"{suffix or 'that file'} is not a CSV/TSV/JSON/Excel table. "
+                    "Omit path to query memory.db."
                 ),
             )
         frame, load_capped = _load_table(path)
@@ -224,6 +259,11 @@ class SqlTool:
                 con.execute(f'CREATE VIEW "{stem}" AS SELECT * FROM data')
             con.set_authorizer(_authorizer(aliases, _real_tables(con)))
             columns, rows, truncated = _fetch(con, sql, limit)
+        except sqlite3.Error as exc:
+            return ToolResult(
+                ok=False,
+                output=_sqlite_refusal(exc, available_tables=aliases),
+            )
         finally:
             con.close()
         display = resolved.qualified(multi=len(self.workspace) > 1)
@@ -245,7 +285,29 @@ class SqlTool:
         )
 
 
-def _sqlite_refusal(exc: sqlite3.Error) -> str:
+def _strip_sql_fences(raw: str) -> str:
+    """Unwrap an outer markdown ```sql ... ``` fence if present."""
+    text = (raw or "").strip()
+    if not text.startswith("```"):
+        return text
+    first_nl = text.find("\n")
+    if first_nl < 0:
+        return text
+    header = text[3:first_nl].strip().lower()
+    if header and header not in {"sql", "sqlite"}:
+        return text
+    rest = text[first_nl + 1 :]
+    if rest.rstrip().endswith("```"):
+        end_idx = rest.rfind("```")
+        return rest[:end_idx].strip()
+    return text
+
+
+def _sqlite_refusal(
+    exc: sqlite3.Error,
+    *,
+    available_tables: Sequence[str] | None = None,
+) -> str:
     """Table and file errors name the fix. Other SQLite errors stay as they are.
 
     The text comes from SQLite, not from the ask. A missing table, or a
@@ -259,6 +321,8 @@ def _sqlite_refusal(exc: sqlite3.Error) -> str:
     hint = ""
     if missed_table or path_in_sql:
         hint = " To query a workspace file, pass path=<file> and use FROM data."
+    if missed_table and available_tables:
+        hint += f" Available tables: {', '.join(sorted(available_tables))}."
     return f"sql refused: {text}{hint}"
 
 
@@ -415,6 +479,8 @@ def _load_table(path: Path) -> tuple[Any, bool]:
         frame = pd.read_csv(path, sep="\t", nrows=_MAX_LOAD_ROWS + 1)
     elif suffix == ".json":
         frame = pd.read_json(path)
+    elif suffix in {".xlsx", ".xls"}:
+        frame = pd.read_excel(path, nrows=_MAX_LOAD_ROWS + 1)
     else:  # pragma: no cover - suffix gated by the caller
         raise ValueError(f"{suffix} is not a table")
     capped = len(frame) > _MAX_LOAD_ROWS

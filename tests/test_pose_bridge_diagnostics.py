@@ -1,6 +1,7 @@
 """Diagnostic contracts for the actual pose fixture, not a replacement bridge."""
 
 import json
+import shutil
 import subprocess
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from tests import pose_bridge_diagnostics as diagnostics
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 @pytest.mark.parametrize("keepalive", [False, True], ids=["normal-exit", "original-timeout"])
 def test_actual_bridge_stderr_markers_preserve_stdout_and_native_exit(
     tmp_path, monkeypatch, keepalive

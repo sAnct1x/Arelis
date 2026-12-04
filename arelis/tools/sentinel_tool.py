@@ -432,6 +432,8 @@ async def _known_caste(raw: Any) -> tuple[str, dict[str, Any], ToolResult | None
     if not reply.get("ok"):
         return "", {}, _fail(reply)
     by_id = {str(d.get("caste_id") or ""): d for d in reply.get("castes") or []}
+    if cid not in by_id and cid.endswith("s") and cid[:-1] in by_id:
+        cid = cid[:-1]
     if cid not in by_id:
         return "", {}, _refuse(f"Unknown caste {cid!r}. Known: {', '.join(by_id)}.")
     desc = dict(by_id[cid])
@@ -447,11 +449,16 @@ def build_retask_payload(
 ) -> tuple[dict[str, Any] | None, str]:
     """Handler payload for a supported capability, or (None, reason)."""
     cap = capability.strip().lower()
-    if cap not in set(descriptor.get("allowed_capabilities") or []):
-        return None, f"{caste} does not have capability {cap!r}."
+    allowed = set(descriptor.get("allowed_capabilities") or [])
+    supported = sorted(
+        c for (cs, c) in RETASK_MAP if cs == caste and c in allowed
+    )
+    hint = f" Supported: {', '.join(supported)}." if supported else ""
+    if cap not in allowed:
+        return None, f"{caste} does not have capability {cap!r}.{hint}"
     entry = RETASK_MAP.get((caste, cap))
     if entry is None:
-        return None, f"{caste} cannot be tasked with {cap!r} from here."
+        return None, f"{caste} cannot be tasked with {cap!r} from here.{hint}"
     fixed, target_key, needs_target, extras = entry
     unknown = sorted(set(payload) - extras)
     if unknown:
@@ -499,13 +506,36 @@ class SentinelCommandTool:
 
     async def run(self, action: str = "", **kwargs: Any) -> ToolResult:
         act = str(action or "").strip().lower()
+        if act in {"status", "list", "logs", "castes", "emp"}:
+            return _refuse(
+                "Use sentinel_status, sentinel_list, sentinel_logs, sentinel_castes, "
+                "or sentinel_emp for that; sentinel_command actions are "
+                + "|".join(COMMAND_ACTIONS)
+                + "."
+            )
         if act not in COMMAND_ACTIONS:
             return _refuse("action must be one of " + "|".join(COMMAND_ACTIONS) + ".")
-        given = {k for k, v in kwargs.items() if v not in (None, "", {})}
+        normalized = dict(kwargs)
+        if act == "mission" and not str(normalized.get("question") or "").strip():
+            for alias in ("query", "prompt", "topic", "target"):
+                val = normalized.get(alias)
+                if val not in (None, ""):
+                    normalized["question"] = str(normalized.pop(alias))
+                    break
+        if act == "retask" and isinstance(normalized.get("payload"), str):
+            raw_payload = normalized["payload"].strip()
+            if raw_payload.startswith("{"):
+                try:
+                    decoded = json.loads(raw_payload)
+                except json.JSONDecodeError:
+                    decoded = None
+                if isinstance(decoded, dict):
+                    normalized["payload"] = decoded
+        given = {k for k, v in normalized.items() if v not in (None, "", {})}
         extra = sorted(given - self._ARGS[act])
         if extra:
             return _refuse(f"{act} does not take: {', '.join(extra)}.")
-        return await getattr(self, "_" + act)(**{k: kwargs[k] for k in given})
+        return await getattr(self, "_" + act)(**{k: normalized[k] for k in given})
 
     async def _deploy(self, caste: str = "", count: Any = 1) -> ToolResult:
         if isinstance(count, bool):
@@ -612,7 +642,16 @@ class SentinelCommandTool:
         if payload is not None and not isinstance(payload, dict):
             return _refuse("payload must be an object.")
         uid = str(unit_id or "").strip()
-        cid, desc, err = await _known_caste(caste)
+        resolved_caste = str(caste or "").strip()
+        if not resolved_caste and uid:
+            snap, _snap_err = await _snapshot()
+            if snap is not None:
+                uid_l = uid.lower()
+                for unit in snap.get("units") or []:
+                    if str(unit.get("unit_id") or "").strip().lower() == uid_l:
+                        resolved_caste = str(unit.get("caste") or "").strip()
+                        break
+        cid, desc, err = await _known_caste(resolved_caste)
         if err is not None:
             return err
         task, why = build_retask_payload(

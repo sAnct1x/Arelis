@@ -30,6 +30,15 @@ from arelis.workspace import WorkspaceRoots
 _DEFAULT_TIMEOUT_S = 120.0
 _MAX_TIMEOUT_S = 600.0
 _MAX_OUTPUT = 12_000
+_READ_ACTION_ALIASES: dict[str, str] = {
+    "ls": "list",
+    "show": "list",
+}
+
+
+def _normalize_action(raw: Any) -> str:
+    action = str(raw or "").strip().lower()
+    return _READ_ACTION_ALIASES.get(action, action)
 
 
 class RunTaskTool:
@@ -91,10 +100,10 @@ class RunTaskTool:
         self.is_cancelled = is_cancelled
 
     def confirm_detail(self, args: dict[str, Any]) -> str:
-        action = str(args.get("action") or "run").strip().lower()
+        action = _normalize_action(args.get("action") or "run")
         if action == "list":
             return "List declared project tasks"
-        name = str(args.get("name") or "").strip() or "(name)"
+        name = str(args.get("name") or args.get("task") or "").strip() or "(name)"
         try:
             root = self._root(str(args.get("path") or ""))
         except Exception as exc:
@@ -130,12 +139,12 @@ class RunTaskTool:
                 ok=False,
                 output="Already inside a run. Refusing to nest.",
             )
-        action = str(kwargs.get("action") or "").strip().lower()
+        action = _normalize_action(kwargs.get("action"))
         if action == "list":
             return self._list(str(kwargs.get("path") or ""))
         if action != "run":
             return ToolResult(ok=False, output="Unknown action. Use list or run.")
-        name = str(kwargs.get("name") or "").strip()
+        name = str(kwargs.get("name") or kwargs.get("task") or "").strip()
         if not name:
             return ToolResult(ok=False, output="run needs a name from list.")
         try:

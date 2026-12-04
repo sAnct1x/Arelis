@@ -37,6 +37,13 @@ _STASH_WRITE_ACTIONS = frozenset({"stash_apply", "stash_pop", "stash_drop", "sta
 # allow-list stays exactly this long.
 _WRITE_ACTIONS = frozenset({"stage", "commit"})
 _ALLOWED_ACTIONS = _READ_ACTIONS | _WRITE_ACTIONS
+_READ_ACTION_ALIASES: dict[str, str] = {
+    "branches": "branch",
+    "commits": "log",
+    "history": "log",
+    "changes": "diff",
+    "stashes": "stash",
+}
 
 _MAX_MESSAGE_CHARS = 2_000
 
@@ -123,6 +130,7 @@ class GitInfoTool:
                     "you did."
                 ),
             )
+        action = _READ_ACTION_ALIASES.get(action, action)
         if action not in _ALLOWED_ACTIONS:
             return ToolResult(
                 ok=False,
@@ -135,12 +143,17 @@ class GitInfoTool:
                     "run it themselves rather than claiming you did."
                 ),
             )
-        if action == "blame" and not str(kwargs.get("path") or "").strip():
+        path_str = (
+            kwargs.get("path")
+            if kwargs.get("path") not in (None, "")
+            else kwargs.get("file")
+        )
+        if action == "blame" and not str(path_str or "").strip():
             return ToolResult(
                 ok=False,
                 output="blame needs path, the file to annotate.",
             )
-        message = str(kwargs.get("message") or "").strip()
+        message = str(kwargs.get("message") or kwargs.get("msg") or "").strip()
         if action == "commit" and not message:
             return ToolResult(
                 ok=False,
@@ -151,18 +164,36 @@ class GitInfoTool:
                 ok=False,
                 output=f"That commit message is over {_MAX_MESSAGE_CHARS} chars.",
             )
-        path_str = kwargs.get("path")
         try:
             max_chars = int(kwargs.get("max_chars") or _MAX_OUTPUT_CHARS)
         except (TypeError, ValueError):
             max_chars = _MAX_OUTPUT_CHARS
         max_chars = max(256, min(max_chars, _MAX_OUTPUT_CHARS))
+        raw_n = (
+            kwargs.get("n")
+            if kwargs.get("n") is not None
+            else (
+                kwargs.get("limit")
+                if kwargs.get("limit") is not None
+                else kwargs.get("count")
+            )
+        )
         try:
-            n = int(kwargs.get("n") or _DEFAULT_LOG_N)
+            n = int(raw_n or _DEFAULT_LOG_N)
         except (TypeError, ValueError):
             n = _DEFAULT_LOG_N
         n = max(1, min(n, _MAX_LOG_N))
-        rev = str(kwargs.get("rev") or "HEAD").strip() or "HEAD"
+        rev = (
+            str(
+                kwargs.get("rev")
+                or kwargs.get("commit")
+                or kwargs.get("ref")
+                or kwargs.get("hash")
+                or kwargs.get("sha")
+                or "HEAD"
+            ).strip()
+            or "HEAD"
+        )
 
         return await asyncio.to_thread(
             self._run_sync,

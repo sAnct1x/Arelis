@@ -17,7 +17,7 @@ from arelis.reminders import Reminder, ReminderError, ReminderStore
 from arelis.tools.base import ToolResult
 
 # Parent policy.py: add this to the action_is_write table under "remind".
-REMIND_WRITE_ACTIONS = frozenset({"in", "at", "cancel"})
+REMIND_WRITE_ACTIONS = frozenset({"in", "at", "cancel", "snooze", "update"})
 WRITE_ACTIONS = REMIND_WRITE_ACTIONS
 
 
@@ -26,22 +26,24 @@ class RemindTool:
     description = (
         "In-process reminder / timer (tray toast when due). "
         "action=in needs a message plus minutes and/or seconds (hours ok); "
-        "action=at needs a local ISO or YYYY-MM-DD HH:MM plus a message; "
-        "action=list pending; action=cancel needs id. "
+        "action=at needs a local ISO, YYYY-MM-DD HH:MM, or clock time "
+        "(e.g. 3:30pm) plus a message; "
+        "action=list pending; action=snooze needs id and delay; "
+        "action=update needs id plus message and/or when; action=cancel needs id. "
         "Max 7 days, later than that is schedule or agenda, not this. "
-        "Does not use Windows Task Scheduler. in/at/cancel are writes."
+        "Does not use Windows Task Scheduler. in/at/snooze/update/cancel are writes."
     )
-    # list dominates. Parent policy gates in/at/cancel via REMIND_WRITE_ACTIONS.
+    # list dominates. Parent policy gates mutating actions via REMIND_WRITE_ACTIONS.
     risk = "read"
     parameters_schema: dict[str, Any] = {
         "type": "object",
         "properties": {
             "action": {
                 "type": "string",
-                "enum": ["in", "at", "list", "cancel"],
+                "enum": ["in", "at", "list", "snooze", "update", "cancel"],
                 "description": (
-                    "in = delay from now, at = local datetime, list pending, "
-                    "cancel by id"
+                    "in = delay from now, at = local datetime or clock time, "
+                    "list pending, snooze or update by id, cancel by id"
                 ),
             },
             "minutes": {
@@ -96,11 +98,15 @@ class RemindTool:
             return self._at(kwargs)
         if action == "list":
             return self._list()
+        if action == "snooze":
+            return self._snooze(kwargs)
+        if action == "update":
+            return self._update(kwargs)
         if action == "cancel":
             return self._cancel(kwargs)
         return ToolResult(
             ok=False,
-            output="Unknown action. Use in, at, list, or cancel.",
+            output="Unknown action. Use in, at, list, snooze, update, or cancel.",
         )
 
     def _in(self, kwargs: dict[str, Any]) -> ToolResult:
@@ -158,13 +164,71 @@ class RemindTool:
             data={"reminders": listed},
         )
 
+    def _not_found_output(self, raw: Any) -> str:
+        msg = f"No pending reminder with id {raw}."
+        pending = self.store.list_pending()
+        if pending:
+            ids = ", ".join(f"#{r.id}" for r in pending[:5])
+            msg += f" Pending IDs: {ids}."
+        return msg
+
+    def _snooze(self, kwargs: dict[str, Any]) -> ToolResult:
+        raw = kwargs.get("id")
+        if raw is None or str(raw).strip() == "":
+            return ToolResult(ok=False, output="remind snooze needs an id.")
+        try:
+            item = self.store.snooze(
+                raw,
+                minutes=kwargs.get("minutes"),
+                seconds=kwargs.get("seconds"),
+                hours=kwargs.get("hours"),
+            )
+        except ReminderError as exc:
+            return ToolResult(ok=False, output=str(exc))
+        if item is None:
+            return ToolResult(ok=False, output=self._not_found_output(raw))
+        due = _display_due(item.due_iso)
+        return ToolResult(
+            ok=True,
+            output=f"Snoozed #{item.id} to {due}: {item.message}",
+            data=item.fire_payload(),
+        )
+
+    def _update(self, kwargs: dict[str, Any]) -> ToolResult:
+        raw = kwargs.get("id")
+        if raw is None or str(raw).strip() == "":
+            return ToolResult(ok=False, output="remind update needs an id.")
+        msg = _message(kwargs)
+        when_raw = str(
+            kwargs.get("when")
+            or kwargs.get("at")
+            or kwargs.get("datetime")
+            or ""
+        ).strip()
+        try:
+            item = self.store.update(
+                raw,
+                message=msg,
+                when=when_raw or None,
+            )
+        except ReminderError as exc:
+            return ToolResult(ok=False, output=str(exc))
+        if item is None:
+            return ToolResult(ok=False, output=self._not_found_output(raw))
+        due = _display_due(item.due_iso)
+        return ToolResult(
+            ok=True,
+            output=f"Updated #{item.id} ({due}): {item.message}",
+            data=item.fire_payload(),
+        )
+
     def _cancel(self, kwargs: dict[str, Any]) -> ToolResult:
         raw = kwargs.get("id")
         if raw is None or str(raw).strip() == "":
             return ToolResult(ok=False, output="remind cancel needs an id.")
         item = self.store.cancel(raw)
         if item is None:
-            return ToolResult(ok=False, output=f"No reminder with id {raw}.")
+            return ToolResult(ok=False, output=self._not_found_output(raw))
         return ToolResult(
             ok=True,
             output=f"Cancelled #{item.id}: {item.message}",

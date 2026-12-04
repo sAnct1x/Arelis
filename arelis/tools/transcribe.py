@@ -15,9 +15,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from arelis.core.document_refs import resolve_drop_file
 from arelis.tools.base import ToolResult
 from arelis.tools.safety import redact_secrets
-from arelis.workspace import WorkspaceRoots
+from arelis.workspace import ResolvedPath, WorkspaceRoots
 
 _AUDIO_SUFFIXES = frozenset({".wav", ".mp3", ".flac", ".m4a", ".ogg"})
 _VIDEO_SUFFIXES = frozenset({".mp4", ".mkv"})
@@ -91,7 +92,21 @@ class TranscribeTool:
         self.max_chars = max(64, int(max_chars))
 
     def _resolve(self, path_str: str):
-        return self.workspace.resolve_read(path_str)
+        try:
+            hit = self.workspace.resolve_read(path_str)
+        except Exception as first:
+            drop = resolve_drop_file(path_str, suffixes=_AUDIO_SUFFIXES)
+            if drop:
+                path = Path(drop)
+                return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+            raise first
+        if hit.path.is_file():
+            return hit
+        drop = resolve_drop_file(path_str, suffixes=_AUDIO_SUFFIXES)
+        if drop:
+            path = Path(drop)
+            return ResolvedPath(path=path, root_name="outputs", root=path.parent)
+        return hit
 
     def _engine_fn(self) -> TranscribeFn | None:
         if self._transcribe_fn is not None:
@@ -138,7 +153,7 @@ class TranscribeTool:
                 ok=False,
                 output="Unknown action. Use file.",
             )
-        raw = str(kwargs.get("path") or "").strip()
+        raw = str(kwargs.get("path") or kwargs.get("file") or "").strip()
         if not raw:
             return ToolResult(ok=False, output="Missing path.")
         try:

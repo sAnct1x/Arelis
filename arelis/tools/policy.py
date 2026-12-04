@@ -76,8 +76,9 @@ SOLAR_WRITE_ACTIONS = frozenset(
 # committing are the only writes it has, and the only ones it will get: they
 # are additive and recoverable, which push/reset/clean/history-rewrite are not.
 GIT_WRITE_ACTIONS = frozenset({"stage", "commit"})
-NOTES_WRITE_ACTIONS = frozenset({"add"})
-REMIND_WRITE_ACTIONS = frozenset({"in", "at", "cancel"})
+NOTES_WRITE_ACTIONS = frozenset({"add", "append", "update", "delete"})
+REMIND_WRITE_ACTIONS = frozenset({"in", "at", "cancel", "snooze", "update"})
+PDF_WRITE_ACTIONS = frozenset({"merge", "split", "rotate", "reorder", "delete_pages"})
 
 # web_fetch keys on `method`, not `action`, so it is handled by name below
 # rather than through the action table. GET and HEAD read; everything else
@@ -100,6 +101,22 @@ INBOX_WRITE_ACTIONS = frozenset(
 # on the server. Calling it WRITE_EXTERNAL would be wrong twice: nothing leaves
 # the machine, and unattended jobs would be refused something safe for them.
 INBOX_LOCAL_WRITE_ACTIONS = frozenset({"download"})
+
+ACTION_WRITE_TABLES: dict[str, frozenset[str]] = {
+    "workspace": WORKSPACE_WRITE_ACTIONS,
+    "contacts": CONTACTS_WRITE_ACTIONS,
+    "agenda": AGENDA_WRITE_ACTIONS,
+    "tasks": TASKS_WRITE_ACTIONS,
+    "goals": GOALS_WRITE_ACTIONS,
+    "memory": MEMORY_WRITE_ACTIONS,
+    "schedule": SCHEDULE_WRITE_ACTIONS,
+    "solar": SOLAR_WRITE_ACTIONS,
+    "inbox": INBOX_WRITE_ACTIONS,
+    "git_info": GIT_WRITE_ACTIONS,
+    "notes": NOTES_WRITE_ACTIONS,
+    "remind": REMIND_WRITE_ACTIONS,
+    "pdf": PDF_WRITE_ACTIONS,
+}
 
 # Approved one at a time, never covered by "allow all this turn".
 # external_read is a session-grant confirm token (typed outside-root file),
@@ -161,6 +178,7 @@ DELETE_ACTIONS = {
     "inbox": frozenset({"trash", "delete"}),
     "workspace": frozenset({"delete", "remove"}),
     "remind": frozenset({"cancel"}),
+    "notes": frozenset({"delete"}),
 }
 
 
@@ -327,21 +345,7 @@ def action_is_write(name: str, args: dict[str, Any] | None) -> bool:
     action = _action(args)
     if tool == "web_fetch":
         return _http_method(args) in WEB_FETCH_WRITE_METHODS
-    table = {
-        "workspace": WORKSPACE_WRITE_ACTIONS,
-        "contacts": CONTACTS_WRITE_ACTIONS,
-        "agenda": AGENDA_WRITE_ACTIONS,
-        "tasks": TASKS_WRITE_ACTIONS,
-        "goals": GOALS_WRITE_ACTIONS,
-        "memory": MEMORY_WRITE_ACTIONS,
-        "schedule": SCHEDULE_WRITE_ACTIONS,
-        "solar": SOLAR_WRITE_ACTIONS,
-        "inbox": INBOX_WRITE_ACTIONS,
-        "git_info": GIT_WRITE_ACTIONS,
-        "notes": NOTES_WRITE_ACTIONS,
-        "remind": REMIND_WRITE_ACTIONS,
-    }
-    writes = table.get(tool)
+    writes = ACTION_WRITE_TABLES.get(tool)
     if writes is None:
         return False
     if tool == "inbox":
@@ -404,8 +408,10 @@ def confirm_toggle(
         "solar",
         "schedule",
         "inbox",
+        "git_info",
         "notes",
         "remind",
+        "pdf",
     }:
         return "writes" if action_is_write(tool, args) else "none"
     if risk == "side_effect":
@@ -496,6 +502,8 @@ def evaluate_capability(name: str, args: dict[str, Any] | None = None) -> Capabi
     action = _action(args)
     if tool in {"send_email", "send_sms"}:
         return "WRITE_EXTERNAL"
+    if tool == "web_fetch":
+        return "WRITE_EXTERNAL" if action_is_write(tool, args) else "READ"
     if tool == "inbox":
         if _inbox_action(args) in INBOX_LOCAL_WRITE_ACTIONS:
             return "WRITE_LOCAL"
@@ -527,6 +535,7 @@ def evaluate_capability(name: str, args: dict[str, Any] | None = None) -> Capabi
         "memory",
         "solar",
         "schedule",
+        "git_info",
         "notes",
         "remind",
     }:
@@ -542,7 +551,7 @@ def evaluate_capability(name: str, args: dict[str, Any] | None = None) -> Capabi
     if tool == "document":
         return "WRITE_LOCAL_ARTIFACT"
     if tool == "pdf":
-        return "WRITE_LOCAL_ARTIFACT"
+        return "READ" if action == "info" else "WRITE_LOCAL_ARTIFACT"
     return "READ"
 
 

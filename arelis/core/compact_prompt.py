@@ -32,6 +32,7 @@ _SHORT_DESC: dict[str, str] = {
     "contacts": "local address book",
     "data_cell": "run Python on a data file (CSV, FITS)",
     "diagnostics": "local pytest / doctor. not a web search",
+    "diagram": "Draw a diagram from text",
     "desktop": "your Windows session. look=screenshot (grabs+reads). no shell. no raw exe. stop Pay|delete|UAC",
     "doc_extract": "read PDF/scans, docx, xlsx, tex, FITS, HDF5, NetCDF",
     "document": "write a new file. not workspace. not to read a pdf",
@@ -54,6 +55,7 @@ _SHORT_DESC: dict[str, str] = {
     "remind": "in-process timer. action=in minutes= + message; at=local time. max 7 days",
     "research_report": "first choice for a sourced multi-source report. searches and scrapes",
     "run_script": "sandbox or project .py",
+    "run_task": "Run a program the project already named",
     "schedule": "local jobs. move a time with update, not delete+create",
     "sql": "read-only SELECT on memory.db or a workspace CSV. never INSERT/UPDATE/DELETE",
     "scrape": "readable page text. prefer for news/docs",
@@ -105,6 +107,8 @@ agenda: agenda (events; free=open slots). tile: tile (thinking|history|chat|…;
 image: image. image_edit: image_edit. vision: vision. transcribe: transcribe. research_report: research_report.
 solar: solar. earth: earth. catalog: rise, set, how high, or is it up is horizons table=local, target=the body name, then repeat those sentences. Never send two numbers as the target. how far, closest, or farthest is horizons, target=body name, omit date and query, then repeat the tool sentences and do not add a closest or farthest. plot: plot (histogram|bar|line; xs/ys + out=png; path=CSV). units: units. python: python (numerics; savefig shows in chat; no network, no writing their files). run_script: code= in the sandbox or a project .py; asks before network or writing their files; not a shell; not diagnostics; not schedule run_now. watch: watch. git_info: git_info. camera: camera.
 data_cell: a data file. code calls read_table("name") or read_fits("name"), argument name not path. save_png(fig, "chart.png") for a chart. print the answer. not weather.
+diagram: diagram (mermaid|vegalite|typst|svg; source=text; not image/plot). run_task: run_task (list|run declared project tasks; not shell).
+sentinel: sentinel_status (swarm state), sentinel_list (units), sentinel_logs (events), sentinel_castes (capabilities), sentinel_command (deploy/stop/recall/retask/mission), sentinel_emp (emergency stop all; no undo).
 hands: one gesture, a pinch. still pinch clicks; a moving pinch grabs empty glass, the edge, or the title; two pinches resize a Reality shape or a tile; an open hand scrolls. instant voice: open/close history|thinking|days|camera|notify|contacts|chat|reality, span 1|2|3, close this. if they ask how hands or voice control works, explain that. do not invent a fist.
 """.strip()
 

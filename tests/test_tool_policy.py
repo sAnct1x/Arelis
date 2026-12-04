@@ -14,9 +14,16 @@ from arelis.core.memory import SessionMemory
 from arelis.eval.harness import _ScriptedRouter, foundation_registry
 from arelis.tools.base import ToolRegistry
 from arelis.tools.policy import (
+    ACTION_WRITE_TABLES,
     DELETE_ACTIONS,
+    WEB_FETCH_WRITE_METHODS,
+    action_is_delete,
+    action_is_write,
     confirm_mode,
+    confirm_toggle,
+    evaluate_capability,
     evaluate_confirm,
+    floor_call,
     persist_confirm_off,
     set_confirm_mode,
 )
@@ -337,3 +344,29 @@ def test_image_card_detail_names_no_backend() -> None:
     card = describe_call("image", {"prompt": "a red fox"})
     assert "ComfyUI" not in card
     assert "Prompt: a red fox" in card
+
+
+def test_action_write_policy_parity() -> None:
+    for tool, actions in ACTION_WRITE_TABLES.items():
+        for act in actions:
+            args = {"action": act}
+            assert action_is_write(tool, args) is True, (tool, act)
+            assert evaluate_capability(tool, args) != "READ", (tool, act)
+            if tool != "memory":
+                assert confirm_toggle(tool, args) != "none", (tool, act)
+    assert floor_call("memory", {"action": "forget"}) is True
+    for tool, actions in DELETE_ACTIONS.items():
+        for act in actions:
+            args = {"action": act}
+            assert action_is_delete(tool, args) is True, (tool, act)
+            assert floor_call(tool, args) is True, (tool, act)
+    for method in WEB_FETCH_WRITE_METHODS:
+        args = {"method": method}
+        assert action_is_write("web_fetch", args) is True, method
+        assert confirm_toggle("web_fetch", args) == "writes", method
+        assert evaluate_capability("web_fetch", args) == "WRITE_EXTERNAL", method
+    for safe_method in ("GET", "HEAD"):
+        args = {"method": safe_method}
+        assert action_is_write("web_fetch", args) is False
+        assert confirm_toggle("web_fetch", args) == "none"
+        assert evaluate_capability("web_fetch", args) == "READ"

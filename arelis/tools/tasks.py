@@ -169,7 +169,8 @@ class TasksTool:
         self.store = store
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = "list" if raw_action in {"show", "ls"} else raw_action
         if action == "list":
             return self._list(kwargs)
         if action == "add":
@@ -296,7 +297,13 @@ class TasksTool:
         )
 
     def _add(self, kwargs: dict[str, Any]) -> ToolResult:
-        title = str(kwargs.get("title") or "").strip()
+        title = str(
+            kwargs.get("title")
+            or kwargs.get("name")
+            or kwargs.get("text")
+            or kwargs.get("task")
+            or ""
+        ).strip()
         if not title:
             return ToolResult(ok=False, output="tasks add needs a title.")
         if len(title) > 400:

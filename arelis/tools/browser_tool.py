@@ -47,6 +47,33 @@ _ACTIONS = (
     "drag",
     "watch",
 )
+# Read/navigation aliases only; never alias click/type/press/upload (gated in policy.py).
+_SAFE_ACTION_ALIASES: dict[str, str] = {
+    "goto": "navigate",
+    "visit": "navigate",
+    "go_back": "back",
+    "go_forward": "forward",
+    "refresh": "reload",
+    "capture": "screenshot",
+    "list_tabs": "tabs",
+    "inspect": "snapshot",
+}
+
+
+def _scroll_amount(raw: Any, default: int = 600) -> int:
+    if raw is None or isinstance(raw, bool):
+        return default
+    if isinstance(raw, (int, float)):
+        return int(raw) or default
+    text = str(raw).strip().lower()
+    if text.endswith("px"):
+        text = text[:-2].strip()
+    if not text:
+        return default
+    try:
+        return int(float(text)) or default
+    except (TypeError, ValueError):
+        return default
 
 
 class BrowserTool:
@@ -345,6 +372,8 @@ class BrowserTool:
                 "a receipt. Password/OTP fields are their turn."
             )
             action = rewritten
+        else:
+            action = _SAFE_ACTION_ALIASES.get(action, action)
         if action not in _ACTIONS:
             return ToolResult(
                 ok=False,
@@ -550,7 +579,7 @@ class BrowserTool:
                 return ensured
             result = await self.session.scroll(
                 direction=str(kwargs.get("direction") or "down"),
-                amount=int(kwargs.get("amount") or 600),
+                amount=_scroll_amount(kwargs.get("amount"), 600),
                 ref=str(kwargs.get("ref") or "").strip(),
             )
             self._emit("browser_scroll", ok=result.ok)

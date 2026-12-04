@@ -1328,9 +1328,12 @@
           "action": {
             "type": "string",
             "enum": [
+              "info",
               "merge",
               "split",
-              "rotate"
+              "rotate",
+              "reorder",
+              "delete_pages"
             ]
           },
           "path": {
@@ -1442,6 +1445,9 @@
             "type": "string",
             "enum": [
               "add",
+              "append",
+              "update",
+              "delete",
               "list",
               "search",
               "read"
@@ -1484,6 +1490,8 @@
               "in",
               "at",
               "list",
+              "snooze",
+              "update",
               "cancel"
             ]
           },
@@ -1637,7 +1645,10 @@
               "summary",
               "head",
               "describe",
-              "query"
+              "query",
+              "columns",
+              "value_counts",
+              "corr"
             ]
           },
           "rows": {

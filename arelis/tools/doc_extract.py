@@ -12,6 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from arelis.core.cell_work import resolve_cell_work_file
 from arelis.core.document_refs import resolve_drop_file, resolve_reported_output_path
 from arelis.core.look import OcrInspect, inspect_ocr_text, ocr_deferral
 from arelis.paths import outputs_dir
@@ -109,6 +110,14 @@ class DocExtractTool:
         self._ocr_inspect = ocr_inspect
 
     def _resolve(self, path_str: str):
+        work = resolve_cell_work_file(path_str, suffixes=_DROP_SUFFIXES)
+        if work:
+            path = Path(work)
+            return ResolvedPath(
+                path=path,
+                root_name="outputs",
+                root=path.parent,
+            )
         try:
             hit = self.workspace.resolve_read(path_str)
         except Exception as first:
@@ -129,14 +138,24 @@ class DocExtractTool:
         opened = _reported_output(path_str)
         if opened is not None:
             return opened
+        drop = resolve_drop_file(path_str, suffixes=_DROP_SUFFIXES)
+        if drop:
+            path = Path(drop)
+            return ResolvedPath(
+                path=path,
+                root_name="outputs",
+                root=path.parent,
+            )
         return hit
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        path_str = kwargs.get("path")
+        path_str = kwargs.get("path") or kwargs.get("file")
         if not path_str:
             return _fail("other", "Missing path")
         page_start = kwargs.get("page_start")
         page_end = kwargs.get("page_end")
+        if page_start is None and page_end is None and kwargs.get("pages") is not None:
+            page_start, page_end = _parse_pages_shorthand(kwargs.get("pages"))
         max_chars = kwargs.get("max_chars", self.max_chars)
         try:
             max_chars_i = int(max_chars)
@@ -637,6 +656,22 @@ def _tableish_note(layout_chunks: list[str], body: str) -> str:
     return (
         "[extracted text, not a guaranteed table parse]\n" + layout
     )
+
+
+def _parse_pages_shorthand(raw: Any) -> tuple[Any, Any]:
+    """Parse ``pages="1-3"`` or ``pages="2"`` or ``pages=2`` into (page_start, page_end)."""
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        return raw, raw
+    text = str(raw or "").strip()
+    if not text:
+        return None, None
+    hit = re.fullmatch(r"(\d+)\s*-\s*(\d+)", text)
+    if hit:
+        return int(hit.group(1)), int(hit.group(2))
+    if text.isdigit():
+        num = int(text)
+        return num, num
+    return text, text
 
 
 def _page_bounds(

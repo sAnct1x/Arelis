@@ -201,7 +201,20 @@ class OcrTool:
         self._uses_default_runner = runner is None
 
     async def run(self, **kwargs: Any) -> ToolResult:
-        action = str(kwargs.get("action") or "").strip().lower()
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        action = {
+            "image": "text",
+            "file": "text",
+            "read": "text",
+            "screenshot": "screen",
+            "capture": "screen",
+            "display": "screen",
+        }.get(raw_action, raw_action)
+        path_arg = str(
+            kwargs.get("path") or kwargs.get("file") or kwargs.get("image") or ""
+        ).strip()
+        if not action and path_arg:
+            action = "text"
         lang = str(kwargs.get("lang") or "eng").strip() or "eng"
         if action not in {"text", "screen"}:
             return ToolResult(
@@ -219,7 +232,7 @@ class OcrTool:
 
                 note_look_scratch(path)
             else:
-                path = self._resolve_image(str(kwargs.get("path") or ""))
+                path = self._resolve_image(path_arg)
                 from arelis.tools.pdf_pages import is_ink_page_image
 
                 if is_ink_page_image(path):
