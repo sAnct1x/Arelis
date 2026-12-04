@@ -8,6 +8,7 @@ inference stays local.
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
@@ -68,15 +69,21 @@ def ensure_smart_turn_model(
     return path
 
 
+def _default_intra_op_threads() -> int:
+    return min(4, max(1, (os.cpu_count() or 2) // 2))
+
+
 class SmartTurnAnalyzer:
     """Complete (True) vs incomplete (False) for one utterance PCM buffer."""
+
+    run_off_ui: bool = True
 
     def __init__(
         self,
         model_path: Path | str | None = None,
         *,
         threshold: float = 0.5,
-        intra_op_threads: int = 1,
+        intra_op_threads: int | None = None,
     ) -> None:
         try:
             import onnxruntime as ort
@@ -90,10 +97,15 @@ class SmartTurnAnalyzer:
         if not path.is_file():
             raise SmartTurnUnavailableError(f"Smart Turn model not found at {path}.")
 
+        threads = (
+            _default_intra_op_threads()
+            if intra_op_threads is None
+            else max(1, int(intra_op_threads))
+        )
         opts = ort.SessionOptions()
         opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         opts.inter_op_num_threads = 1
-        opts.intra_op_num_threads = max(1, int(intra_op_threads))
+        opts.intra_op_num_threads = threads
         opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         opts.log_severity_level = 3
         self._session = ort.InferenceSession(str(path), sess_options=opts)

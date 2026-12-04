@@ -251,7 +251,11 @@ class PersonaStage(QWidget):
 def _chat_min(window) -> int:
     """What the chat column needs: CHAT_MIN, or its composer row's minimum."""
     conv = getattr(window, "conversation", None)
-    if conv is None or not hasattr(conv, "minimumSizeHint"):
+    if conv is None:
+        return CHAT_MIN
+    if hasattr(conv, "preferred_composer_min_width"):
+        return max(CHAT_MIN, conv.preferred_composer_min_width() + CHAT_PAD)
+    if not hasattr(conv, "minimumSizeHint"):
         return CHAT_MIN
     return max(CHAT_MIN, conv.minimumSizeHint().width() + CHAT_PAD)
 

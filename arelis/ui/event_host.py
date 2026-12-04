@@ -328,7 +328,11 @@ def dispatch_event(window: Any, event: Event) -> None:
         if window._speech_expected:
             window._speech_watchdog.start(SPEECH_WATCHDOG_MS)
         if window.speech_player is not None:
-            window.speech_player.enqueue(str(p.get("path") or ""), int(p.get("utterance") or 0))
+            window.speech_player.enqueue(
+                str(p.get("path") or ""),
+                int(p.get("utterance") or 0),
+                envelope=p.get("envelope"),
+            )
     elif t == EventType.VOICE_SPEECH_DONE:
         from arelis.ui.voice_host import on_speech_synthesized
 

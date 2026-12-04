@@ -332,6 +332,8 @@ class PrefixWarmup:
 def prefix_warmup_for(
     config: dict[str, Any],
     tools: Any,
+    *,
+    store: Any = None,
 ) -> PrefixWarmup | None:
     """Build the warmup payload from the same pieces a real turn would use.
 
@@ -358,7 +360,7 @@ def prefix_warmup_for(
         # seed stays a prefix of turn 1 when those lines are already known.
         loop_like = SimpleNamespace(
             config=config,
-            memory=SimpleNamespace(sink=None),
+            memory=SimpleNamespace(sink=store),
             _expected_tools=set(),
             _active_facts_line=lambda: "",
         )

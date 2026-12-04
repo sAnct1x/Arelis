@@ -325,3 +325,30 @@ def test_llama_server_args_read_n_cpu_moe_context_and_ubatch_from_config() -> No
     assert args[args.index("--n-cpu-moe") + 1] == "16"
     assert args[args.index("-c") + 1] == "8192"
     assert args[args.index("-ub") + 1] == "256"
+
+
+def test_llama_server_args_reads_load_mode_from_config() -> None:
+    explicit_none = llama_server_args(
+        binary="llama-server",
+        model="m.gguf",
+        mmproj="p.gguf",
+        config={"llamacpp": {"load_mode": "none"}},
+    )
+    assert explicit_none[explicit_none.index("--load-mode") + 1] == "none"
+
+    explicit_mmap = llama_server_args(
+        binary="llama-server",
+        model="m.gguf",
+        mmproj="p.gguf",
+        config={"llamacpp": {"load_mode": "mmap"}},
+    )
+    assert explicit_mmap[explicit_mmap.index("--load-mode") + 1] == "mmap"
+
+    for unset_cfg in ({}, {"load_mode": ""}, {"load_mode": False}, {"load_mode": "bogus"}):
+        omitted = llama_server_args(
+            binary="llama-server",
+            model="m.gguf",
+            mmproj="p.gguf",
+            config={"llamacpp": unset_cfg},
+        )
+        assert "--load-mode" not in omitted

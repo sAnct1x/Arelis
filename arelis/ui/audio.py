@@ -354,7 +354,7 @@ class SpeechPlayer(QObject):
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self._queue: list[tuple[int, Path]] = []
+        self._queue: list[tuple[int, Path, np.ndarray | None]] = []
         self._utterance = 0
         self._cancelled: set[int] = set()
         self._player = None
@@ -435,7 +435,13 @@ class SpeechPlayer(QObject):
         if matched is not None:
             self._output.setDevice(matched)
 
-    def enqueue(self, path: str | Path, utterance: int = 0) -> None:
+    def enqueue(
+        self,
+        path: str | Path,
+        utterance: int = 0,
+        *,
+        envelope: np.ndarray | None = None,
+    ) -> None:
         if self._player is None:
             return
         if utterance and utterance in self._cancelled:
@@ -443,7 +449,7 @@ class SpeechPlayer(QObject):
         clip = Path(path)
         if not clip.exists():
             return
-        self._queue.append((utterance, clip))
+        self._queue.append((utterance, clip, envelope))
         if not self._active:
             self._advance()
 
@@ -453,7 +459,7 @@ class SpeechPlayer(QObject):
             return
         if self._utterance:
             self._cancelled.add(self._utterance)
-        for utterance, _ in self._queue:
+        for utterance, *_ in self._queue:
             if utterance:
                 self._cancelled.add(utterance)
         self._queue.clear()
@@ -474,13 +480,18 @@ class SpeechPlayer(QObject):
         if self._player is None:
             return
         while self._queue:
-            utterance, clip = self._queue.pop(0)
+            utterance, clip, envelope = self._queue.pop(0)
             if utterance and utterance in self._cancelled:
                 continue
             self._utterance = utterance
             self._active = True
             self._player.setSource(QUrl.fromLocalFile(str(clip)))
-            self._load_level(clip)
+            if envelope is not None:
+                self._level_env = envelope
+                self._level_pos_ms = -1
+                self._level_mark = time.monotonic()
+            else:
+                self._load_level(clip)
             self._player.play()
             self.started.emit()
             return

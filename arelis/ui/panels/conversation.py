@@ -357,6 +357,7 @@ class ConversationStage(GlassFrame):
         self._driving = False
         self._idle_mode = False
         self._pulse_phase = 0.0
+        self._last_pulse_state: tuple[int | None, int | None, int | None] | None = None
         self._wake_acking = False
         self._wake_waiting = False
         self._listen_pulse = QTimer(self)
@@ -756,6 +757,33 @@ class ConversationStage(GlassFrame):
         if chrome:
             reserved += int(row.spacing()) * chrome
         return reserved
+
+    def preferred_composer_min_width(self) -> int:
+        """Width the chat column wants so the composer fits buttons + placeholder."""
+        hint = self.minimumSizeHint().width()
+        if self._idle_mode or not hasattr(self, "input"):
+            return hint
+        row = getattr(self, "_composer_row", None)
+        if row is None:
+            return hint
+        margins = row.contentsMargins()
+        reserved = margins.left() + margins.right()
+        chrome = 0
+        for i in range(row.count()):
+            item = row.itemAt(i)
+            widget = item.widget() if item is not None else None
+            if widget is None or widget is self.input or widget.isHidden():
+                continue
+            width = max(int(widget.minimumWidth()), int(widget.minimumSizeHint().width()))
+            reserved += max(1, width)
+            chrome += 1
+        if chrome:
+            reserved += int(row.spacing()) * chrome
+        lay = self.layout()
+        outer_m = lay.contentsMargins() if lay is not None else None
+        outer = (outer_m.left() + outer_m.right()) if outer_m is not None else 0
+        need = outer + reserved + self._placeholder_width()
+        return max(hint, need)
 
     def _apply_workbench_input_width(self) -> None:
         """Give the input only the space left after the buttons, then wrap."""
@@ -1180,14 +1208,24 @@ class ConversationStage(GlassFrame):
         live = self.mic_btn.isChecked() or self.conversation_btn.isChecked()
         if live and not self._listen_pulse.isActive():
             self._pulse_phase = 0.0
+            self._last_pulse_state = None
             self._listen_pulse.start()
         elif not live and self._listen_pulse.isActive():
             self._listen_pulse.stop()
+            self._last_pulse_state = None
             self._hairline.rest()
 
     def _tick_listen_pulse(self) -> None:
-        if not (self.mic_btn.isChecked() or self.conversation_btn.isChecked()):
+        mic_on = self.mic_btn.isChecked()
+        conv_on = self.conversation_btn.isChecked()
+        if not (mic_on or conv_on):
             self._listen_pulse.stop()
+            self._last_pulse_state = None
+            return
+        if not self.isVisible():
+            return
+        win = self.window()
+        if win is not None and win.isMinimized():
             return
         self._pulse_phase += 0.22 if self._wake_acking else 0.14
         if self._wake_acking:
@@ -1196,12 +1234,17 @@ class ConversationStage(GlassFrame):
         else:
             amp = 0.55 + 0.45 * (0.5 + 0.5 * math.sin(self._pulse_phase))
             glow = int(26 + 40 * (amp - 0.55) / 0.45)
-        if self.mic_btn.isChecked():
+        mic_glow = int(34 * max(0.35, min(1.35, amp))) if mic_on else None
+        conv_glow = int(34 * max(0.35, min(1.85, amp))) if conv_on else None
+        prev = self._last_pulse_state or (None, None, None)
+        if mic_glow is not None and mic_glow != prev[0]:
             self.mic_btn.setIcon(microphone_icon(24, live=True, pulse=amp))
-        if self.conversation_btn.isChecked():
+        if conv_glow is not None and conv_glow != prev[1]:
             mark, _box = _talk_mark_px()
             self.conversation_btn.setIcon(conversation_icon(mark, live=True, pulse=amp))
-        self._hairline.set_glow(glow)
+        if glow != prev[2]:
+            self._hairline.set_glow(glow)
+        self._last_pulse_state = (mic_glow, conv_glow, glow)
 
     def insert_dictation(self, text: str) -> None:
         """Append transcribed speech to the composer without sending it.

@@ -56,7 +56,18 @@ function create(root, opts) {
   // The face owns these bones (anim-mixer.js KEEP_BASE strips their clip tracks in v14k). Clips in the
   // balsam Timelines still carry them, so every update puts the ones not driven below back to rest first.
   const KEEP = /^CC_Base_(NeckTwist0[12]|Head|FacialBone|JawRoot|.*Eye|Tongue.*|Teeth.*|UpperJaw)$/;
-  const keep = Object.keys(nodes).filter((n) => KEEP.test(n)).map((n) => [nodes[n], nodes[n].position, nodes[n].rotation]);
+  const DRIVEN_ROT = new Set(['CC_Base_NeckTwist01', 'CC_Base_Head', 'CC_Base_L_Eye', 'CC_Base_R_Eye', 'CC_Base_JawRoot']);
+  const keep = Object.keys(nodes).filter((n) => KEEP.test(n)).map((n) => {
+    const nd = nodes[n], p = nd.position, r = nd.rotation;
+    return {
+      nd,
+      p0: Qt.vector3d(p.x, p.y, p.z),
+      px: p.x, py: p.y, pz: p.z,
+      r0: Qt.quaternion(r.scalar, r.x, r.y, r.z),
+      rw: r.scalar, rx: r.x, ry: r.y, rz: r.z,
+      drivenRot: DRIVEN_ROT.has(n),
+    };
+  });
   const R = {};
   for (const n of ['NeckTwist01', 'Head', 'L_Eye', 'R_Eye', 'JawRoot']) {
     const b = nodes['CC_Base_' + n]; if (!b) continue;
@@ -189,7 +200,18 @@ function create(root, opts) {
     lvl.nod += (Math.max(0, lvl.med - lvl.slow) - lvl.nod) * (1 - Math.exp(-dt / 0.18));   // phrase emphasis, smoothed (no syllable jitter)
     settleT += dt; const settle = settleT < 3 ? Math.sin(Math.PI * ease(settleT / 2.2)) * (settleT < 2.2 ? 1 : 0) : 0;   // done: one slow exhale + nod
 
-    for (const [nd, p0, r0] of keep) { nd.position = p0; nd.rotation = r0; }
+    for (let i = 0; i < keep.length; i++) {
+      const kEntry = keep[i], nd = kEntry.nd, p = nd.position;
+      if (Math.abs(p.x - kEntry.px) > 1e-6 || Math.abs(p.y - kEntry.py) > 1e-6 || Math.abs(p.z - kEntry.pz) > 1e-6) {
+        nd.position = kEntry.p0;
+      }
+      if (!kEntry.drivenRot) {
+        const r = nd.rotation;
+        if (Math.abs(r.scalar - kEntry.rw) > 1e-6 || Math.abs(r.x - kEntry.rx) > 1e-6 || Math.abs(r.y - kEntry.ry) > 1e-6 || Math.abs(r.z - kEntry.rz) > 1e-6) {
+          nd.rotation = kEntry.r0;
+        }
+      }
+    }
     dtNow = dt;
     // ---- speech timing: syllable onsets from the level envelope, stress, phrase boundaries ----
     const L = lvl.fast, dL = L - sp.lastL; sp.lastL = L; sp.age += dt; sp.stressT += dt;

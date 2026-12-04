@@ -73,3 +73,31 @@ def test_the_rings_keep_clear_of_the_edge_and_the_status_line(qt_app) -> None:
     assert cy - outer >= _RING_GAP
     assert splash.status_rect().top() - (cy + outer) >= _RING_GAP
     splash.deleteLater()
+
+
+def test_importing_launch_does_not_eagerly_import_tools() -> None:
+    import subprocess
+    import sys
+
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, arelis.ui.launch; assert 'arelis.tools' not in sys.modules",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
+
+
+def test_run_off_ui_handles_instant_work_without_deadlock() -> None:
+    QApplication.instance() or QApplication([])
+    splash = LaunchSplash()
+    splash.start()
+    try:
+        for i in range(10):
+            assert run_off_ui(splash, "Starting", lambda v=i: v) == i
+    finally:
+        splash.finish()

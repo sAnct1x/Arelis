@@ -329,6 +329,7 @@ class VoiceService:
                         await self._status(f"Voice output failed: {exc}")
                         return
                     clips += 1
+                    envelope = await _compute_envelope(path)
                     if index == 0 and turn_telemetry_enabled(self.config):
                         log_span("tts_first", utterance=utterance, chars=len(sentence), streamed=0)
                     await self.bus.publish(
@@ -340,6 +341,7 @@ class VoiceService:
                                 "index": index,
                                 "final": index == len(sentences) - 1,
                                 "text": sentence,
+                                "envelope": envelope,
                             },
                         )
                     )
@@ -450,6 +452,7 @@ class VoiceService:
                     split_sentences(sentence, language=self._speak_language())
                     or [sentence]
                 )
+                envelope = await _compute_envelope(path)
                 if index == 0 and turn_telemetry_enabled(self.config):
                     log_span("tts_first", utterance=utterance, chars=len(sentence), streamed=1)
                 await self.bus.publish(
@@ -461,6 +464,7 @@ class VoiceService:
                             "index": index,
                             "final": is_final,
                             "text": sentence,
+                            "envelope": envelope,
                         },
                     )
                 )
@@ -884,6 +888,20 @@ def _remove(path: Path) -> None:
         path.unlink(missing_ok=True)
     except OSError:
         pass
+
+
+async def _compute_envelope(path: Path) -> Any:
+    try:
+        if path.stat().st_size <= 44:
+            return None
+        from arelis.ui.audio import wav_loudness_envelope
+    except (OSError, ImportError):
+        return None
+    try:
+        return await asyncio.to_thread(wav_loudness_envelope, path)
+    # Envelope is optional lip-sync metadata; SpeechPlayer falls back cleanly when None.
+    except Exception:
+        return None
 
 
 __all__ = [

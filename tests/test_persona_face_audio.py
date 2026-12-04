@@ -38,3 +38,24 @@ def test_a_loud_half_reads_high_and_a_silent_half_reads_near_zero(tmp_path: Path
     assert float(np.median(env[mid:])) < 0.05
 
 
+def test_speech_player_uses_precomputed_envelope_without_reading_disk(
+    qt_app, tmp_path: Path, monkeypatch
+) -> None:
+    from arelis.ui import audio as audio_mod
+
+    clip = tmp_path / "reply.wav"
+    _write_pcm(clip, np.zeros(2400), 24000)
+
+    def _boom(_path):
+        raise AssertionError("wav_loudness_envelope should not run on GUI thread")
+
+    monkeypatch.setattr(audio_mod, "wav_loudness_envelope", _boom)
+    player = audio_mod.SpeechPlayer()
+    if not player.available():
+        return
+    env = np.array([0.25, 0.75], dtype=np.float32)
+    player.enqueue(clip, 1, envelope=env)
+    assert player._level_env is env
+    player.stop()
+
+

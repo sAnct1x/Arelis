@@ -975,3 +975,94 @@ async def test_a_lost_graphics_device_fails_once_and_asks_for_a_restart(
     assert other.chat == LLAMACPP_RESTART_NOTICE
     assert other.skip_tool_fallback is True
     await provider.close()
+
+
+async def test_llamacpp_stream_parses_engine_timings_into_turn_timer(tmp_path: Path) -> None:
+    """llama-server SSE timings fields feed prefill/decode ms and cache counts."""
+    from arelis.core.turn_telemetry import TurnTimer
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path != "/v1/chat/completions":
+            return httpx.Response(404)
+        body = _sse(
+            [
+                {"choices": [{"delta": {"content": "ok"}, "finish_reason": "stop"}]},
+                {
+                    "choices": [],
+                    "usage": {"prompt_tokens": 520, "completion_tokens": 18},
+                    "timings": {
+                        "prompt_n": 20,
+                        "cache_n": 500,
+                        "prompt_ms": 112.5,
+                        "predicted_n": 18,
+                        "predicted_ms": 840.25,
+                    },
+                },
+            ]
+        )
+        return httpx.Response(200, content=body)
+
+    client = _client(handler)
+    provider = LlamaCppProvider(base_url="http://llama.test", client=client)
+    try:
+        items = [
+            item
+            async for item in provider.stream_chat(
+                "qwen", [{"role": "user", "content": "hi"}], think=False
+            )
+        ]
+    finally:
+        await provider.close()
+        await client.aclose()
+
+    metrics_events = [payload for kind, payload in items if kind == "metrics"]
+    assert len(metrics_events) == 1
+    metrics = metrics_events[0]
+    assert metrics["prompt_eval_count"] == 520
+    assert metrics["eval_count"] == 18
+    assert metrics["prompt_cached_count"] == 500
+    assert metrics["prompt_new_count"] == 20
+    assert metrics["prompt_eval_duration"] == 112_500_000
+    assert metrics["eval_duration"] == 840_250_000
+
+    timer = TurnTimer(source="chat", role="fast", speak=False, user_chars=2, enabled=True)
+    timer.note_engine_metrics(metrics, round_n=1)
+    assert timer.model_prefill_ms == 112
+    assert timer.model_decode_ms == 840
+    assert timer.last_prompt_eval_count == 520
+    assert timer.last_eval_count == 18
+
+
+async def test_llamacpp_loopback_embed_probe_uses_fast_connect_timeout() -> None:
+    """Loopback embed probe uses a short connect timeout while keeping 5s read."""
+    seen_timeouts: list[tuple[float | None, float | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        timeout = request.extensions.get("timeout") or {}
+        connect = timeout.get("connect") if isinstance(timeout, dict) else getattr(timeout, "connect", None)
+        read = timeout.get("read") if isinstance(timeout, dict) else getattr(timeout, "read", None)
+        seen_timeouts.append((connect, read))
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [0.1]}]})
+
+    embed_client = httpx.AsyncClient(
+        transport=httpx.MockTransport(handler),
+        base_url="http://127.0.0.1:8081",
+    )
+    chat_client = _client(lambda _r: httpx.Response(404))
+    provider = LlamaCppProvider(
+        base_url="http://127.0.0.1:8080",
+        client=chat_client,
+        embed_url="http://127.0.0.1:8081",
+        embed_client=embed_client,
+    )
+    try:
+        assert await provider.refresh_embeds() is True
+    finally:
+        await provider.close()
+        await embed_client.aclose()
+        await chat_client.aclose()
+
+    assert len(seen_timeouts) == 1
+    connect, read = seen_timeouts[0]
+    assert connect is not None and connect <= 0.5
+    assert read == _PROBE_TIMEOUT_S

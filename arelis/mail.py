@@ -23,6 +23,7 @@ from pathlib import Path
 import yaml
 
 from arelis.paths import state_dir
+from arelis.secrets_yaml import load_secrets_yaml
 
 log = logging.getLogger(__name__)
 
@@ -81,14 +82,14 @@ def load_account(path: Path | None = None) -> MailAccount | None:
     """
     path = path or SECRETS_PATH
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        raw = load_secrets_yaml(path)
     except FileNotFoundError:
         return None
     except (OSError, yaml.YAMLError) as exc:
         log.warning("Could not read %s: %s", path, exc)
         return None
 
-    section = raw.get("email") if isinstance(raw, dict) else None
+    section = raw.get("email")
     data = section if isinstance(section, dict) else {}
 
     address = str(data.get("address") or "").strip()

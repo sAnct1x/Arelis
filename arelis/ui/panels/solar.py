@@ -610,6 +610,11 @@ class SolarPanel(SolarEarthMixin, QWidget):
         self._maps_note = system.ic_caption()
 
     def _tick(self) -> None:
+        if not self.isVisible():
+            return
+        win = self.window()
+        if win is not None and win.isMinimized():
+            return
         dt = self._frame_dt()
         ingested = self._ingest_background()
         system = get_system()

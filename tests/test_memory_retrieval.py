@@ -331,3 +331,65 @@ def test_compound_ask_keeps_a_second_relevant_fact_once(tmp_path) -> None:
         ]
         picked = retrieve_relevant_memories(store, f"{left} {right}", items=pair)
         assert len(picked) == 2, (left, right)
+
+
+@pytest.mark.asyncio
+async def test_retrieval_caches_item_embeddings_across_turns(tmp_path) -> None:
+    """Repeated turns with the same embedder only embed the query and new items."""
+    from arelis.memory.retrieval import clear_embedding_cache
+
+    clear_embedding_cache()
+    store = MemoryStore(tmp_path / "memory.db")
+    try:
+        _add_fact(store, "The user's favorite coffee is an Ethiopian pour-over.")
+        _add_fact(store, "The user's dog is named Maple.")
+
+        batches: list[list[str]] = []
+
+        class _Embedder:
+            _embed_model = "nomic-embed-text"
+
+            async def _embed_available(self) -> bool:
+                return True
+
+            async def _embed(self, _model: str, texts: list[str]) -> list[list[float]]:
+                batches.append(list(texts))
+                out: list[list[float]] = []
+                for text in texts:
+                    low = text.lower()
+                    if any(w in low for w in ("coffee", "pour-over", "morning drink")):
+                        out.append([1.0, 0.0, 0.0])
+                    elif any(w in low for w in ("dog", "maple")):
+                        out.append([0.0, 1.0, 0.0])
+                    elif "telescope" in low:
+                        out.append([0.0, 0.0, 1.0])
+                    else:
+                        out.append([0.1, 0.1, 0.1])
+                return out
+
+        class _Tools:
+            def __init__(self, recall) -> None:
+                self._recall = recall
+
+            def get(self, name: str):
+                return self._recall if name == "recall" else None
+
+        loop = _loop(store, tools=_Tools(_Embedder()))
+
+        block1 = await memories_prompt_for_turn(loop, "What morning drink do I take?")
+        assert "Ethiopian pour-over" in block1
+        assert len(batches[0]) == 3
+
+        block2 = await memories_prompt_for_turn(loop, "Remind me of my morning drink")
+        assert "Ethiopian pour-over" in block2
+        assert batches[1] == ["Remind me of my morning drink"]
+
+        _add_fact(store, "The user observes Saturn with a 10-inch Dobsonian telescope.")
+        block3 = await memories_prompt_for_turn(loop, "Which telescope do I own?")
+        assert "Dobsonian telescope" in block3
+        assert len(batches[2]) == 2
+        assert batches[2][0] == "Which telescope do I own?"
+        assert "Dobsonian telescope" in batches[2][1]
+    finally:
+        clear_embedding_cache()
+        store.close()

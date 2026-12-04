@@ -191,6 +191,7 @@ def _quick_widget_class():
             import arelis.ui.persona_q3d.geometry  # noqa: F401  (registers LayerGeometry)
 
             self._figure_item = None
+            self._figure_is_shared = False
             self._images = _image_provider()
             self.engine().addImageProvider(_ORBIT_PROVIDER, self._images)
             self._image_n = 0
@@ -300,6 +301,7 @@ def _quick_widget_class():
             """Her latest frame from her render thread, drawn in avatarSlot; None clears it."""
             if self._figure_item is not None:
                 self._figure_item.show(None)
+            self._figure_is_shared = False
             self._set_image("figure", "figureSource", image)
 
         def figure_rhi(self):
@@ -313,7 +315,9 @@ def _quick_widget_class():
                 if slot is None:
                     return
                 self._figure_item = _figure_item_class()(slot, kind, on_shown, on_fail)
-            self._set_image("figure", "figureSource", None)
+            if not self._figure_is_shared:
+                self._set_image("figure", "figureSource", None)
+                self._figure_is_shared = True
             self._figure_item.show(frame)
 
         def set_backdrop(self, image: QImage | None) -> None:

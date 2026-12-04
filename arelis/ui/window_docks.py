@@ -300,7 +300,12 @@ def _stage_floor(window, chat_l: int, seated: bool) -> None:
     floor = 420
     conv = getattr(window, "conversation", None)
     if seated and conv is not None:
-        floor = max(floor, chat_l + conv.minimumSizeHint().width() + BAND_FIT_MIN + _PANEL_OUTER)
+        conv_min = (
+            conv.preferred_composer_min_width()
+            if hasattr(conv, "preferred_composer_min_width")
+            else conv.minimumSizeHint().width()
+        )
+        floor = max(floor, chat_l + conv_min + BAND_FIT_MIN + _PANEL_OUTER)
     if window.stage.minimumWidth() != floor:
         window.stage.setMinimumWidth(floor)
 

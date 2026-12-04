@@ -113,6 +113,20 @@ def _config_int(section: dict[str, Any], key: str, default: int) -> int:
 
 HEADROOM_KEY = "avatar_headroom"
 HEADROOM_SPARE_CORES = 2
+_LOAD_MODES = frozenset({"auto", "none", "mmap", "mlock", "mmap+mlock", "dio"})
+
+
+def _config_load_mode(lc: dict[str, Any]) -> str | None:
+    if "load_mode" not in lc:
+        return None
+    raw = lc.get("load_mode")
+    if raw is False or raw is None or (isinstance(raw, str) and not raw.strip()):
+        return None
+    mode = str(raw).strip().lower()
+    if mode in _LOAD_MODES:
+        return mode
+    log.warning("Ignoring unknown llamacpp.load_mode %r", raw)
+    return None
 
 
 def headroom_threads(physical: int | None = None) -> int:
@@ -327,6 +341,9 @@ def llama_server_args(
     if headroom_on(config):
         # _spawn also starts the server at below normal priority when --threads is set.
         args.extend(["--threads", str(headroom_threads())])
+    load_mode = _config_load_mode(lc)
+    if load_mode:
+        args.extend(["--load-mode", load_mode])
     # Slot save/restore after a picture. Replayed commands are not rewritten.
     args.extend(["--slot-save-path", str(slot_save_dir())])
     args.extend(["--host", host, "--port", str(port)])

@@ -43,9 +43,13 @@ other clip.
 from __future__ import annotations
 
 import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 
 from arelis.ui.audio import MicRecorder, current_output_labels
 from arelis.voice.barge_in import barge_in_armed, parse_barge_in_mode
@@ -57,6 +61,7 @@ from arelis.voice.vad import (
     TIMEOUT,
     DetectorConfig,
     EnergyUtteranceDetector,
+    SileroUtteranceDetector,
     make_utterance_detector,
 )
 
@@ -79,6 +84,10 @@ _MIN_WAKE_UTTERANCE_S = 0.35
 # after "Stop.", Smart Turn was skipped on the barge clip, and 450 ms of
 # silence split the ask. "Stop." was then consumed as a control word.
 _BARGE_JOIN_MS = 1500
+# Only hold for barge_join_ms when the pre-pause interrupt was brief ("Stop." /
+# "Wait."); full-sentence barge-ins skip the 1.5 s wait and end normally.
+_BARGE_JOIN_MAX_VOICED_MS = 1200
+_OUTPUT_LABEL_CACHE_S = 2.0
 # Hard ceiling on trailing silence after real speech. Smart Turn may hold a
 # mid-thought pause only up to this, and when Smart Turn is off the silence
 # windows floor here. 1400 ms is in the 1200-1500 ms band: after Silero's
@@ -112,6 +121,8 @@ class VoiceController(QObject):
     barge_in = Signal()
     live_started = Signal()
     live_pcm = Signal(bytes, int, int)
+    _smart_turn_loaded = Signal(object)
+    _smart_turn_done = Signal(int, object)
 
     def __init__(self, config: dict[str, Any], parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -150,19 +161,54 @@ class VoiceController(QObject):
             self._smart_turn_threshold = 0.5
             self._smart_turn_download = False
         self._smart_turn = None
-        if self._smart_turn_on:
-            from arelis.voice.smart_turn import load_smart_turn
+        self._smart_turn_gen = 0
+        self._smart_turn_inflight = False
+        self._smart_turn_pool_box: list[ThreadPoolExecutor | None] = [None]
+        self._smart_turn_loaded.connect(
+            self._on_smart_turn_loaded, Qt.ConnectionType.QueuedConnection
+        )
+        self._smart_turn_done.connect(
+            self._on_smart_turn_done, Qt.ConnectionType.QueuedConnection
+        )
+        pool_box = self._smart_turn_pool_box
+        self.destroyed.connect(
+            lambda *_a, box=pool_box: box[0].shutdown(wait=False) if box[0] is not None else None
+        )
+        from arelis.voice.smart_turn import _DEFAULT_MODEL as _DEFAULT_SMART_TURN_MODEL
 
-            self._smart_turn = load_smart_turn(
-                self._smart_turn_path or None,
-                allow_download=self._smart_turn_download,
-                threshold=self._smart_turn_threshold,
-            )
+        smart_model_path = (
+            Path(self._smart_turn_path)
+            if self._smart_turn_path
+            else _DEFAULT_SMART_TURN_MODEL
+        )
+        self._expect_smart_turn = bool(
+            self._smart_turn_on
+            and (self._smart_turn_download or smart_model_path.is_file())
+        )
+        if self._smart_turn_on:
+            def _load_smart_turn_bg() -> None:
+                from arelis.voice.smart_turn import load_smart_turn
+
+                analyzer = load_smart_turn(
+                    self._smart_turn_path or None,
+                    allow_download=self._smart_turn_download,
+                    threshold=self._smart_turn_threshold,
+                )
+                try:
+                    self._smart_turn_loaded.emit(analyzer)
+                except RuntimeError:
+                    pass
+
+            threading.Thread(
+                target=_load_smart_turn_bg,
+                name="arelis-smart-turn-load",
+                daemon=True,
+            ).start()
         # Smart Turn asks after a short pause. Without it, keep the longer
         # adaptive windows so last words are not chopped. Yaml may list the
         # Smart Turn windows (280 ms); floor those when the ONNX is missing.
-        default_silence = 600 if self._smart_turn is not None else 900
-        default_short = 500 if self._smart_turn is not None else 550
+        default_silence = 600 if self._expect_smart_turn else 900
+        default_short = 500 if self._expect_smart_turn else 550
         silence_ms = int(conversation.get("silence_ms", default_silence))
         short_silence_ms = int(conversation.get("short_silence_ms", default_short))
         # Trailing silence after real speech that ends a conversation turn.
@@ -175,7 +221,7 @@ class VoiceController(QObject):
         self._end_silence_ms = max(
             0, int(conversation.get("end_silence_ms", DEFAULT_END_SILENCE_MS))
         )
-        if self._smart_turn is None:
+        if not self._expect_smart_turn:
             silence_ms = max(silence_ms, 900, self._end_silence_ms)
             short_silence_ms = max(short_silence_ms, 550, self._end_silence_ms)
         else:
@@ -221,6 +267,7 @@ class VoiceController(QObject):
             "speech_threshold": self._vad_threshold,
             "end_threshold": self._vad_end_threshold,
             "onset_ms": self._vad_onset_ms,
+            "end_silence_ms": self._end_silence_ms,
             "silero_model_path": self._silero_model_path,
         }
         # Wake listen is pickier: ambient noise must not queue Whisper ahead of
@@ -232,6 +279,7 @@ class VoiceController(QObject):
             **self._detector_defaults,
             "silence_ms": wake_silence,
             "short_silence_ms": wake_silence,
+            "end_silence_ms": 0,
             "speech_level": float(wake_cfg.get("speech_level", 0.03)),
             "max_utterance_s": int(wake_cfg.get("max_utterance_s", 8)),
         }
@@ -277,6 +325,34 @@ class VoiceController(QObject):
         self._speculate_timer.timeout.connect(self._on_speculate_tick)
         self._speculate_armed = False
         self._live_feeding = False
+        self._output_labels_cache: tuple[float, tuple[str, str]] | None = None
+
+    def _on_smart_turn_loaded(self, analyzer: object) -> None:
+        if self._smart_turn is not None:
+            return
+        if analyzer is not None:
+            self._smart_turn = analyzer
+            self.trace.record("smart_turn_ready", **self.debug_state())
+            return
+        if self._expect_smart_turn:
+            self._expect_smart_turn = False
+            silence_ms = max(
+                int(self._detector_defaults["silence_ms"]), 900, self._end_silence_ms
+            )
+            short_ms = max(
+                int(self._detector_defaults["short_silence_ms"]),
+                550,
+                self._end_silence_ms,
+            )
+            self._detector_defaults["silence_ms"] = silence_ms
+            self._detector_defaults["short_silence_ms"] = short_ms
+            if self._mode != WAKE and hasattr(self._detector, "config"):
+                self._detector.config.silence_ms = silence_ms
+                self._detector.config.short_silence_ms = short_ms
+
+    def _cancel_smart_turn(self) -> None:
+        self._smart_turn_gen += 1
+        self._smart_turn_inflight = False
 
     # ------------------------------------------------------------- readiness
 
@@ -296,15 +372,22 @@ class VoiceController(QObject):
     def set_output_device(self, hint: str) -> None:
         """Follow the same output hint SpeechPlayer uses for playback."""
         self._output_device_hint = hint or ""
+        self._output_labels_cache = None
 
     def _resolve_output_labels(self) -> tuple[str, str]:
         if self._output_labels_override is not None:
             return self._output_labels_override
+        cached = self._output_labels_cache
+        now = time.monotonic()
+        if cached is not None and (now - cached[0]) < _OUTPUT_LABEL_CACHE_S:
+            return cached[1]
         try:
-            return current_output_labels(self._output_device_hint)
+            labels = current_output_labels(self._output_device_hint)
         except Exception as exc:
             log.warning("output device lookup failed: %s", exc)
             return "", ""
+        self._output_labels_cache = (now, labels)
+        return labels
 
     def _barge_in_is_armed(self) -> bool:
         """True when playback VAD may interrupt her right now.
@@ -381,6 +464,7 @@ class VoiceController(QObject):
         """Bare doorbell: leftover PCM is the wake clip, not a first question."""
         if self._mode != CONVERSATION:
             return
+        self._cancel_smart_turn()
         self.recorder.take()
         reset = getattr(self._detector, "reset_soft", None)
         if callable(reset):
@@ -395,6 +479,11 @@ class VoiceController(QObject):
     def stop_all(self) -> None:
         """Hard stop: mic off, no wake resume (failure or teardown)."""
         self._wake_suspended = True
+        self._cancel_smart_turn()
+        pool = self._smart_turn_pool_box[0]
+        if pool is not None:
+            pool.shutdown(wait=False)
+            self._smart_turn_pool_box[0] = None
         if self._mode != OFF:
             self._leave(flush=False, resume_wake=False, announce_off=True)
 
@@ -414,6 +503,7 @@ class VoiceController(QObject):
             self._mode = mode
             self._clear_awaiting()
             self._clear_barge_clip()
+            self._cancel_smart_turn()
             if mode != WAKE:
                 self._wake_suspended = False
             self._apply_detector_for_mode()
@@ -503,6 +593,7 @@ class VoiceController(QObject):
         self._mode = OFF
         self._clear_awaiting()
         self._clear_barge_clip()
+        self._cancel_smart_turn()
         pcm = self.recorder.stop()
         self._live_feeding = False
         self._sync_listening()
@@ -530,12 +621,23 @@ class VoiceController(QObject):
         backend = self._vad_backend
         if self._mode == WAKE and self._wake_engine == "openwakeword" and self._openwake:
             backend = "energy"
-        detector = make_utterance_detector(
-            backend,
-            cfg,
-            model_path=self._silero_model_path or None,
-            allow_download=self._vad_allow_download,
-        )
+        current = self._detector
+        current_path = getattr(getattr(current, "config", None), "silero_model_path", "")
+        if (
+            backend == "silero"
+            and getattr(current, "backend", "") == "silero"
+            and hasattr(current, "_engine")
+            and (not self._silero_model_path or self._silero_model_path == current_path)
+        ):
+            cfg.silero_model_path = str(current_path or self._silero_model_path)
+            detector = SileroUtteranceDetector(cfg, engine=current._engine)
+        else:
+            detector = make_utterance_detector(
+                backend,
+                cfg,
+                model_path=self._silero_model_path or None,
+                allow_download=self._vad_allow_download,
+            )
         if (
             backend == "silero"
             and getattr(detector, "backend", "") == "energy"
@@ -785,13 +887,16 @@ class VoiceController(QObject):
                 return
             # Mid-drive / armed card: hear stop / allow / pause without Hey Arelis.
         event = self._detector.feed(block)
-        if self._barge_join_held and self._barge_join_pending:
+        if (self._barge_join_held and self._barge_join_pending) or self._smart_turn_inflight:
             trailing_fn = getattr(self._detector, "trailing_silence_ms", None)
             trailing_ms = int(trailing_fn()) if callable(trailing_fn) else 1
             # speaking stays True after ENDED, so use a return to voice
             # (trailing silence reset) as the resume signal.
             if trailing_ms == 0:
-                self._barge_join_pending = False
+                if self._barge_join_held and self._barge_join_pending:
+                    self._barge_join_pending = False
+                if self._smart_turn_inflight:
+                    self._cancel_smart_turn()
         if event is None:
             if self._live_feeding:
                 self.live_pcm.emit(
@@ -884,6 +989,10 @@ class VoiceController(QObject):
             return
         if self._should_hold_for_smart_turn(timed_out=timed_out):
             return
+        self._finalize_speech_ended(timed_out=timed_out)
+
+    def _finalize_speech_ended(self, *, timed_out: bool) -> None:
+        self._cancel_smart_turn()
         held_onset = self._held_onset
         self._held_onset = False
         self._live_feeding = False
@@ -966,11 +1075,15 @@ class VoiceController(QObject):
         "Stop. What's two plus two?" has a sentence-length gap after Stop.
         Ending there dropped "Stop." as a control word and transcribed only
         the question. Hold until more speech arrives, or until barge_join_ms
-        of silence (a lone Stop).
+        of silence (a lone Stop). Full-sentence interrupts skip this hold.
         """
         if timed_out or not self._discard_barge_clip or not self._barge_in_as_turn:
             return False
         if not self._barge_join_pending or self._barge_join_ms <= 0:
+            return False
+        voiced_fn = getattr(self._detector, "voiced_ms", None)
+        if callable(voiced_fn) and int(voiced_fn()) > _BARGE_JOIN_MAX_VOICED_MS:
+            self._barge_join_pending = False
             return False
         trailing_fn = getattr(self._detector, "trailing_silence_ms", None)
         trailing_ms = int(trailing_fn()) if callable(trailing_fn) else 0
@@ -979,13 +1092,15 @@ class VoiceController(QObject):
         resume = getattr(self._detector, "resume_after_pause", None)
         if callable(resume):
             resume()
+        first_hold = not self._barge_join_held
         self._barge_join_held = True
-        self.trace.record(
-            "barge_join_hold",
-            trailing_ms=trailing_ms,
-            join_ms=self._barge_join_ms,
-            **self.debug_state(),
-        )
+        if first_hold:
+            self.trace.record(
+                "barge_join_hold",
+                trailing_ms=trailing_ms,
+                join_ms=self._barge_join_ms,
+                **self.debug_state(),
+            )
         return True
 
     def _should_hold_for_smart_turn(self, *, timed_out: bool) -> bool:
@@ -1000,35 +1115,95 @@ class VoiceController(QObject):
             return False
         trailing_fn = getattr(self._detector, "trailing_silence_ms", None)
         trailing_ms = int(trailing_fn()) if callable(trailing_fn) else 0
-        if self._end_silence_ms > 0 and trailing_ms >= self._end_silence_ms:
+        if self._end_silence_ms > 0 and trailing_ms >= max(0, self._end_silence_ms - 100):
             return False
         peeked = self.recorder.peek() if hasattr(self.recorder, "peek") else b""
         if self._too_short(peeked, _MIN_UTTERANCE_S):
             return False
-        try:
-            result = self._smart_turn.predict(
-                peeked,
-                sample_rate=self.recorder.sample_rate,
-                channels=self.recorder.channels,
+        if not getattr(self._smart_turn, "run_off_ui", False):
+            try:
+                result = self._smart_turn.predict(
+                    peeked,
+                    sample_rate=self.recorder.sample_rate,
+                    channels=self.recorder.channels,
+                )
+            except Exception:
+                log.exception("Smart Turn failed")
+                self.trace.record_always("smart_turn_error", **self.debug_state())
+                return False
+            complete = bool(result.get("complete"))
+            self.trace.record_always(
+                "smart_turn",
+                complete=complete,
+                p=result.get("probability"),
+                seconds=self._seconds(peeked),
+                **self.debug_state(),
             )
-        except Exception:
-            log.exception("Smart Turn failed")
+            if complete:
+                return False
+            resume = getattr(self._detector, "resume_after_pause", None)
+            if callable(resume):
+                resume()
+            return True
+
+        resume = getattr(self._detector, "resume_after_pause", None)
+        if self._smart_turn_inflight:
+            if callable(resume):
+                resume()
+            return True
+        self._smart_turn_gen += 1
+        gen = self._smart_turn_gen
+        self._smart_turn_inflight = True
+        if callable(resume):
+            resume()
+        model = self._smart_turn
+        rate = self.recorder.sample_rate
+        channels = self.recorder.channels
+        secs = self._seconds(peeked)
+        pool = self._smart_turn_pool_box[0]
+        if pool is None:
+            pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="arelis-smart-turn")
+            self._smart_turn_pool_box[0] = pool
+
+        def _predict_bg() -> None:
+            try:
+                res = model.predict(peeked, sample_rate=rate, channels=channels)
+                payload: tuple[Any, float, BaseException | None] = (res, secs, None)
+            except BaseException as exc:
+                payload = (None, secs, exc)
+            try:
+                self._smart_turn_done.emit(gen, payload)
+            except RuntimeError:
+                pass
+
+        pool.submit(_predict_bg)
+        return True
+
+    def _on_smart_turn_done(self, gen: int, payload: object) -> None:
+        if (
+            gen != self._smart_turn_gen
+            or not self._smart_turn_inflight
+            or self._mode != CONVERSATION
+            or not self._listening
+        ):
+            return
+        self._smart_turn_inflight = False
+        result, secs, exc = payload  # type: ignore[misc]
+        if exc is not None:
+            log.warning("Smart Turn failed: %s", exc)
             self.trace.record_always("smart_turn_error", **self.debug_state())
-            return False
+            self._finalize_speech_ended(timed_out=False)
+            return
         complete = bool(result.get("complete"))
         self.trace.record_always(
             "smart_turn",
             complete=complete,
             p=result.get("probability"),
-            seconds=self._seconds(peeked),
+            seconds=secs,
             **self.debug_state(),
         )
         if complete:
-            return False
-        resume = getattr(self._detector, "resume_after_pause", None)
-        if callable(resume):
-            resume()
-        return True
+            self._finalize_speech_ended(timed_out=False)
 
     def _emit_turn(self, pcm: bytes) -> None:
         if self._too_short(pcm, _MIN_UTTERANCE_S):

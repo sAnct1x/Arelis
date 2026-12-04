@@ -1190,6 +1190,7 @@ class QQ3DAvatar(QWidget):
         self._pending = False
         self._watched = None
         self._kick = QTimer(self)
+        self._kick.setTimerType(Qt.TimerType.PreciseTimer)
         self._kick.setSingleShot(True)
         self._kick.setInterval(0)
         self._kick.timeout.connect(self._next_frame)
@@ -1286,6 +1287,10 @@ class QQ3DAvatar(QWidget):
         self._fit()
         self._apply_theme()
         root.setProperty("avatarState", self._state)
+        try:
+            root.sceneStatusChanged.connect(self._on_status)
+        except (AttributeError, TypeError):
+            pass
         self._poll = QTimer(self)
         self._poll.setInterval(250)
         self._poll.timeout.connect(self._on_status)
@@ -1295,6 +1300,7 @@ class QQ3DAvatar(QWidget):
         self._deadline.timeout.connect(lambda: self._fail("scene did not report ready"))
         self._deadline.start(_READY_TIMEOUT_MS)
         root.setProperty("modelSource", QUrl.fromLocalFile(str(model)))
+        self._on_status()
         self._request()
 
     # ---- frames ----

@@ -54,3 +54,62 @@ def test_streaming_leaves_finished_paragraphs_alone(qt_app):
     item = _first_block(panel).next()
     assert item.userState() == 9
     assert item.textList().count() == 5
+
+
+def test_streaming_multiple_settled_paragraphs_preserves_earlier_blocks(qt_app) -> None:
+    """Advancing paragraph breaks must settle incrementally without rewriting block 0."""
+    from arelis.ui.panels.chat import ChatPanel
+
+    panel = ChatPanel()
+    panel.resize(480, 420)
+    panel.show()
+    panel.begin_assistant()
+    panel.append_delta("### Section 1\n\nAlpha settled paragraph.\n\nDrafting")
+    panel._flush_stream_paint()
+    first = _first_block(panel)
+    first.setUserState(7)
+
+    for section in range(2, 6):
+        chunk = f" word one word two.\n\n### Section {section}\n\nBody {section} continues "
+        for word in chunk.split(" "):
+            panel.append_delta(word + (" " if not word.endswith("\n") else ""))
+            panel._flush_stream_paint()
+
+    assert _first_block(panel).userState() == 7
+    assert panel._settled is not None and panel._settled[1] >= 4
+    panel.finish_assistant()
+    plain = panel.view.toPlainText()
+    assert "Alpha settled paragraph." in plain
+    assert "Section 5" in plain
+    panel.deleteLater()
+
+
+def test_extend_thought_coalesces_open_repaints(qt_app, monkeypatch) -> None:
+    """extend_thought buffers streaming chunks until the coalesced timer or seal fires."""
+    from arelis.ui.panels.chat import ChatPanel
+
+    panel = ChatPanel()
+    panel.resize(480, 420)
+    panel.show()
+    panel.mark_turn(True)
+    panel.expand_thinking()
+
+    repaints = {"n": 0}
+    orig_repaint = panel._repaint_thought
+
+    def counting_repaint(thought) -> None:
+        repaints["n"] += 1
+        orig_repaint(thought)
+
+    monkeypatch.setattr(panel, "_repaint_thought", counting_repaint)
+    for idx in range(50):
+        panel.extend_thought(f"tok{idx} ")
+
+    assert repaints["n"] == 0
+    assert panel._thought_paint.isActive()
+    panel._flush_thought_paint()
+    assert repaints["n"] == 1
+    assert "tok49" in panel.view.toPlainText()
+    panel.seal_thought()
+    assert "Thought for" in panel.view.toPlainText()
+    panel.deleteLater()

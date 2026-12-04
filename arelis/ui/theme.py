@@ -86,6 +86,7 @@ def apply_theme(theme_id: str | None) -> str:
 
 
 _FONT_DIR = Path(__file__).resolve().parent / "fonts"
+_REGISTERED_FONTS: dict[tuple[str, str], str] = {}
 
 
 def qt_font_directory() -> Path:
@@ -109,6 +110,10 @@ def qt_font_directory() -> Path:
 
 
 def _register_font(filename: str) -> str | None:
+    key = (str(_FONT_DIR), filename)
+    cached = _REGISTERED_FONTS.get(key)
+    if cached is not None:
+        return cached
     path = _FONT_DIR / filename
     if not path.is_file():
         return None
@@ -116,7 +121,10 @@ def _register_font(filename: str) -> str | None:
     if font_id < 0:
         return None
     names = QFontDatabase.applicationFontFamilies(font_id)
-    return names[0] if names else None
+    if not names:
+        return None
+    _REGISTERED_FONTS[key] = names[0]
+    return names[0]
 
 
 def load_fonts() -> dict[str, str]:
@@ -304,9 +312,10 @@ def install_stylesheet(window=None) -> None:
         if window is not None:
             window.setStyleSheet(stylesheet())
         return
-    first = app.styleSheet() != app_sheet()
+    sheet = app_sheet()
+    first = app.styleSheet() != sheet
     if first:
-        app.setStyleSheet(app_sheet())
+        app.setStyleSheet(sheet)
     if window is not None and window.styleSheet():
         window.setStyleSheet("")
     theme_layers.restyle(app, hidden=first)

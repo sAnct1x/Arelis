@@ -16,9 +16,11 @@ import asyncio
 import inspect
 import json
 import logging
+import math
 import time
 from collections.abc import AsyncIterator
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
@@ -43,6 +45,9 @@ log = logging.getLogger(__name__)
 _FALLBACK_CONTEXT_TOKENS = 8192
 # /props, /slots, and the embed probe are tiny. Do not wait the 300s chat timeout.
 _PROBE_TIMEOUT_S = 5.0
+# Windows loopback refused ports take ~2s with a 5s connect timeout; fail fast locally.
+_LOOPBACK_CONNECT_TIMEOUT_S = 0.15
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 # Failed probe. Retry lazily on the next embed attempt; no background thread.
 _EMBED_PROBE_RETRY_S = 60.0
 # Chat shimmer while tool arguments stream. One yield per this many new
@@ -95,6 +100,8 @@ def _restart_failure(model: str, detail: str, payload: object) -> LlamaComputeEr
 
 
 def _positive_int(raw: Any) -> int | None:
+    if isinstance(raw, bool):
+        return None
     try:
         value = int(raw)
     except (TypeError, ValueError):
@@ -102,6 +109,36 @@ def _positive_int(raw: Any) -> int | None:
     if value <= 0:
         return None
     return value
+
+
+def _non_negative_int(raw: Any) -> int | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if value >= 0 else None
+
+
+def _non_negative_float(raw: Any) -> float | None:
+    if raw is None or isinstance(raw, bool):
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value) or value < 0.0:
+        return None
+    return value
+
+
+def _probe_timeout(url: str | None) -> httpx.Timeout | float:
+    """Keep the 5s read budget while failing fast on closed loopback ports."""
+    host = (urlparse(str(url or "")).hostname or "").strip("[]").lower()
+    if host in _LOOPBACK_HOSTS:
+        return httpx.Timeout(_PROBE_TIMEOUT_S, connect=_LOOPBACK_CONNECT_TIMEOUT_S)
+    return _PROBE_TIMEOUT_S
 
 
 def _n_ctx_from_slots(slots: list[Any]) -> int | None:
@@ -494,7 +531,7 @@ class LlamaCppProvider:
 
     async def _read_n_ctx(self, path: str) -> int | None:
         try:
-            response = await self._client.get(path, timeout=_PROBE_TIMEOUT_S)
+            response = await self._client.get(path, timeout=_probe_timeout(self.base_url))
         except httpx.HTTPError as exc:
             log.warning("llama-server %s failed: %s", path, exc)
             return None
@@ -599,10 +636,30 @@ class LlamaCppProvider:
                     )
                 usage = data.get("usage") or {}
                 if isinstance(usage, dict) and usage.get("prompt_tokens") is not None:
-                    done_metrics = {
-                        "prompt_eval_count": usage.get("prompt_tokens"),
-                        "eval_count": usage.get("completion_tokens"),
-                    }
+                    metrics = dict(done_metrics or {})
+                    metrics["prompt_eval_count"] = usage.get("prompt_tokens")
+                    metrics["eval_count"] = usage.get("completion_tokens")
+                    done_metrics = metrics
+                timings = data.get("timings")
+                if isinstance(timings, dict):
+                    metrics = dict(done_metrics or {})
+                    if (prompt_ms := _non_negative_float(timings.get("prompt_ms"))) is not None:
+                        metrics["prompt_eval_duration"] = round(prompt_ms * 1_000_000)
+                    if (pred_ms := _non_negative_float(timings.get("predicted_ms"))) is not None:
+                        metrics["eval_duration"] = round(pred_ms * 1_000_000)
+                    cache_n = _non_negative_int(timings.get("cache_n"))
+                    if cache_n is not None:
+                        metrics["prompt_cached_count"] = cache_n
+                    prompt_n = _non_negative_int(timings.get("prompt_n"))
+                    if prompt_n is not None:
+                        metrics["prompt_new_count"] = prompt_n
+                        if metrics.get("prompt_eval_count") is None:
+                            metrics["prompt_eval_count"] = prompt_n + (cache_n or 0)
+                    pred_n = _non_negative_int(timings.get("predicted_n"))
+                    if pred_n is not None and metrics.get("eval_count") is None:
+                        metrics["eval_count"] = pred_n
+                    if metrics:
+                        done_metrics = metrics
                 choices = data.get("choices") or []
                 if not choices or not isinstance(choices[0], dict):
                     continue
@@ -712,7 +769,7 @@ class LlamaCppProvider:
             response = await self._embed_client.post(
                 "/v1/embeddings",
                 json={"model": "nomic-embed-text", "input": ["ok"]},
-                timeout=_PROBE_TIMEOUT_S,
+                timeout=_probe_timeout(self.embed_url),
             )
             ok = response.status_code < 400
         except httpx.HTTPError:
@@ -774,7 +831,9 @@ class LlamaCppProvider:
         """True when this server was started with an mmproj (``/props``)."""
         del model
         try:
-            response = await self._client.get("/props", timeout=_PROBE_TIMEOUT_S)
+            response = await self._client.get(
+                "/props", timeout=_probe_timeout(self.base_url)
+            )
         except httpx.HTTPError:
             return False
         if response.status_code >= 400:
@@ -803,7 +862,9 @@ class LlamaCppProvider:
     async def props_model_names(self) -> list[str]:
         """GGUF path and alias from ``/props``. Empty when that call fails."""
         try:
-            response = await self._client.get("/props", timeout=_PROBE_TIMEOUT_S)
+            response = await self._client.get(
+                "/props", timeout=_probe_timeout(self.base_url)
+            )
         except httpx.HTTPError:
             return []
         if response.status_code >= 400:

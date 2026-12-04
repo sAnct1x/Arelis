@@ -56,3 +56,53 @@ def test_speech_and_blink_reach_every_morph_copy(qapp: object, tmp_path: Path) -
     assert r["w"]["Eye_Blink_L"] == [1, 1, 1, 1] and r["w"]["Eye_Blink_R"] == [1, 1, 1, 1]
     for name, ws in r["w"].items():
         assert len(set(ws)) == 1, name  # every copy of a name carries the same weight
+
+
+def test_face_does_not_rewrite_clean_keep_bones_every_frame(qapp: object, tmp_path: Path) -> None:
+    qml = """import QtQml
+import "__FACE__" as Face
+QtObject {
+    function run() {
+        const q = Qt.quaternion(1, 0, 0, 0)
+        const v = Qt.vector3d(0, 0, 0)
+        const writes = {}
+        const bone = (n, kids) => {
+            let rot = q, pos = v
+            const node = {
+                objectName: n, sceneRotation: q, children: kids || [],
+                get rotation() { return rot },
+                set rotation(val) { rot = val; writes[n + ".rot"] = (writes[n + ".rot"] || 0) + 1 },
+                get position() { return pos },
+                set position(val) { pos = val; writes[n + ".pos"] = (writes[n + ".pos"] || 0) + 1 },
+            }
+            return node
+        }
+        const neck = bone("CC_Base_NeckTwist01", [
+            bone("CC_Base_Head", [
+                bone("CC_Base_JawRoot"),
+                bone("CC_Base_L_Eye"),
+                bone("CC_Base_R_Eye"),
+                bone("CC_Base_Tongue01"),
+                bone("CC_Base_Teeth01"),
+            ])
+        ])
+        const root = { objectName: "ellah", sceneRotation: q, children: [neck] }
+        const link = (n) => n.children.forEach((c) => { c.parent = n; link(c) }); link(root)
+        const f = Face.create(root, { seed: 5 })
+        for (let i = 0; i < 10; i++) f.update(0.016)
+        return JSON.stringify(writes)
+    }
+}
+""".replace("__FACE__", FACE.as_uri())
+    src = tmp_path / "t_keep.qml"
+    src.write_text(qml, encoding="utf-8")
+    eng = QtQml.QQmlEngine()
+    comp = QtQml.QQmlComponent(eng, QtCore.QUrl.fromLocalFile(str(src)))
+    obj = comp.create()
+    assert obj is not None, [e.toString() for e in comp.errors()]
+    writes = json.loads(QtCore.QMetaObject.invokeMethod(obj, "run", QtCore.Q_RETURN_ARG("QVariant")))
+    assert "CC_Base_Tongue01.rot" not in writes
+    assert "CC_Base_Tongue01.pos" not in writes
+    assert "CC_Base_Teeth01.rot" not in writes
+    assert "CC_Base_Head.pos" not in writes
+    assert writes.get("CC_Base_Head.rot", 0) == 10

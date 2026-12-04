@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -41,6 +42,18 @@ _EMBED_BATCH_CAP = 80
 # Bound the mid-turn embed so a hung CPU embedder cannot inherit the
 # 300s chat HTTP timeout. A timeout falls back to keyword plus recency.
 _EMBED_TIMEOUT_S = 2.0
+_ITEM_EMBED_CACHE_MAX = 512
+_ITEM_EMBED_CACHE: OrderedDict[tuple[int, str, str], np.ndarray] = OrderedDict()
+
+
+def clear_embedding_cache() -> None:
+    """Clear the per-session memory retrieval embedding cache."""
+    _ITEM_EMBED_CACHE.clear()
+
+
+def _embed_cache_owner(embed: EmbedFn) -> int:
+    bound = getattr(embed, "__self__", None)
+    return id(bound if bound is not None else embed)
 
 # Combined score = weighted sum in [0, 1]. Recency alone cannot pass.
 EMBED_WEIGHT = 0.55
@@ -254,6 +267,23 @@ def recency_score(
     return float(0.5 ** (age_days / life))
 
 
+def _embedding_score_precomputed(
+    query: np.ndarray,
+    query_norm: float,
+    item_embedding: list[float] | np.ndarray | None,
+) -> float:
+    if item_embedding is None or query_norm == 0.0:
+        return 0.0
+    item = np.asarray(item_embedding, dtype=np.float32).reshape(-1)
+    if item.size == 0 or query.size != item.size:
+        return 0.0
+    item_norm = float(np.linalg.norm(item))
+    if item_norm == 0.0:
+        return 0.0
+    cosine = float(np.dot(query, item) / (query_norm * item_norm))
+    return max(0.0, min(1.0, cosine))
+
+
 def embedding_score(
     query_embedding: list[float] | np.ndarray | None,
     item_embedding: list[float] | np.ndarray | None,
@@ -262,15 +292,10 @@ def embedding_score(
     if query_embedding is None or item_embedding is None:
         return 0.0
     query = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
-    item = np.asarray(item_embedding, dtype=np.float32).reshape(-1)
-    if query.size == 0 or item.size == 0 or query.size != item.size:
+    if query.size == 0:
         return 0.0
     query_norm = float(np.linalg.norm(query))
-    item_norm = float(np.linalg.norm(item))
-    if query_norm == 0.0 or item_norm == 0.0:
-        return 0.0
-    cosine = float(np.dot(query, item) / (query_norm * item_norm))
-    return max(0.0, min(1.0, cosine))
+    return _embedding_score_precomputed(query, query_norm, item_embedding)
 
 
 def combined_score(
@@ -346,12 +371,25 @@ def score_items(
 ) -> list[ScoredMemory]:
     """Score every candidate. Embeddings contribute only when the query has one."""
     has_embeddings = query_embedding is not None
+    query_vec: np.ndarray | None = None
+    query_norm = 0.0
+    if has_embeddings:
+        vec = np.asarray(query_embedding, dtype=np.float32).reshape(-1)
+        if vec.size > 0:
+            norm = float(np.linalg.norm(vec))
+            if norm > 0.0:
+                query_vec = vec
+                query_norm = norm
     scored: list[ScoredMemory] = []
     parts = _query_parts(query)
     for item in items:
         keyword = _keyword_score_parts(parts, item.text)
         recency = recency_score(item.updated_at, now=now)
-        embed = embedding_score(query_embedding, item.embedding)
+        embed = (
+            _embedding_score_precomputed(query_vec, query_norm, item.embedding)
+            if query_vec is not None
+            else 0.0
+        )
         scored.append(
             ScoredMemory(
                 item=item,
@@ -616,10 +654,21 @@ async def _maybe_embed_query_and_items(
     embed_available: ModelCheckFn | None,
     embed_model: str,
 ) -> list[float] | None:
-    """Embed the ask and candidates only when the CPU embed server is ready."""
+    """Embed the ask and uncached candidates only when the CPU embed server is ready."""
     if embed is None or not items:
         return None
-    if len(items) > _EMBED_BATCH_CAP:
+    owner = _embed_cache_owner(embed)
+    missing: list[MemoryItem] = []
+    for item in items:
+        if item.embedding is not None:
+            continue
+        cached = _ITEM_EMBED_CACHE.get((owner, embed_model, item.text))
+        if cached is not None:
+            _ITEM_EMBED_CACHE.move_to_end((owner, embed_model, item.text))
+            item.embedding = cached
+        else:
+            missing.append(item)
+    if len(missing) > _EMBED_BATCH_CAP:
         return None
     available = True
     if embed_available is not None:
@@ -632,7 +681,7 @@ async def _maybe_embed_query_and_items(
         return None
     try:
         vectors = await asyncio.wait_for(
-            embed(embed_model, [query, *[item.text for item in items]]),
+            embed(embed_model, [query, *[item.text for item in missing]]),
             timeout=_EMBED_TIMEOUT_S,
         )
     except TimeoutError:
@@ -648,6 +697,12 @@ async def _maybe_embed_query_and_items(
     if not vectors:
         return None
     query_vec = vectors[0]
-    for item, vector in zip(items, vectors[1:], strict=False):
-        item.embedding = vector
+    for item, vector in zip(missing, vectors[1:], strict=False):
+        arr = np.asarray(vector, dtype=np.float32).reshape(-1)
+        item.embedding = arr
+        key = (owner, embed_model, item.text)
+        _ITEM_EMBED_CACHE[key] = arr
+        _ITEM_EMBED_CACHE.move_to_end(key)
+        while len(_ITEM_EMBED_CACHE) > _ITEM_EMBED_CACHE_MAX:
+            _ITEM_EMBED_CACHE.popitem(last=False)
     return query_vec

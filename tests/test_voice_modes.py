@@ -530,3 +530,210 @@ def test_barge_in_headset_mode_ignores_speakers_and_always_keeps_today(qt_app) -
         assert headset.mode() == "conversation"
         assert headset._barge_in_is_armed() is False
         assert headset.debug_state()["barge_armed"] is False
+
+
+def test_smart_turn_incomplete_never_overshoots_end_silence_ms(qt_app) -> None:
+    from arelis.ui.voice_control import VoiceController
+    from tests.voice_helpers import _config, _FakeRecorder
+
+    class _AlwaysHoldSmartTurn:
+        def predict(self, pcm: bytes, *, sample_rate: int = 16000, channels: int = 1):
+            del pcm, sample_rate, channels
+            return {"complete": False, "probability": 0.1}
+
+    cfg = _config(
+        conversation={
+            "smart_turn": False,
+            "silence_ms": 550,
+            "short_silence_ms": 450,
+            "end_silence_ms": 1400,
+        }
+    )
+    controller = VoiceController(cfg)
+    controller._smart_turn = _AlwaysHoldSmartTurn()
+    controller._detector_defaults["silence_ms"] = 550
+    controller._detector_defaults["short_silence_ms"] = 450
+    recorder = _FakeRecorder(controller)
+    controller.recorder = recorder
+    recorder.frames.connect(controller._on_frames)
+
+    turns: list[bytes] = []
+    controller.utterance.connect(
+        lambda pcm, _r, _c, kind: turns.append(pcm) if kind == "turn" else None
+    )
+    controller.set_conversation(True)
+
+    # 1.35s silence still holds (< 1.40s cap); crossing 1.40s ends immediately.
+    recorder.push(_silence(0.5) + _tone(1.0) + _silence(1.35))
+    assert turns == []
+    recorder.push(_silence(0.1))
+    assert len(turns) == 1
+
+
+def test_async_smart_turn_completes_off_ui_and_cancels_on_resume(qt_app) -> None:
+    import threading
+    import time
+
+    from PySide6.QtCore import QCoreApplication
+
+    from arelis.ui.voice_control import VoiceController
+    from tests.voice_helpers import _config, _FakeRecorder
+
+    threads: list[int] = []
+    gate = threading.Event()
+    state = {"complete": True}
+
+    class _AsyncSmartTurn:
+        run_off_ui = True
+
+        def predict(self, pcm: bytes, *, sample_rate: int = 16000, channels: int = 1):
+            del pcm, sample_rate, channels
+            threads.append(threading.get_ident())
+            gate.wait(timeout=2.0)
+            return {"complete": state["complete"], "probability": 0.95 if state["complete"] else 0.1}
+
+    cfg = _config(
+        conversation={
+            "smart_turn": False,
+            "silence_ms": 550,
+            "short_silence_ms": 450,
+            "end_silence_ms": 2500,
+        }
+    )
+    controller = VoiceController(cfg)
+    controller._smart_turn = _AsyncSmartTurn()
+    controller._detector_defaults["silence_ms"] = 550
+    controller._detector_defaults["short_silence_ms"] = 450
+    recorder = _FakeRecorder(controller)
+    controller.recorder = recorder
+    recorder.frames.connect(controller._on_frames)
+
+    turns: list[bytes] = []
+    controller.utterance.connect(
+        lambda pcm, _r, _c, kind: turns.append(pcm) if kind == "turn" else None
+    )
+    controller.set_conversation(True)
+
+    try:
+        # 1) Speech resumes while Smart Turn is in flight -> stale result is ignored.
+        gate.clear()
+        recorder.push(_silence(0.5) + _tone(1.0) + _silence(0.5))
+        assert controller._smart_turn_inflight is True
+        recorder.push(_tone(0.3))
+        assert controller._smart_turn_inflight is False
+        gate.set()
+        for _ in range(20):
+            QCoreApplication.processEvents()
+            time.sleep(0.005)
+        assert turns == []
+
+        # 2) Real pause completes off the UI thread and ends the turn.
+        threads.clear()
+        recorder.push(_silence(0.5))
+        deadline = time.monotonic() + 2.0
+        while not turns and time.monotonic() < deadline:
+            QCoreApplication.processEvents()
+            time.sleep(0.005)
+        assert len(turns) == 1
+        assert threads and threading.get_ident() not in threads
+    finally:
+        gate.set()
+        controller.stop_all()
+
+
+def test_full_sentence_barge_in_skips_long_barge_join_hold(qt_app) -> None:
+    from arelis.ui.voice_control import VoiceController
+    from tests.voice_helpers import _config, _FakeRecorder
+
+    cfg = _config(
+        conversation={
+            "smart_turn": False,
+            "silence_ms": 550,
+            "short_silence_ms": 450,
+            "end_silence_ms": 1400,
+            "barge_in": True,
+            "barge_in_as_turn": True,
+        }
+    )
+    controller = VoiceController(cfg)
+    controller._detector_defaults["silence_ms"] = 550
+    controller._detector_defaults["short_silence_ms"] = 450
+    recorder = _FakeRecorder(controller)
+    controller.recorder = recorder
+    recorder.frames.connect(controller._on_frames)
+    controller.barge_in.connect(lambda: controller.notify_speaking(False))
+
+    turns: list[bytes] = []
+    controller.utterance.connect(
+        lambda pcm, _r, _c, kind: turns.append(pcm) if kind == "turn" else None
+    )
+    controller.set_conversation(True)
+    controller.notify_turn_started()
+    controller.notify_speaking(True)
+
+    # Full-sentence barge-in (>1.2s voiced) ends after 0.55s silence without
+    # waiting for the 1.5s barge_join_ms hold.
+    recorder.push(_tone(1.6) + _silence(0.6))
+    assert len(turns) == 1
+
+
+def test_silero_detector_reuses_engine_across_mode_switches(qt_app, monkeypatch) -> None:
+    from arelis.ui.voice_control import VoiceController
+    from arelis.voice.vad import DetectorConfig, SileroUtteranceDetector
+    from tests.voice_helpers import _config, _FakeRecorder
+
+    class _FakeEngine:
+        def push(self, samples):
+            del samples
+            return [0.0]
+
+        def reset(self) -> None:
+            return None
+
+    builds: list[str] = []
+
+    def _fake_make(backend="silero", config=None, **_kwargs):
+        builds.append(backend)
+        return SileroUtteranceDetector(config or DetectorConfig(), engine=_FakeEngine())
+
+    monkeypatch.setattr("arelis.ui.voice_control.make_utterance_detector", _fake_make)
+    cfg = _config(
+        vad={"backend": "silero"},
+        conversation={"smart_turn": False},
+    )
+    controller = VoiceController(cfg)
+    recorder = _FakeRecorder(controller)
+    controller.recorder = recorder
+    recorder.frames.connect(controller._on_frames)
+
+    controller.start_wake()
+    assert len(builds) == 1
+    first_engine = controller._detector._engine
+    controller.set_conversation(True)
+    assert len(builds) == 1
+    assert controller._detector._engine is first_engine
+
+
+def test_provisional_pcm_skips_faster_whisper_lock_contention(tmp_path) -> None:
+    from types import SimpleNamespace
+
+    from arelis.ui import voice_host
+
+    called: list[str] = []
+    fake_window = SimpleNamespace(
+        config={"agent": {"voice_speculate_preflight": True}},
+        _live_stt_active=False,
+        _prov_generation=0,
+        voice=SimpleNamespace(
+            stt=SimpleNamespace(resolved_backend=lambda purpose="turn": "faster-whisper")
+        ),
+        loop=None,
+    )
+    voice_host.write_wav = lambda *_a, **_k: called.append("write_wav")  # type: ignore[assignment]
+    try:
+        voice_host.on_provisional_pcm(fake_window, b"\x00\x00" * 1600, 16000, 1)
+    finally:
+        from arelis.voice.pcm import write_wav
+
+        voice_host.write_wav = write_wav
+    assert called == []

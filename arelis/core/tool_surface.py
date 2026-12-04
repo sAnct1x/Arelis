@@ -374,7 +374,9 @@ def _reseed_session_prefix(window: Any, tools: Any) -> None:
     config = getattr(window, "config", None)
     if loop is None or router is None or bus is None or not isinstance(config, dict):
         return
-    prefix = prefix_warmup_for(config, tools)
+    orchestrator = getattr(window, "orchestrator", None)
+    store = getattr(getattr(orchestrator, "memory", None), "sink", None)
+    prefix = prefix_warmup_for(config, tools, store=store)
     if prefix is None:
         return
     asyncio.run_coroutine_threadsafe(

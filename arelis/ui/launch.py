@@ -3,36 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
 import logging
 import os
 import sys
 import threading
 import time
 from collections.abc import MutableMapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from arelis.config import load_config
-from arelis.core.bus import EventBus
-from arelis.core.events import Event, EventType
-from arelis.llm import prefix_warmup_for, run_auto_lessons, run_model_preflight, run_model_warmup
-from arelis.mail import load_account
-from arelis.memory import DEFAULT_EMBED_MODEL, MemoryIndexer, MemoryStore, flush_background_writes
 from arelis.paths import app_icon_path, logs_dir
-from arelis.presence.confirm_persist import ConfirmPersister
-from arelis.presence.glass_inbound import install_owned_inbound_off_ui, start_orphan_watch
-from arelis.presence.inbound_runtime import InboundRuntime
-from arelis.presence.ipc_client import IpcClient
-from arelis.presence.ipc_server import IpcServer
-from arelis.presence.lock import external_core_available
-from arelis.setup.state import needs_model_setup, try_quiet_complete_model_setup
-from arelis.ui.first_run import prompt_for_workspace_root
 from arelis.ui.foreground import arm_quiet_launch, quiet_launch, show_without_activating
 from arelis.ui.scale import configure_display_scale
-from arelis.ui.setup_wizard import prompt_for_model_setup
 from arelis.ui.theme import (
     app_font,
     apply_theme,
@@ -42,8 +29,66 @@ from arelis.ui.theme import (
     theme_from_config,
 )
 from arelis.ui.window_resize import configure_native_windows
-from arelis.voice import VoiceService
-from arelis.workspace import WorkspaceRoots
+
+if TYPE_CHECKING:
+    from arelis.core.bus import EventBus
+    from arelis.memory import MemoryIndexer, MemoryStore
+    from arelis.presence.inbound_runtime import InboundRuntime
+    from arelis.workspace import WorkspaceRoots
+
+# Deferred until needed (after the splash opens) so importing launch.py does
+# not drag in tools, LLM clients, memory, voice, or presence before Qt paints.
+_LAZY_IMPORTS: dict[str, tuple[str, str]] = {
+    "EventBus": ("arelis.core.bus", "EventBus"),
+    "Event": ("arelis.core.events", "Event"),
+    "EventType": ("arelis.core.events", "EventType"),
+    "prefix_warmup_for": ("arelis.llm", "prefix_warmup_for"),
+    "run_auto_lessons": ("arelis.llm", "run_auto_lessons"),
+    "run_model_preflight": ("arelis.llm", "run_model_preflight"),
+    "run_model_warmup": ("arelis.llm", "run_model_warmup"),
+    "load_account": ("arelis.mail", "load_account"),
+    "DEFAULT_EMBED_MODEL": ("arelis.memory", "DEFAULT_EMBED_MODEL"),
+    "MemoryIndexer": ("arelis.memory", "MemoryIndexer"),
+    "MemoryStore": ("arelis.memory", "MemoryStore"),
+    "flush_background_writes": ("arelis.memory", "flush_background_writes"),
+    "ConfirmPersister": ("arelis.presence.confirm_persist", "ConfirmPersister"),
+    "install_owned_inbound_off_ui": (
+        "arelis.presence.glass_inbound",
+        "install_owned_inbound_off_ui",
+    ),
+    "start_orphan_watch": ("arelis.presence.glass_inbound", "start_orphan_watch"),
+    "InboundRuntime": ("arelis.presence.inbound_runtime", "InboundRuntime"),
+    "IpcClient": ("arelis.presence.ipc_client", "IpcClient"),
+    "IpcServer": ("arelis.presence.ipc_server", "IpcServer"),
+    "external_core_available": ("arelis.presence.lock", "external_core_available"),
+    "needs_model_setup": ("arelis.setup.state", "needs_model_setup"),
+    "try_quiet_complete_model_setup": (
+        "arelis.setup.state",
+        "try_quiet_complete_model_setup",
+    ),
+    "prompt_for_workspace_root": ("arelis.ui.first_run", "prompt_for_workspace_root"),
+    "prompt_for_model_setup": ("arelis.ui.setup_wizard", "prompt_for_model_setup"),
+    "VoiceService": ("arelis.voice", "VoiceService"),
+    "WorkspaceRoots": ("arelis.workspace", "WorkspaceRoots"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    target = _LAZY_IMPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    mod_name, attr_name = target
+    value = getattr(importlib.import_module(mod_name), attr_name)
+    globals()[name] = value
+    return value
+
+
+def _dep(name: str) -> Any:
+    """Resolve a lazily imported dependency, honouring any monkeypatched global."""
+    g = globals()
+    if name in g:
+        return g[name]
+    return __getattr__(name)
 
 log = logging.getLogger(__name__)
 
@@ -67,7 +112,7 @@ def _flush_pending_writes(
     deadline = time.monotonic() + budget
     if backup_thread is not None:
         backup_thread.join(timeout=max(0.0, deadline - time.monotonic()))
-    flush_background_writes(
+    _dep("flush_background_writes")(
         store=store,
         indexer=indexer,
         timeout_s=max(0.0, deadline - time.monotonic()),
@@ -130,7 +175,7 @@ async def _await_owned_inbound_stop(runtime: InboundRuntime | None) -> None:
 
 def first_run_blocks_main() -> bool:
     """True while model setup is still unfinished. Mute main glass must wait."""
-    return needs_model_setup()
+    return _dep("needs_model_setup")()
 
 
 def _reload_after_first_run(
@@ -188,14 +233,14 @@ def apply_first_run_glass(
     # Do not gate on config_was_given. Main always passes a config for the
     # normal installer path; that flag only means "do not silently replace the
     # caller dict" when refreshing after a prompt actually ran.
-    if prompt_for_workspace_root() is not None:
+    if _dep("prompt_for_workspace_root")() is not None:
         config = _reload_after_first_run(config, config_was_given=config_was_given)
 
     # Upgraders who already have the engine and the shipped default model:
     # mark complete quietly. Do not open the wizard or pull a different tag.
-    try_quiet_complete_model_setup()
-    if needs_model_setup():
-        tag = prompt_for_model_setup()
+    _dep("try_quiet_complete_model_setup")()
+    if _dep("needs_model_setup")():
+        tag = _dep("prompt_for_model_setup")()
         if tag is not None:
             config = _reload_after_first_run(config, config_was_given=config_was_given)
     if first_run_blocks_main():
@@ -278,7 +323,7 @@ def _start_activation_listener(
     if not bool(presence_cfg.get("ipc_enabled", True)):
         return
     try:
-        window.ipc_server = IpcServer(
+        window.ipc_server = _dep("IpcServer")(
             bus,
             host=str(presence_cfg.get("ipc_host") or "127.0.0.1"),
             port=int(presence_cfg.get("ipc_port") or 8766),
@@ -635,13 +680,18 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     if bool(presence_cfg_early.get("close_to_tray", True)):
         app.setQuitOnLastWindowClosed(False)
 
-    from arelis.ui.app import ArelisWindow, BusBridge
+    bus = _dep("EventBus")()
+    bridge_box: list[Any] = []
+    early_events: list[Any] = []
+    bridge_lock = threading.Lock()
 
-    bus = EventBus()
-    bridge = BusBridge()
-
-    async def mirror(event: Event) -> None:
-        bridge.feed(event)
+    async def mirror(event: Any) -> None:
+        with bridge_lock:
+            b = bridge_box[0] if bridge_box else None
+            if b is None:
+                early_events.append(event)
+                return
+        b.feed(event)
 
     bus.subscribe(None, mirror)
     from arelis.core.seat import build_seat
@@ -652,7 +702,9 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         seat = run_off_ui(
             splash, "Loading model", lambda: build_seat(config, profile="ui", bus=bus)
         )
-        voice = run_off_ui(splash, "Starting voice", lambda: VoiceService(bus, config))
+        voice = run_off_ui(
+            splash, "Starting voice", lambda: _dep("VoiceService")(bus, config)
+        )
     except BaseException:
         if splash is not None:
             splash.finish()
@@ -666,13 +718,13 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         transcribe._stt = voice.stt
     config["_stt"] = voice.stt
     embed_model = str(
-        (config.get("memory") or {}).get("embed_model") or DEFAULT_EMBED_MODEL
+        (config.get("memory") or {}).get("embed_model") or _dep("DEFAULT_EMBED_MODEL")
     )
     docs_cfg = (config.get("memory") or {}).get("docs") or {}
     mail_cfg = (config.get("memory") or {}).get("mail") or {}
     email_cfg = (config.get("tools") or {}).get("email") or {}
-    mail_account = load_account() if mail_cfg.get("enabled", False) else None
-    indexer = MemoryIndexer(
+    mail_account = _dep("load_account")() if mail_cfg.get("enabled", False) else None
+    indexer = _dep("MemoryIndexer")(
         store,
         router.provider,
         model=embed_model,
@@ -712,7 +764,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
 
     # Non-blocking for the window: a slow or absent server must not delay
     # Qt. The first chat turn does wait — otherwise it races this warmup
-    # and pays the prefix prefill twice.
+    # and pays the prefix prefill twice. Started before importing the UI
+    # modules so model load / prefix prefill overlaps UI import.
     router.arm_warmup()
 
     async def _startup_models() -> None:
@@ -720,12 +773,14 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
             from arelis.tools.gpu_lease import recover_paused_server
 
             await asyncio.to_thread(recover_paused_server, config)
-            await run_model_preflight(bus, router.provider, config.get("models"))
-            await run_model_warmup(
-                bus, router, prefix=prefix_warmup_for(config, tools)
+            await _dep("run_model_preflight")(
+                bus, router.provider, config.get("models")
+            )
+            await _dep("run_model_warmup")(
+                bus, router, prefix=_dep("prefix_warmup_for")(config, tools, store=store)
             )
             agent_cfg = config.get("agent") or {}
-            await run_auto_lessons(
+            await _dep("run_auto_lessons")(
                 bus, enabled=bool(agent_cfg.get("auto_lessons", True))
             )
         finally:
@@ -733,10 +788,29 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
 
     asyncio.run_coroutine_threadsafe(_startup_models(), loop)
 
+    def _import_app() -> tuple[Any, Any]:
+        from arelis.ui.app import ArelisWindow, BusBridge
+
+        return ArelisWindow, BusBridge
+
+    try:
+        window_cls, bridge_cls = run_off_ui(splash, "Building her", _import_app)
+    except BaseException:
+        if splash is not None:
+            splash.finish()
+        raise
+    bridge = bridge_cls()
+    with bridge_lock:
+        bridge_box.append(bridge)
+        queued = list(early_events)
+        early_events.clear()
+    for ev in queued:
+        bridge.feed(ev)
+
     if splash is not None:
         splash.set_status("Building her")
     try:
-        window = ArelisWindow(
+        window = window_cls(
             config,
             bridge,
             loop,
@@ -766,10 +840,10 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     }
     # Attach only when a detached --core holds the lock, or this process was
     # spawned by one. Another window's ingest is not a core.
-    core_up = external_core_available(config)
+    core_up = _dep("external_core_available")(config)
     attach_now = core_up or spawn_attach
     close_to_tray = bool(presence_cfg.get("close_to_tray", True))
-    persister = ConfirmPersister(bus, window._pending_store)
+    persister = _dep("ConfirmPersister")(bus, window._pending_store)
     persister.start()
     stay_hint = (
         "close to tray keeps listening; Quit from the tray to stop"
@@ -777,11 +851,13 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         else "Arelis must stay open"
     )
     window._orphan_ingest_stop = None
+    event_cls = _dep("Event")
+    event_type = _dep("EventType")
     if attach_now:
-        window.inbound_runtime = InboundRuntime(owned=False)
+        window.inbound_runtime = _dep("InboundRuntime")(owned=False)
         if bool(presence_cfg.get("ipc_enabled", True)):
             try:
-                window.ipc_client = IpcClient(
+                window.ipc_client = _dep("IpcClient")(
                     bus,
                     host=str(presence_cfg.get("ipc_host") or "127.0.0.1"),
                     port=int(presence_cfg.get("ipc_port") or 8766),
@@ -801,8 +877,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
             except ValueError as exc:
                 asyncio.run_coroutine_threadsafe(
                     bus.publish(
-                        Event(
-                            EventType.STATUS,
+                        event_cls(
+                            event_type.STATUS,
                             {"message": f"Core IPC client not started: {exc}"},
                         )
                     ),
@@ -810,8 +886,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
                 )
         asyncio.run_coroutine_threadsafe(
             bus.publish(
-                Event(
-                    EventType.STATUS,
+                event_cls(
+                    event_type.STATUS,
                     {
                         "message": (
                             "Waiting on a detached Arelis core for inbound "
@@ -823,7 +899,7 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
             ),
             loop,
         )
-        window._orphan_ingest_stop = start_orphan_watch(
+        window._orphan_ingest_stop = _dep("start_orphan_watch")(
             window,
             bus,
             loop,
@@ -832,7 +908,9 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         )
     else:
         # Off the GUI thread: the "is our ingest already up?" scan is blocking urllib.
-        install_owned_inbound_off_ui(window, bus, loop, config, hint=stay_hint)
+        _dep("install_owned_inbound_off_ui")(
+            window, bus, loop, config, hint=stay_hint
+        )
     # Always: a second shortcut click has someone to talk to, whether a core
     # owns ingest or this glass does.
     _start_activation_listener(window, bus, loop, presence_cfg)
@@ -843,8 +921,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         window.queue_pending_confirms(parked)
         asyncio.run_coroutine_threadsafe(
             bus.publish(
-                Event(
-                    EventType.STATUS,
+                event_cls(
+                    event_type.STATUS,
                     {
                         "message": (
                             f"{len(parked)} pending send confirm(s) waiting, "

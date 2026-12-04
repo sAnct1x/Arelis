@@ -74,3 +74,21 @@ def test_the_quick_overlay_is_cropped_to_what_it_draws():
     field.paint_unported(p, rect)
     p.end()
     assert frame.convertToFormat(full.format()) == full.copy(box)
+
+
+def test_unported_only_skips_dust_simulation_and_snapshot_copy():
+    QApplication.instance() or QApplication([])
+    from arelis.ui.filament_field import FilamentField
+    from arelis.ui.filament_render import FieldRenderer, snapshot
+
+    field = FilamentField()
+    initial_dust = [dict(d) for d in field.dust]
+    render = FieldRenderer(field, unported_only=True)
+    try:
+        assert field.gpu_dust is True
+        field.tick(0.033)
+        assert field.dust == initial_dust
+        snap = snapshot(field, include_dust=False)
+        assert snap.dust == []
+    finally:
+        render.stop()

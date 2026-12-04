@@ -8,7 +8,9 @@ stack Kokoro ONNX was exported with), so Windows does not need spaCy.
 from __future__ import annotations
 
 import logging
+import os
 import re
+import threading
 import wave
 from pathlib import Path
 from typing import Any
@@ -95,6 +97,15 @@ def prepare_kokoro_text(text: str) -> str:
     return _ARELIS.sub("Arelis", cleaned)
 
 
+def _default_intra_op_threads() -> int:
+    return min(6, max(2, (os.cpu_count() or 4) // 2))
+
+
+_ESPEAK_CONFIGURED = False
+_ESPEAK_LOCK = threading.Lock()
+_ESPEAK_BACKENDS: dict[str, Any] = {}
+
+
 class KokoroSynthesizer:
     """One loaded Kokoro session. Safe to call from a worker thread."""
 
@@ -153,7 +164,7 @@ class KokoroSynthesizer:
 
         opts = ort.SessionOptions()
         opts.inter_op_num_threads = 1
-        opts.intra_op_num_threads = 2
+        opts.intra_op_num_threads = _default_intra_op_threads()
         opts.log_severity_level = 3
         self._session = ort.InferenceSession(
             str(self.model_path),
@@ -235,11 +246,15 @@ class KokoroSynthesizer:
 
 def _configure_espeak() -> None:
     """Point phonemizer at the bundled espeak-ng, once per process."""
+    global _ESPEAK_CONFIGURED
+    if _ESPEAK_CONFIGURED:
+        return
     import espeakng_loader
     from phonemizer.backend.espeak.wrapper import EspeakWrapper
 
     EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
     EspeakWrapper.set_library(espeakng_loader.get_library_path())
+    _ESPEAK_CONFIGURED = True
 
 
 _ZH_PAUSE = str.maketrans({
@@ -290,9 +305,24 @@ def _load_zh_g2p() -> Any:
 
 
 def _phonemize(text: str, lang: str) -> str:
+    _configure_espeak()
+    with _ESPEAK_LOCK:
+        backend = _ESPEAK_BACKENDS.get(lang)
+        if backend is None:
+            try:
+                from phonemizer.backend import EspeakBackend
+
+                backend = EspeakBackend(
+                    lang, preserve_punctuation=True, with_stress=True
+                )
+                _ESPEAK_BACKENDS[lang] = backend
+            # Fall back to one-shot phonemizer.phonemize() when direct EspeakBackend init fails.
+            except Exception:
+                backend = None
+        if backend is not None:
+            return str((backend.phonemize([text], strip=True) or [""])[0] or "")
     import phonemizer
 
-    _configure_espeak()
     raw = phonemizer.phonemize(
         text, lang, preserve_punctuation=True, with_stress=True
     )

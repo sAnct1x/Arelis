@@ -24,10 +24,10 @@ LOG = logging.getLogger("arelis.avatar")
 FPS_LOG_S = 5.0
 
 
-def snapshot(field: FilamentField) -> FilamentField:
+def snapshot(field: FilamentField, *, include_dust: bool = True) -> FilamentField:
     """A copy the worker may paint while the GUI thread ticks the original."""
     snap = copy.copy(field)
-    snap.dust = [dict(d) for d in field.dust]
+    snap.dust = [dict(d) for d in field.dust] if include_dust else []
     snap._tethers = {k: dict(v) for k, v in field._tethers.items()}
     for name in ("_open", "_hidden", "_live", "_hot"):
         setattr(snap, name, set(getattr(field, name)))
@@ -93,6 +93,9 @@ class FieldRenderer(QObject):
     ) -> None:
         super().__init__(parent)
         self.field = field
+        self._unported_only = bool(unported_only)
+        if self._unported_only:
+            field.gpu_dust = True
         self._image: QImage | None = None
         self._image_for: tuple[QSize, float] | None = None  # the (size, dpr) it was painted for
         self._busy = False
@@ -134,7 +137,9 @@ class FieldRenderer(QObject):
             return
         self._busy = True
         self._busy_size = (rect.size(), dpr)
-        self._job.emit(snapshot(self.field), QRect(rect), dpr)
+        self._job.emit(
+            snapshot(self.field, include_dust=not self._unported_only), QRect(rect), dpr
+        )
 
     def frame(self) -> QImage | None:
         return self._image

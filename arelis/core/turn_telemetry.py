@@ -40,6 +40,16 @@ _HANDLER_TAG = "arelis-turn-trace"
 _attached = False
 
 
+def _non_negative_int(value: Any) -> int | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed >= 0 else None
+
+
 def duration_ns_to_ms(value: Any) -> int | None:
     """Convert the model server nanosecond duration fields to integer milliseconds."""
     if value is None:
@@ -222,6 +232,8 @@ class TurnTimer:
         decode_ms = duration_ns_to_ms(metrics.get("eval_duration"))
         prompt_n = metrics.get("prompt_eval_count")
         eval_n = metrics.get("eval_count")
+        cached_raw = metrics.get("prompt_cached_count")
+        new_raw = metrics.get("prompt_new_count")
         try:
             prompt_n_i = int(prompt_n) if prompt_n is not None else None
         except (TypeError, ValueError):
@@ -230,6 +242,8 @@ class TurnTimer:
             eval_n_i = int(eval_n) if eval_n is not None else None
         except (TypeError, ValueError):
             eval_n_i = None
+        cached_i = _non_negative_int(cached_raw)
+        new_i = _non_negative_int(new_raw)
         if prefill_ms is not None:
             self.model_prefill_ms += prefill_ms
         if decode_ms is not None:
@@ -241,6 +255,10 @@ class TurnTimer:
         fields: dict[str, Any] = {"round": int(round_n)}
         if prompt_n_i is not None:
             fields["prompt_eval_count"] = prompt_n_i
+        if cached_i is not None:
+            fields["cache_n"] = cached_i
+        if new_i is not None:
+            fields["prompt_n"] = new_i
         if prefill_ms is not None:
             fields["prompt_eval_ms"] = prefill_ms
         if eval_n_i is not None:

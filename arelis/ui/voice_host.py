@@ -352,6 +352,15 @@ def on_provisional_pcm(window, pcm: bytes, rate: int, channels: int) -> None:
         (window.config.get("agent") or {}).get("voice_speculate_preflight", True)
     ):
         return
+    # faster-whisper shares a single blocking STT lock: a mid-utterance peek
+    # would contend with the real turn right after speech-end (~500ms stall).
+    resolved = getattr(window.voice.stt, "resolved_backend", None)
+    if (
+        not window._live_stt_active
+        and callable(resolved)
+        and resolved(purpose="turn") == "faster-whisper"
+    ):
+        return
     target = outputs_dir() / "voice" / f"prov_{uuid4().hex[:8]}.wav"
     try:
         write_wav(target, pcm, sample_rate=rate, channels=channels)

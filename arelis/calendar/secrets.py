@@ -10,6 +10,7 @@ from typing import Any
 import yaml
 
 from arelis.paths import state_dir
+from arelis.secrets_yaml import load_secrets_yaml
 
 log = logging.getLogger(__name__)
 
@@ -78,13 +79,13 @@ def load_ics_url(path: Path | None = None) -> str:
 
 def _calendar_section(path: Path) -> dict[str, Any]:
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        raw = load_secrets_yaml(path)
     except FileNotFoundError:
         return {}
     except (OSError, yaml.YAMLError) as exc:
         log.warning("Could not read %s: %s", path, exc)
         return {}
-    section = raw.get("calendar") if isinstance(raw, dict) else None
+    section = raw.get("calendar")
     return section if isinstance(section, dict) else {}
 
 

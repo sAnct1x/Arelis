@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from typing import TypeVar
 
-from PySide6.QtCore import QEventLoop, QRectF, Qt, QTimer
+from PySide6.QtCore import QEventLoop, QObject, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -56,6 +56,7 @@ class LaunchSplash(QWidget):
         self.started_at = self._t0
         self.frames = 0
         self._tick = QTimer(self)
+        self._tick.setTimerType(Qt.TimerType.PreciseTimer)
         self._tick.setInterval(33)
         self._tick.timeout.connect(self.update)
 
@@ -137,6 +138,10 @@ class LaunchSplash(QWidget):
         p.end()
 
 
+class _OffUiNotifier(QObject):
+    finished = Signal()
+
+
 def run_off_ui(splash: LaunchSplash | None, status: str, work: Callable[[], T]) -> T:
     """Run work on a worker thread while the splash keeps breathing; its error is re-raised.
 
@@ -148,21 +153,28 @@ def run_off_ui(splash: LaunchSplash | None, status: str, work: Callable[[], T]) 
     began = time.monotonic()
     out: dict[str, object] = {}
     loop = QEventLoop()
+    notifier = _OffUiNotifier(loop)
+    notifier.finished.connect(loop.quit, Qt.ConnectionType.QueuedConnection)
+    gate = threading.Lock()
+    done = False
 
     def _run() -> None:
+        nonlocal done
         try:
             out["value"] = work()
         except BaseException as exc:  # handed to the UI thread below
             out["error"] = exc
+        finally:
+            with gate:
+                done = True
+            notifier.finished.emit()
 
     worker = threading.Thread(target=_run, name="arelis-launch-load", daemon=True)
-    poll = QTimer()
-    poll.setInterval(15)
-    poll.timeout.connect(lambda: None if worker.is_alive() else loop.quit())
     worker.start()
-    poll.start()
-    loop.exec(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
-    poll.stop()
+    with gate:
+        already_done = done
+    if not already_done:
+        loop.exec(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
     worker.join()
     logging.getLogger("arelis.startup").info(
         "startup %s took %d ms", status.lower(), int((time.monotonic() - began) * 1000)

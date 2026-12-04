@@ -32,3 +32,63 @@ def test_foreign_repaints_blit_cache_and_tick_is_cost_paced(qapp=None):
     finally:
         void_idle.set_avatar_warming(False)
     host.deleteLater()
+
+
+def test_orbit_timer_stays_stopped_in_filament_or_when_hidden(monkeypatch) -> None:
+    """OrbitCanvas must not burn ticks while hidden or under filament theme."""
+    app = QApplication.instance() or QApplication([])
+    host = QWidget()
+    host.resize(400, 400)
+    orbit = OrbitCanvas(host)
+    theme = {"name": "filament"}
+    monkeypatch.setattr(void_idle, "active_theme", lambda: theme["name"])
+
+    host.show()
+    app.processEvents()
+    orbit.set_animating(True)
+    orbit.set_thinking(True)
+    assert not orbit._timer.isActive()
+    orbit._tick()
+    assert not orbit._timer.isActive()
+
+    theme["name"] = "sodium"
+    host.hide()
+    app.processEvents()
+    orbit._tick()
+    assert not orbit._timer.isActive()
+
+    host.show()
+    app.processEvents()
+    orbit.set_animating(True)
+    assert orbit._timer.isActive()
+    orbit.set_animating(False)
+    host.deleteLater()
+
+
+def test_pulse_icons_cache_by_integer_glow_and_theme(monkeypatch) -> None:
+    """Voice pulse icons reuse cached QIcons when integer glow and theme match."""
+    from PySide6.QtGui import QColor
+
+    from arelis.ui import icons
+
+    _app = QApplication.instance() or QApplication([])
+    icons.clear_icon_cache()
+    palette = {
+        "accent": QColor("#33aa88"),
+        "accent2": QColor("#226655"),
+        "status_white": QColor("#ffffff"),
+    }
+    monkeypatch.setattr(icons, "color", lambda name: QColor(palette[name]))
+
+    a = icons.conversation_icon(32, live=True, pulse=0.80)
+    b = icons.conversation_icon(32, live=True, pulse=0.81)
+    assert a is b
+
+    m1 = icons.microphone_icon(24, live=True, pulse=0.80)
+    m2 = icons.microphone_icon(24, live=True, pulse=0.81)
+    assert m1 is m2
+
+    palette["accent"] = QColor("#cc6622")
+    c = icons.conversation_icon(32, live=True, pulse=0.80)
+    assert c is not a
+    icons.clear_icon_cache()

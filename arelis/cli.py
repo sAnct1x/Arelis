@@ -159,7 +159,7 @@ async def run_cli_async(
         try:
             await run_model_preflight(bus, router.provider, config.get("models"))
             await run_model_warmup(
-                bus, router, prefix=prefix_warmup_for(config, tools)
+                bus, router, prefix=prefix_warmup_for(config, tools, store=seat.store)
             )
             agent_cfg = config.get("agent") or {}
             await run_auto_lessons(

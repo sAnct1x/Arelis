@@ -530,6 +530,8 @@ class FilamentField:
         # True while a title or bead point is worked out: they hang on the settled ring.
         self._pin = False
         self._load = ""
+        # True when QuickOrbit.qml draws dust on the GPU, so Python skips ticking/copying it.
+        self.gpu_dust = False
         self.dust = []
         for i in range(_DUST):
             size = 0.5 + rng.random() ** 2.2 * 3.6
@@ -723,12 +725,13 @@ class FilamentField:
             tether["grow"] = _ease(tether["grow"], tether["want"], dt, reach)
             if tether["want"] <= 0.0 and tether["grow"] < 0.02:
                 del self._tethers[name]
-        for d in self.dust:
-            d["t"] += dt * (0.012 + self.speed * 0.028) * (0.5 + d["z"])
-            if d["t"] > 0.96 or d["t"] < 0.04:
-                d["t"] = 0.08 + random.random() * 0.84
-                d["life"] = 0.0
-            d["life"] += dt * 0.16
+        if not self.gpu_dust:
+            for d in self.dust:
+                d["t"] += dt * (0.012 + self.speed * 0.028) * (0.5 + d["z"])
+                if d["t"] > 0.96 or d["t"] < 0.04:
+                    d["t"] = 0.08 + random.random() * 0.84
+                    d["life"] = 0.0
+                d["life"] += dt * 0.16
 
     def ellipse(self, rect: QRect, settled: bool = False) -> tuple[float, float, float, float]:
         """The ring; settled skips the load growth (where it comes to rest)."""

@@ -63,6 +63,8 @@ class DetectorConfig:
     # Silero only: end-point when EMA falls below this (defaults to 0.7 * threshold).
     end_threshold: float = 0.0
     onset_ms: int = _DEFAULT_ONSET_MS
+    # Optional hard ceiling on total trailing silence across Smart Turn holds.
+    end_silence_ms: int = 0
     # Optional override for the ONNX weights (silero backend).
     silero_model_path: str = ""
 
@@ -85,6 +87,8 @@ class UtteranceDetectorProtocol(Protocol):
     def reset_soft(self) -> None: ...
 
     def required_silence_ms(self) -> int: ...
+
+    def voiced_ms(self) -> int: ...
 
     def feed(self, block: bytes) -> str | None: ...
 
@@ -120,6 +124,11 @@ class EnergyUtteranceDetector:
         """Total contiguous silence since the last voiced block."""
         rate = max(1, int(self.config.sample_rate))
         return (self._total_silence_samples * 1000) // rate
+
+    def voiced_ms(self) -> int:
+        """Total voiced audio accumulated in the current utterance."""
+        rate = max(1, int(self.config.sample_rate))
+        return (self._voiced_samples * 1000) // rate
 
     def force_speaking(self) -> None:
         """Treat the live buffer as already in speech (OWW remainder)."""
@@ -212,7 +221,14 @@ class EnergyUtteranceDetector:
             self._silence_samples += samples
             self._total_silence_samples += samples
             need = _ms_to_samples(self.required_silence_ms(), cfg.sample_rate)
-            if self._silence_samples >= need:
+            cap = (
+                _ms_to_samples(cfg.end_silence_ms, cfg.sample_rate)
+                if cfg.end_silence_ms > 0
+                else 0
+            )
+            if self._silence_samples >= need or (
+                cap > 0 and self._total_silence_samples >= cap
+            ):
                 self._finished = True
                 return ENDED
 
@@ -259,6 +275,12 @@ class SileroUtteranceDetector:
         from arelis.voice.silero_vad import TARGET_SR
 
         return (self._total_silence_samples * 1000) // TARGET_SR
+
+    def voiced_ms(self) -> int:
+        """Total voiced audio accumulated in the current utterance."""
+        from arelis.voice.silero_vad import TARGET_SR
+
+        return (self._voiced_samples * 1000) // TARGET_SR
 
     def force_speaking(self) -> None:
         """Treat the live buffer as already in speech (OWW remainder)."""
@@ -365,7 +387,14 @@ class SileroUtteranceDetector:
                 self._silence_samples += FRAME_SAMPLES
                 self._total_silence_samples += FRAME_SAMPLES
                 need = _ms_to_samples(self.required_silence_ms(), TARGET_SR)
-                if self._silence_samples >= need:
+                cap = (
+                    _ms_to_samples(cfg.end_silence_ms, TARGET_SR)
+                    if cfg.end_silence_ms > 0
+                    else 0
+                )
+                if self._silence_samples >= need or (
+                    cap > 0 and self._total_silence_samples >= cap
+                ):
                     self._finished = True
                     return ENDED
 

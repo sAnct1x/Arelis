@@ -159,6 +159,7 @@ _CARET_GLYPHS = {"▍", "|", "▌"}
 _STREAM_PAINT_MS = 50
 _STREAM_BUDGET = 0.25
 _STREAM_PAINT_MAX_MS = 2000
+_THOUGHT_PAINT_MS = 80
 _CHEVRON_CLOSED = ">"
 _CHEVRON_OPEN = "v"
 
@@ -344,6 +345,10 @@ class ChatPanel(QWidget):
         self._thought_timer = QTimer(self)
         self._thought_timer.setInterval(1000)
         self._thought_timer.timeout.connect(self._tick_thought)
+        self._thought_paint = QTimer(self)
+        self._thought_paint.setSingleShot(True)
+        self._thought_paint.setInterval(_THOUGHT_PAINT_MS)
+        self._thought_paint.timeout.connect(self._flush_thought_paint)
         self._idle_note_timer = QTimer(self)
         self._idle_note_timer.setSingleShot(True)
         self._idle_note_timer.setInterval(6000)
@@ -469,6 +474,7 @@ class ChatPanel(QWidget):
             if not self._thought_timer.isActive():
                 self._thought_timer.start()
             return
+        self._thought_paint.stop()
         self._seal_live_thought()
         live = self._live_thought()
         if live is not None:
@@ -483,6 +489,7 @@ class ChatPanel(QWidget):
 
         if internal_status(line) and not keep_internal:
             return
+        self._thought_paint.stop()
         thought = self._ensure_thought()
         thought.lines.append(line)
         self._repaint_thought(thought)
@@ -492,7 +499,16 @@ class ChatPanel(QWidget):
             return
         thought = self._ensure_thought()
         thought.stream += chunk
-        self._repaint_thought(thought)
+        if not thought.open:
+            return
+        if not self._thought_paint.isActive():
+            self._thought_paint.start()
+
+    def _flush_thought_paint(self) -> None:
+        self._thought_paint.stop()
+        thought = self._live_thought()
+        if thought is not None:
+            self._repaint_thought(thought)
 
     def seal_thought(self) -> None:
         self._seal_live_thought()
@@ -538,6 +554,7 @@ class ChatPanel(QWidget):
         return thought
 
     def _seal_live_thought(self) -> None:
+        self._thought_paint.stop()
         thought = self._live_thought()
         if thought is None or thought.sealed_at is not None:
             return
@@ -550,6 +567,7 @@ class ChatPanel(QWidget):
         self._repaint_thought(thought)
 
     def _discard_empty_thought(self, thought: _Thought) -> None:
+        self._thought_paint.stop()
         self._detach_thought(thought)
         if thought in self._thoughts:
             self._thoughts.remove(thought)
@@ -575,6 +593,7 @@ class ChatPanel(QWidget):
         if thought is None or thought.sealed_at is not None or not self._turn_busy:
             self._thought_timer.stop()
             return
+        self._thought_paint.stop()
         follow = self._near_bottom()
         self._repaint_thought(thought)
         self._scroll(follow=follow)
@@ -687,6 +706,8 @@ class ChatPanel(QWidget):
         for thought in self._thoughts:
             if thought.id == thought_id:
                 thought.open = not thought.open
+                if thought is self._live_thought():
+                    self._thought_paint.stop()
                 self._repaint_thought(thought)
                 return
 
@@ -744,6 +765,7 @@ class ChatPanel(QWidget):
     def begin_assistant(self) -> None:
         follow = self._near_bottom()
         self._close_stream()
+        self._thought_paint.stop()
         self._strip_last_acts()
         self._ensure_view()
         live = self._live_thought()
@@ -860,6 +882,7 @@ class ChatPanel(QWidget):
         appended to it after streaming ended, which is how the Sources list
         gets added.
         """
+        self._thought_paint.stop()
         self._cancel_stream_paint()
         self._stop_caret()
         body = text or "".join(self._stream_text)
@@ -1135,6 +1158,7 @@ class ChatPanel(QWidget):
         self._file_tokens = {}
         self._thoughts = []
         self._label_at = None
+        self._thought_paint.stop()
         self._thought_timer.stop()
         self.view.clear()
         self.view.hide()
@@ -1252,31 +1276,39 @@ class ChatPanel(QWidget):
         A full paint re-lays out the whole message and re-washes its cell, so it
         grows with the reply and holds the GUI thread (and the quick surface's
         frame) for tens of ms on every paint. Blocks before the last safe break
-        do not change while the reply streams: a full paint runs once each time
-        that break moves, and the paints between rewrite only the blocks after
-        it. Finish still renders the whole answer.
+        do not change while the reply streams: as each prose break advances, we
+        rewrite only from the prior settled block forward and count only the new
+        settled blocks, leaving earlier blocks untouched. Finish still renders
+        the whole answer.
         """
         if self._settled is None or not body.strip():
             return False
         done, index, kind, items = self._settled
-        if len(body) < done or _settled_break(body) != done:
+        new_done = _settled_break(body)
+        if len(body) < done or new_done < done:
             return False
-        if kind:
+        if new_done == done and kind:
             return self._extend_run(body, done, index, kind, items)
-        if any(_item_kind(line.lstrip()) or "|" in line for line in body[done:].split("\n")):
+        if new_done > done and kind:
+            return False
+        tail_slice = body[done:]
+        if any(_item_kind(line.lstrip()) or "|" in line for line in tail_slice.split("\n")):
             # insertHtml folds the block before a list into it, and cannot extend a table:
             # full paints until the break before the run settles it.
             return False
+        if new_done > done and _run_after(body, new_done) is not None:
+            return False
+        cell = self._stream_cell()
         block = self._cell_block(index)
-        if block is None:
+        if cell is None or block is None:
             return False
         cursor = QTextCursor(self.view.document())
         cursor.beginEditBlock()
         cursor.setPosition(block.position())
-        cursor.setPosition(self._stream_cell().lastPosition(), QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(cell.lastPosition(), QTextCursor.MoveMode.KeepAnchor)
         cursor.removeSelectedText()
         html = render_markdown(
-            body[done:], math=math_html, shown_files=self._shown_charts, streaming=True
+            tail_slice, math=math_html, shown_files=self._shown_charts, streaming=True
         )
         if self._caret_on:
             html += _caret_html()
@@ -1284,6 +1316,13 @@ class ChatPanel(QWidget):
             # The cell's ink rides on its td; a bare fragment would come in black.
             cursor.insertHtml(f'<div style="color:{_ink("text")};">{html}</div>')
         cursor.endEditBlock()
+        if new_done > done:
+            delta_blocks = _settled_block_count(body[done:new_done], self._shown_charts)
+            new_index = index + delta_blocks
+            if delta_blocks <= 0 or self._cell_block(new_index) is None:
+                self._settled = None
+            else:
+                self._settled = (new_done, new_index, "", 0)
         return True
 
     def _cell_block(self, index: int):
@@ -1304,20 +1343,9 @@ class ChatPanel(QWidget):
         if not body.strip() or self._stream_cell() is None:
             return
         done = _settled_break(body)
-        index = 0
-        if done:
-            scratch = QTextDocument()
-            scratch.setHtml(_assistant_body_html(body[:done], self._shown_charts))
-            table = None
-            block = scratch.begin()
-            while table is None and block.isValid():
-                table = QTextCursor(block).currentTable()
-                block = block.next()
-            if table is None:
-                return
-            cell = table.cellAt(0, 0)
-            first = cell.firstCursorPosition().block().blockNumber()
-            index = cell.lastCursorPosition().block().blockNumber() - first + 1
+        index = _settled_block_count(body[:done], self._shown_charts) if done else 0
+        if done and index <= 0:
+            return
         run = _run_after(body, done)
         if run is not None and run[1]:
             self._settled = (done, index, run[0], len(run[1]))
@@ -1604,6 +1632,24 @@ def _settled_break(body: str) -> int:
             continue
         best = pos
     return best
+
+
+def _settled_block_count(chunk: str, shown_files: Iterable[str] | None = None) -> int:
+    """Block count produced inside the assistant bubble for a settled markdown slice."""
+    if not chunk.strip():
+        return 0
+    scratch = QTextDocument()
+    scratch.setHtml(_assistant_body_html(chunk, shown_files))
+    table = None
+    block = scratch.begin()
+    while table is None and block.isValid():
+        table = QTextCursor(block).currentTable()
+        block = block.next()
+    if table is None:
+        return 0
+    cell = table.cellAt(0, 0)
+    first = cell.firstCursorPosition().block().blockNumber()
+    return cell.lastCursorPosition().block().blockNumber() - first + 1
 
 
 _ITEM = re.compile(r"^([-*+]|\d{1,9}[.)])\s+\S")

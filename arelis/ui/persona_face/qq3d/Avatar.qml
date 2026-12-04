@@ -152,7 +152,8 @@ Item {
             if (!root.posed && loader.status === Loader3D.Ready) { root.posed = true; root.sceneStatus = "ready" }
             if (root.posed && root.chestBone) {
                 var c = view.mapFrom3DScene(root.chestBone.scenePosition)
-                root.chest = Qt.point(c.x, c.y)
+                if (root.chest.x < 0 || Math.abs(c.x - root.chest.x) >= 0.5 || Math.abs(c.y - root.chest.y) >= 0.5)
+                    root.chest = Qt.point(c.x, c.y)
             }
             if (!root.face) return
             root.face.update(dt)

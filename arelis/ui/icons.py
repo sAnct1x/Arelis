@@ -1,9 +1,26 @@
 from __future__ import annotations
 
+from typing import Any
+
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 
 from arelis.ui.theme import color
+
+_PULSE_ICON_CACHE_MAX = 256
+_PULSE_ICON_CACHE: dict[tuple[Any, ...], QIcon] = {}
+
+
+def clear_icon_cache() -> None:
+    """Drop cached voice-control icons (e.g. for tests)."""
+    _PULSE_ICON_CACHE.clear()
+
+
+def _store_pulse_icon(key: tuple[Any, ...], icon: QIcon) -> QIcon:
+    if len(_PULSE_ICON_CACHE) >= _PULSE_ICON_CACHE_MAX:
+        _PULSE_ICON_CACHE.clear()
+    _PULSE_ICON_CACHE[key] = icon
+    return icon
 
 # The two voice controls are drawn, not shipped as assets, for the same reason
 # the send flare is: an imported glyph set brings its own weight and corner
@@ -152,6 +169,10 @@ def microphone_icon(size: int = 22, *, live: bool = False, pulse: float = 1.0) -
     """
     tint = _live() if live else _accent()
     glow = int((34 if live else 24) * max(0.35, min(1.35, pulse)))
+    key = ("mic", int(size), bool(live), glow, tint.rgba())
+    cached = _PULSE_ICON_CACHE.get(key)
+    if cached is not None:
+        return cached
     pm = QPixmap(size, size)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
@@ -175,7 +196,7 @@ def microphone_icon(size: int = 22, *, live: bool = False, pulse: float = 1.0) -
     p.drawArc(cradle, 180 * 16, 180 * 16)
     p.drawLine(QPointF(size * 0.50, size * 0.72), QPointF(size * 0.50, size * 0.82))
     p.end()
-    return QIcon(pm)
+    return _store_pulse_icon(key, QIcon(pm))
 
 
 def paperclip_icon(size: int = 22) -> QIcon:
@@ -216,6 +237,12 @@ def conversation_icon(size: int = 22, *, live: bool = False, pulse: float = 1.0)
     """
     tint = _live() if live else _accent()
     glow = int((34 if live else 24) * max(0.35, min(1.85, pulse)))
+    second = _accent_dim() if not live else tint
+    spark = _spark()
+    key = ("conv", int(size), bool(live), glow, tint.rgba(), second.rgba(), spark.rgba())
+    cached = _PULSE_ICON_CACHE.get(key)
+    if cached is not None:
+        return cached
     pm = QPixmap(size, size)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
@@ -232,15 +259,15 @@ def conversation_icon(size: int = 22, *, live: bool = False, pulse: float = 1.0)
     p.setBrush(Qt.BrushStyle.NoBrush)
     # Left arc opens right, right arc opens left: two speakers facing.
     p.drawArc(QRectF(size * 0.16, size * 0.22, size * 0.40, size * 0.46), 70 * 16, 220 * 16)
-    pen.setColor(_accent_dim() if not live else tint)
+    pen.setColor(second)
     p.setPen(pen)
     p.drawArc(QRectF(size * 0.44, size * 0.32, size * 0.40, size * 0.46), 250 * 16, 220 * 16)
 
     p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(_spark())
+    p.setBrush(spark)
     p.drawEllipse(QPointF(size * 0.50, size * 0.50), 1.3, 1.3)
     p.end()
-    return QIcon(pm)
+    return _store_pulse_icon(key, QIcon(pm))
 
 
 # Workspace chrome is drawn in the same line language as the send flare,

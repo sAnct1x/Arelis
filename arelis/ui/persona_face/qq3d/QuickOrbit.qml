@@ -153,12 +153,43 @@ Item {
         fragmentShader: orbit.sh("line.frag.qsb")
     }
 
+    component InactiveLayer: ShaderEffect {
+        visible: orbit.treeOn < 0.999
+        property real time: 0
+        property real form: 0
+        property real warm: 0
+        property real pulseT: 0
+        property real words: 0
+        property real speakHead: 0
+        property real ringScale: 1
+        property real fullHalf: 0
+        property real listenHalf: 0
+        property real fadeMargin: 0
+        property real strand: 0
+        property real dustClock: 0
+        property real speed: 0
+        property real hasHub: 0
+        property real pad0: 0
+        property size view: Qt.size(0, 0)
+        property point hub: Qt.point(0, 0)
+        property vector4d ring: Qt.vector4d(0, 0, 0, 0)
+        property color ice: "black"
+        property color gold: "black"
+        property color coreColor: "black"
+        property vector4d tree: Qt.vector4d(0, 0, 0, 0)
+        property point feet: Qt.point(0, 0)
+        property point reality: Qt.point(-1, -1)
+        property real flow: 0
+        property real packetFlow: 0
+        property real treeOn: 1
+        fragmentShader: orbit.sh("line.frag.qsb")
+    }
+
     Repeater {
         model: 4
-        Layer {
+        InactiveLayer {
             required property int index
             strand: index
-            visible: orbit.treeOn < 0.999   // under the tree its alpha is 0: draw nothing
             mesh: GridMesh { resolution: Qt.size(192, 1) }
             vertexShader: orbit.sh("strand.vert.qsb")
         }
@@ -218,7 +249,7 @@ Item {
 
     Repeater {
         model: 3
-        Layer {
+        InactiveLayer {
             required property int index
             visible: orbit.st.hasHub && orbit.treeOn < 0.999
             strand: index

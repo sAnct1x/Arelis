@@ -257,3 +257,38 @@ def test_now_line_names_the_half_of_the_day(monkeypatch) -> None:
     assert "2:31 AM" in agent_loop.now_line()
     fixed["when"] = datetime(2026, 9, 26, 14, 31)
     assert "2:31 PM" in agent_loop.now_line()
+
+
+def test_prefix_warmup_with_store_matches_turn1_stable_prefix(
+    tmp_path, monkeypatch
+) -> None:
+    """Warmup with the session store includes episodes so Turn 1 matches byte-for-byte."""
+    from arelis.core.agent_loop import static_system_prefix
+    from arelis.llm.startup import prefix_warmup_for
+    from arelis.memory.store import MemoryStore
+
+    monkeypatch.setattr("arelis.config.load_persona", lambda _cfg: "PERSONA")
+    monkeypatch.setattr("arelis.core.agent_loop.theme_line", lambda: "THEME")
+    monkeypatch.setattr(
+        sections, "standing_profile_prompt_line", lambda **_: "PROFILE"
+    )
+    monkeypatch.setattr(sections, "contacts_prompt_line", lambda: "CONTACTS")
+
+    store = MemoryStore(tmp_path / "memory.db")
+    try:
+        store.add_episode("Checked Mars opposition timings.")
+        tools = SimpleNamespace(chat_tools=lambda names=None, *, param_hints=False: [])
+        config = {"llamacpp": {"default_cap": 32768}}
+
+        warm = prefix_warmup_for(config, tools, store=store)
+        assert warm is not None
+
+        turn1 = list(static_system_prefix("PERSONA"))
+        loop_like = SimpleNamespace(config=config, memory=SimpleNamespace(sink=store))
+        sections.append_stable_operating_context(turn1, loop_like, active_room=None)
+        sections.append_stable_delivery_context(turn1, loop_like, speak=False)
+
+        assert warm.messages == turn1
+        assert any("Checked Mars opposition timings." in m["content"] for m in warm.messages)
+    finally:
+        store.close()

@@ -49,22 +49,37 @@ def world_state_prompt_line(
     except Exception as exc:
         log.debug("world_state role skipped: %s", exc)
 
-    try:
-        tasks = _open_tasks_part(store)
-        if tasks:
-            parts.append(tasks)
-    except Exception as exc:
-        log.debug("world_state tasks skipped: %s", exc)
+    open_tasks: list[dict[str, Any]] | None = None
+    active_goals: list[dict[str, Any]] | None = None
+    if store is not None:
+        list_tasks = getattr(store, "list_tasks", None)
+        if callable(list_tasks):
+            try:
+                open_tasks = list(list_tasks(status="open", limit=500) or [])
+            except Exception as exc:
+                log.debug("world_state tasks skipped: %s", exc)
+        list_goals = getattr(store, "list_goals", None)
+        if callable(list_goals):
+            try:
+                active_goals = list(list_goals(status="active", limit=500) or [])
+            except Exception as exc:
+                log.debug("world_state goals skipped: %s", exc)
+
+    tasks = _open_tasks_part(store, rows=open_tasks)
+    if tasks:
+        parts.append(tasks)
+
+    goals = _active_goals_part(store, rows=active_goals)
+    if goals:
+        parts.append(goals)
 
     try:
-        goals = _active_goals_part(store)
-        if goals:
-            parts.append(goals)
-    except Exception as exc:
-        log.debug("world_state goals skipped: %s", exc)
-
-    try:
-        attention = _attention_count_part(store, config)
+        attention = _attention_count_part(
+            store,
+            config,
+            open_tasks=open_tasks,
+            active_goals=active_goals,
+        )
         if attention:
             parts.append(attention)
     except Exception as exc:
@@ -138,29 +153,44 @@ def _place_part(config: dict[str, Any]) -> str:
     return f"place {place}"
 
 
-def _open_tasks_part(store: Any) -> str:
-    if store is None:
+_UNSET: Any = object()
+
+
+def _open_tasks_part(store: Any, *, rows: Any = _UNSET) -> str:
+    if rows is _UNSET:
+        if store is None:
+            return ""
+        list_tasks = getattr(store, "list_tasks", None)
+        if not callable(list_tasks):
+            return ""
+        rows = list_tasks(status="open", limit=500)
+    elif rows is None:
         return ""
-    list_tasks = getattr(store, "list_tasks", None)
-    if not callable(list_tasks):
-        return ""
-    rows = list_tasks(status="open", limit=500)
     count = len(rows or [])
     return f"open tasks {count}"
 
 
-def _active_goals_part(store: Any) -> str:
-    if store is None:
+def _active_goals_part(store: Any, *, rows: Any = _UNSET) -> str:
+    if rows is _UNSET:
+        if store is None:
+            return ""
+        list_goals = getattr(store, "list_goals", None)
+        if not callable(list_goals):
+            return ""
+        rows = list_goals(status="active", limit=500)
+    elif rows is None:
         return ""
-    list_goals = getattr(store, "list_goals", None)
-    if not callable(list_goals):
-        return ""
-    rows = list_goals(status="active", limit=500)
     count = len(rows or [])
     return f"active goals {count}"
 
 
-def _attention_count_part(store: Any, config: dict[str, Any]) -> str:
+def _attention_count_part(
+    store: Any,
+    config: dict[str, Any],
+    *,
+    open_tasks: Any = _UNSET,
+    active_goals: Any = _UNSET,
+) -> str:
     """Count attention over the same rules the emailed briefing applies.
 
     Events and mail used to be passed in empty here, which quietly made
@@ -183,10 +213,16 @@ def _attention_count_part(store: Any, config: dict[str, Any]) -> str:
     from arelis.config import PROJECT_ROOT
     from arelis.notify.sources import cached_unread_mail, load_today_events
 
-    list_tasks = getattr(store, "list_tasks", None)
-    list_goals = getattr(store, "list_goals", None)
-    tasks = list_tasks(status="open", limit=200) if callable(list_tasks) else []
-    goals = list_goals(status="active", limit=200) if callable(list_goals) else []
+    if open_tasks is _UNSET:
+        list_tasks = getattr(store, "list_tasks", None)
+        tasks = list_tasks(status="open", limit=200) if callable(list_tasks) else []
+    else:
+        tasks = list(open_tasks or [])[:200]
+    if active_goals is _UNSET:
+        list_goals = getattr(store, "list_goals", None)
+        goals = list_goals(status="active", limit=200) if callable(list_goals) else []
+    else:
+        goals = list(active_goals or [])[:200]
     now = datetime.now().astimezone()
     file_rules = list(attention_cfg.get("file_rules") or [])
     snaps = snapshot_file_rules(file_rules, project_root=PROJECT_ROOT, now=now)

@@ -305,7 +305,13 @@ class OrbitCanvas(QWidget):
         self._dim = 0.92 if want else 0.42
         from arelis.ui import idle_ab
 
-        if want and self.isVisible() and not self._timer.isActive() and idle_ab.idle_timers():
+        if (
+            want
+            and self.isVisible()
+            and active_theme() != "filament"
+            and not self._timer.isActive()
+            and idle_ab.idle_timers()
+        ):
             self._timer.start()
         elif not want and not self.isVisible():
             self._timer.stop()
@@ -314,6 +320,9 @@ class OrbitCanvas(QWidget):
     def set_animating(self, on: bool) -> None:
         from arelis.ui import idle_ab
 
+        if on and active_theme() == "filament":
+            self._timer.stop()
+            return
         if on and not idle_ab.idle_timers():
             self.update()
             return
@@ -324,7 +333,14 @@ class OrbitCanvas(QWidget):
             self._timer.stop()
             self.update()
 
+    def hideEvent(self, event) -> None:  # type: ignore[override]
+        self._timer.stop()
+        super().hideEvent(event)
+
     def _tick(self) -> None:
+        if active_theme() == "filament" or not self.isVisible():
+            self._timer.stop()
+            return
         step = 0.03 if self._thinking else 0.04
         period = 4.8 if self._thinking else 3.2
         self._angle = (self._angle + 360.0 * step / 14.0) % 360.0
@@ -551,6 +567,8 @@ class OrbitIdle(QWidget):
             orbit.setVisible(not filament)
             if filament:
                 orbit.set_animating(False)
+            else:
+                orbit.set_animating(self.isVisible())
         hair = getattr(self, "idle_hairline", None)
         if hair is not None:
             hair.setVisible(not filament)
@@ -738,7 +756,7 @@ class OrbitIdle(QWidget):
     def showEvent(self, event) -> None:  # type: ignore[override]
         super().showEvent(event)
         orbit = getattr(self, "orbit", None)
-        if orbit is not None:
+        if orbit is not None and active_theme() != "filament":
             orbit.set_animating(True)
         self._layout_idle()
 

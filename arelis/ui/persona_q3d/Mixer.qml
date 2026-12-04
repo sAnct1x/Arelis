@@ -46,6 +46,9 @@ QtObject {
     readonly property var uprightBones: ["CC_Base_Waist", "CC_Base_Spine01", "CC_Base_Spine02"]
     property var _spine: []       // indices in _bones of the uprightBones rotations, base first
     property var _proxies: []
+    property var _poseA: []
+    property var _poseB: []
+    property var _last: []
     property var _rotIdx: null    // Map: bone node -> index in _bones of its rotation
     property var _moved: null     // Set: nodes whose sceneRotation depends on the pose
     readonly property var keepBase: /^CC_Base_(NeckTwist0[12]|Head|FacialBone|JawRoot|.*Eye|Tongue.*|Teeth.*|UpperJaw)$/
@@ -78,6 +81,9 @@ QtObject {
             }
         }
         _tl = tl; _bones = bones; _keep = keep; _proxies = held   // held here so the JS heap keeps every proxy
+        _poseA = new Array(bones.length)
+        _poseB = new Array(bones.length)
+        _last = new Array(bones.length)
         var rot = new Map()
         for (i = 0; i < bones.length; i++) if (bones[i].prop === "rotation") rot.set(bones[i].node, i)
         _rotIdx = rot
@@ -111,14 +117,22 @@ QtObject {
 
     function rate(name) { return Logic.RATE[name] || 1 }
 
-    function sample(name, t) {   // the clip's pose at t, from the proxies (her bones are not touched)
+    function sample(name, t, out) {   // the clip's pose at t, from the proxies (her bones are not touched)
         for (var i = 0; i < _bones.length; i++) _bones[i].proxy[_bones[i].prop] = _bones[i].rest
         var tl = _tl[name], f = tl.startFrame + t * rate(name) * 1000
         if (tl.currentFrame === f) tl.currentFrame = f + 0.001   // a write only evaluates on change
         tl.currentFrame = f
-        var out = new Array(_bones.length)
+        if (!out) out = new Array(_bones.length)
         for (i = 0; i < _bones.length; i++) out[i] = copy(_bones[i].proxy[_bones[i].prop])
         return out
+    }
+
+    function sameVal(a, b) {
+        if (a.scalar !== undefined) {
+            return Math.abs(a.scalar - b.scalar) <= 1e-6 && Math.abs(a.x - b.x) <= 1e-6
+                && Math.abs(a.y - b.y) <= 1e-6 && Math.abs(a.z - b.z) <= 1e-6
+        }
+        return Math.abs(a.x - b.x) <= 1e-6 && Math.abs(a.y - b.y) <= 1e-6 && Math.abs(a.z - b.z) <= 1e-6
     }
 
     // A node's scene rotation with this frame's pose (not yet written): its parent's times its local rotation,
@@ -174,15 +188,20 @@ QtObject {
         if (!_logic) return
         var bl = _logic.step(dt)
         if (bl) {
-            var pose = sample(bl.cur.name, bl.cur.t)
+            var pose = sample(bl.cur.name, bl.cur.t, _poseA)
             if (bl.prev) {
-                var prev = sample(bl.prev.name, bl.prev.t)
+                var prev = sample(bl.prev.name, bl.prev.t, _poseB)
                 for (var i = 0; i < _bones.length; i++) pose[i] = mixValue(prev[i], pose[i], bl.w)
             }
             _clip = bl.cur.name; _w = bl.w
             settle(dt, pose)
             upright(pose)
-            for (i = 0; i < _bones.length; i++) _bones[i].node[_bones[i].prop] = pose[i]   // each bone once, final
+            for (i = 0; i < _bones.length; i++) {
+                if (!_last[i] || !sameVal(_last[i], pose[i])) {
+                    _bones[i].node[_bones[i].prop] = pose[i]   // each changed bone once, final
+                    _last[i] = pose[i]
+                }
+            }
         }
         _mode = _logic.state().mode
     }

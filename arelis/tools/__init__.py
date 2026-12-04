@@ -1,79 +1,176 @@
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from arelis.llm.router import ModelRouter
-from arelis.llm.startup import vl_model_installed
-from arelis.location import build_location
-from arelis.mail import Mailer, load_account
-from arelis.memory import MemoryStore
-from arelis.memory.docs import (
-    DEFAULT_CHUNK_CHARS,
-    DEFAULT_CHUNK_OVERLAP,
-    DEFAULT_MAX_FILE_BYTES,
-    DocumentIndexer,
-)
-from arelis.memory.indexer import DEFAULT_EMBED_MODEL
-from arelis.memory.mail_index import MailIndexer
-from arelis.paths import user_data_dir
-from arelis.sms import DEFAULT_MAX_BODY_CHARS
-from arelis.sms_android import AndroidSmsProvider, load_sms_account
-from arelis.tools.agenda import AgendaTool
-from arelis.tools.analyze import AnalyzeTool
-from arelis.tools.base import ToolRegistry
-from arelis.tools.browser_tool import BrowserTool
-from arelis.tools.calculator import CalculatorTool
-from arelis.tools.camera_capture import CameraTool
-from arelis.tools.cas import CasTool
-from arelis.tools.catalog import CatalogTool, catalog_place
-from arelis.tools.clipboard import ClipboardTool
-from arelis.tools.code_workspace import CodeWorkspaceTool
-from arelis.tools.contacts_tool import ContactsTool
-from arelis.tools.data_cell import DataCellTool
-from arelis.tools.desktop_tool import DesktopTool
-from arelis.tools.diagnostics import DiagnosticsTool
-from arelis.tools.diagram import DiagramTool
-from arelis.tools.doc_extract import DocExtractTool
-from arelis.tools.document import DocumentTool
-from arelis.tools.earth_tool import EarthTool
-from arelis.tools.email_send import SendEmailTool
-from arelis.tools.git_info import GitInfoTool
-from arelis.tools.goals import GoalsTool
-from arelis.tools.image import ImageTool
-from arelis.tools.image_edit import ImageEditTool
-from arelis.tools.image_io import CHAT_MAX_EDGE, DEFAULT_MAX_EDGE
-from arelis.tools.inbound_sms import InboundSmsTool
-from arelis.tools.inbox import InboxTool
-from arelis.tools.memory_tool import MemoryTool
-from arelis.tools.notes import NotesTool
-from arelis.tools.ocr import OcrTool
-from arelis.tools.pdf_assemble import PdfAssembleTool
-from arelis.tools.plot import PlotTool
-from arelis.tools.python_exec import PythonTool
-from arelis.tools.recall import RecallTool
-from arelis.tools.remind import RemindTool
-from arelis.tools.research_report import ResearchReportTool
-from arelis.tools.run_script import RunScriptTool
-from arelis.tools.run_task import RunTaskTool
-from arelis.tools.schedule_jobs import ScheduleTool
-from arelis.tools.scrape import ScrapeTool
-from arelis.tools.search import build_search_tool
-from arelis.tools.sentinel_tool import sentinel_tools
-from arelis.tools.sms_send import SendSmsTool
-from arelis.tools.solar_tool import SolarTool
-from arelis.tools.sql_query import SqlTool
-from arelis.tools.tasks import TasksTool
-from arelis.tools.tile import TileTool
-from arelis.tools.transcribe import TranscribeTool
-from arelis.tools.units import UnitsTool
-from arelis.tools.user_location import UserLocationTool
-from arelis.tools.vision import VisionTool
-from arelis.tools.watch import WatchTool
-from arelis.tools.weather import WeatherTool
-from arelis.tools.web import WebFetchTool
-from arelis.workspace import WorkspaceRoots
+if TYPE_CHECKING:
+    from arelis.llm.router import ModelRouter
+    from arelis.llm.startup import vl_model_installed
+    from arelis.location import build_location
+    from arelis.mail import Mailer, load_account
+    from arelis.memory import MemoryStore
+    from arelis.memory.docs import (
+        DEFAULT_CHUNK_CHARS,
+        DEFAULT_CHUNK_OVERLAP,
+        DEFAULT_MAX_FILE_BYTES,
+        DocumentIndexer,
+    )
+    from arelis.memory.indexer import DEFAULT_EMBED_MODEL
+    from arelis.memory.mail_index import MailIndexer
+    from arelis.paths import user_data_dir
+    from arelis.sms import DEFAULT_MAX_BODY_CHARS
+    from arelis.sms_android import AndroidSmsProvider, load_sms_account
+    from arelis.tools.agenda import AgendaTool
+    from arelis.tools.analyze import AnalyzeTool
+    from arelis.tools.base import ToolRegistry
+    from arelis.tools.browser_tool import BrowserTool
+    from arelis.tools.calculator import CalculatorTool
+    from arelis.tools.camera_capture import CameraTool
+    from arelis.tools.cas import CasTool
+    from arelis.tools.catalog import CatalogTool, catalog_place
+    from arelis.tools.clipboard import ClipboardTool
+    from arelis.tools.code_workspace import CodeWorkspaceTool
+    from arelis.tools.contacts_tool import ContactsTool
+    from arelis.tools.data_cell import DataCellTool
+    from arelis.tools.desktop_tool import DesktopTool
+    from arelis.tools.diagnostics import DiagnosticsTool
+    from arelis.tools.diagram import DiagramTool
+    from arelis.tools.doc_extract import DocExtractTool
+    from arelis.tools.document import DocumentTool
+    from arelis.tools.earth_tool import EarthTool
+    from arelis.tools.email_send import SendEmailTool
+    from arelis.tools.git_info import GitInfoTool
+    from arelis.tools.goals import GoalsTool
+    from arelis.tools.image import ImageTool
+    from arelis.tools.image_edit import ImageEditTool
+    from arelis.tools.image_io import CHAT_MAX_EDGE, DEFAULT_MAX_EDGE
+    from arelis.tools.inbound_sms import InboundSmsTool
+    from arelis.tools.inbox import InboxTool
+    from arelis.tools.memory_tool import MemoryTool
+    from arelis.tools.notes import NotesTool
+    from arelis.tools.ocr import OcrTool
+    from arelis.tools.pdf_assemble import PdfAssembleTool
+    from arelis.tools.plot import PlotTool
+    from arelis.tools.python_exec import PythonTool
+    from arelis.tools.recall import RecallTool
+    from arelis.tools.remind import RemindTool
+    from arelis.tools.research_report import ResearchReportTool
+    from arelis.tools.run_script import RunScriptTool
+    from arelis.tools.run_task import RunTaskTool
+    from arelis.tools.schedule_jobs import ScheduleTool
+    from arelis.tools.scrape import ScrapeTool
+    from arelis.tools.search import build_search_tool
+    from arelis.tools.sentinel_tool import sentinel_tools
+    from arelis.tools.sms_send import SendSmsTool
+    from arelis.tools.solar_tool import SolarTool
+    from arelis.tools.sql_query import SqlTool
+    from arelis.tools.tasks import TasksTool
+    from arelis.tools.tile import TileTool
+    from arelis.tools.transcribe import TranscribeTool
+    from arelis.tools.units import UnitsTool
+    from arelis.tools.user_location import UserLocationTool
+    from arelis.tools.vision import VisionTool
+    from arelis.tools.watch import WatchTool
+    from arelis.tools.weather import WeatherTool
+    from arelis.tools.web import WebFetchTool
+    from arelis.workspace import WorkspaceRoots
+
+# Deferred until build_tool_registry() or explicit attribute access so importing a
+# single lightweight submodule (e.g. arelis.tools.policy or arelis.tools.gpu_lease)
+# does not pull in Pint, sympy, matplotlib, astropy, pandas, or all 50+ tools.
+_LAZY_IMPORTS: dict[str, tuple[str, str]] = {
+    "ModelRouter": ("arelis.llm.router", "ModelRouter"),
+    "vl_model_installed": ("arelis.llm.startup", "vl_model_installed"),
+    "build_location": ("arelis.location", "build_location"),
+    "Mailer": ("arelis.mail", "Mailer"),
+    "load_account": ("arelis.mail", "load_account"),
+    "MemoryStore": ("arelis.memory", "MemoryStore"),
+    "DEFAULT_CHUNK_CHARS": ("arelis.memory.docs", "DEFAULT_CHUNK_CHARS"),
+    "DEFAULT_CHUNK_OVERLAP": ("arelis.memory.docs", "DEFAULT_CHUNK_OVERLAP"),
+    "DEFAULT_MAX_FILE_BYTES": ("arelis.memory.docs", "DEFAULT_MAX_FILE_BYTES"),
+    "DocumentIndexer": ("arelis.memory.docs", "DocumentIndexer"),
+    "DEFAULT_EMBED_MODEL": ("arelis.memory.indexer", "DEFAULT_EMBED_MODEL"),
+    "MailIndexer": ("arelis.memory.mail_index", "MailIndexer"),
+    "user_data_dir": ("arelis.paths", "user_data_dir"),
+    "DEFAULT_MAX_BODY_CHARS": ("arelis.sms", "DEFAULT_MAX_BODY_CHARS"),
+    "AndroidSmsProvider": ("arelis.sms_android", "AndroidSmsProvider"),
+    "load_sms_account": ("arelis.sms_android", "load_sms_account"),
+    "AgendaTool": ("arelis.tools.agenda", "AgendaTool"),
+    "AnalyzeTool": ("arelis.tools.analyze", "AnalyzeTool"),
+    "ToolRegistry": ("arelis.tools.base", "ToolRegistry"),
+    "BrowserTool": ("arelis.tools.browser_tool", "BrowserTool"),
+    "CalculatorTool": ("arelis.tools.calculator", "CalculatorTool"),
+    "CameraTool": ("arelis.tools.camera_capture", "CameraTool"),
+    "CasTool": ("arelis.tools.cas", "CasTool"),
+    "CatalogTool": ("arelis.tools.catalog", "CatalogTool"),
+    "catalog_place": ("arelis.tools.catalog", "catalog_place"),
+    "ClipboardTool": ("arelis.tools.clipboard", "ClipboardTool"),
+    "CodeWorkspaceTool": ("arelis.tools.code_workspace", "CodeWorkspaceTool"),
+    "ContactsTool": ("arelis.tools.contacts_tool", "ContactsTool"),
+    "DataCellTool": ("arelis.tools.data_cell", "DataCellTool"),
+    "DesktopTool": ("arelis.tools.desktop_tool", "DesktopTool"),
+    "DiagnosticsTool": ("arelis.tools.diagnostics", "DiagnosticsTool"),
+    "DiagramTool": ("arelis.tools.diagram", "DiagramTool"),
+    "DocExtractTool": ("arelis.tools.doc_extract", "DocExtractTool"),
+    "DocumentTool": ("arelis.tools.document", "DocumentTool"),
+    "EarthTool": ("arelis.tools.earth_tool", "EarthTool"),
+    "SendEmailTool": ("arelis.tools.email_send", "SendEmailTool"),
+    "GitInfoTool": ("arelis.tools.git_info", "GitInfoTool"),
+    "GoalsTool": ("arelis.tools.goals", "GoalsTool"),
+    "ImageTool": ("arelis.tools.image", "ImageTool"),
+    "ImageEditTool": ("arelis.tools.image_edit", "ImageEditTool"),
+    "CHAT_MAX_EDGE": ("arelis.tools.image_io", "CHAT_MAX_EDGE"),
+    "DEFAULT_MAX_EDGE": ("arelis.tools.image_io", "DEFAULT_MAX_EDGE"),
+    "InboundSmsTool": ("arelis.tools.inbound_sms", "InboundSmsTool"),
+    "InboxTool": ("arelis.tools.inbox", "InboxTool"),
+    "MemoryTool": ("arelis.tools.memory_tool", "MemoryTool"),
+    "NotesTool": ("arelis.tools.notes", "NotesTool"),
+    "OcrTool": ("arelis.tools.ocr", "OcrTool"),
+    "PdfAssembleTool": ("arelis.tools.pdf_assemble", "PdfAssembleTool"),
+    "PlotTool": ("arelis.tools.plot", "PlotTool"),
+    "PythonTool": ("arelis.tools.python_exec", "PythonTool"),
+    "RecallTool": ("arelis.tools.recall", "RecallTool"),
+    "RemindTool": ("arelis.tools.remind", "RemindTool"),
+    "ResearchReportTool": ("arelis.tools.research_report", "ResearchReportTool"),
+    "RunScriptTool": ("arelis.tools.run_script", "RunScriptTool"),
+    "RunTaskTool": ("arelis.tools.run_task", "RunTaskTool"),
+    "ScheduleTool": ("arelis.tools.schedule_jobs", "ScheduleTool"),
+    "ScrapeTool": ("arelis.tools.scrape", "ScrapeTool"),
+    "build_search_tool": ("arelis.tools.search", "build_search_tool"),
+    "sentinel_tools": ("arelis.tools.sentinel_tool", "sentinel_tools"),
+    "SendSmsTool": ("arelis.tools.sms_send", "SendSmsTool"),
+    "SolarTool": ("arelis.tools.solar_tool", "SolarTool"),
+    "SqlTool": ("arelis.tools.sql_query", "SqlTool"),
+    "TasksTool": ("arelis.tools.tasks", "TasksTool"),
+    "TileTool": ("arelis.tools.tile", "TileTool"),
+    "TranscribeTool": ("arelis.tools.transcribe", "TranscribeTool"),
+    "UnitsTool": ("arelis.tools.units", "UnitsTool"),
+    "UserLocationTool": ("arelis.tools.user_location", "UserLocationTool"),
+    "VisionTool": ("arelis.tools.vision", "VisionTool"),
+    "WatchTool": ("arelis.tools.watch", "WatchTool"),
+    "WeatherTool": ("arelis.tools.weather", "WeatherTool"),
+    "WebFetchTool": ("arelis.tools.web", "WebFetchTool"),
+    "WorkspaceRoots": ("arelis.workspace", "WorkspaceRoots"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    target = _LAZY_IMPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    mod_name, attr_name = target
+    value = getattr(importlib.import_module(mod_name), attr_name)
+    globals()[name] = value
+    return value
+
+
+def _ensure_registry_imports() -> None:
+    g = globals()
+    for name in _LAZY_IMPORTS:
+        if name not in g:
+            __getattr__(name)
 
 
 def build_tool_registry(
@@ -120,6 +217,7 @@ def build_tool_registry(
     """
     if attended is None:
         attended = allow_send
+    _ensure_registry_imports()
     registry = ToolRegistry()
     workspace = workspace or WorkspaceRoots.from_config(config)
     tools_cfg = config.get("tools", {})
