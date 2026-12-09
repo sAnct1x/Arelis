@@ -90,6 +90,7 @@ class RealitySolarHost(QWidget):
         self.menu_up = False
         self._view = None
         self._container: QWidget | None = None
+        self._loading = False
         self.controller = RealitySolarController(self)
         self.controller.enterEarthRequested.connect(self.enter_earth_requested.emit)
         self.controller.openHandsRequested.connect(self.hands_requested.emit)
@@ -100,17 +101,20 @@ class RealitySolarHost(QWidget):
         self._layout.setSpacing(0)
 
     def ensure_view(self) -> bool:
-        if self._view is not None:
+        if self._view is not None or self._loading or self._layout.count() > 0:
             return True
         qml = qml_root_path()
         if not qml.is_file():
             log.warning("RealitySolarHost: QML missing at %s", qml)
             return False
+        self._loading = True
         try:
             from PySide6.QtQuickWidgets import QQuickWidget
 
             register_reality_qml_types()
             view = QQuickWidget(self)
+            self._view = view
+            self._container = view
             view.setObjectName("RealitySolarScene")
             view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
             view.setClearColor(QColor("#04030a"))
@@ -124,6 +128,9 @@ class RealitySolarHost(QWidget):
             if view.status() == QQuickWidget.Status.Error:
                 errs = "; ".join(e.toString() for e in view.errors())
                 log.warning("RealitySolarHost QML errors: %s", errs)
+                self._view = None
+                self._container = None
+                view.deleteLater()
                 return False
 
             root = view.rootObject()
@@ -133,12 +140,14 @@ class RealitySolarHost(QWidget):
                 self.controller.attach_geometries(orbit_geom, grid_geom)
 
             self._layout.addWidget(view)
-            self._view = view
-            self._container = view
             return True
         except Exception:
+            self._view = None
+            self._container = None
             log.exception("RealitySolarHost failed to initialize QtQuick3D view")
             return False
+        finally:
+            self._loading = False
 
     def quick_view(self):
         return self._view

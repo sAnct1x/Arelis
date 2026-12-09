@@ -66,8 +66,13 @@ void MAIN()
         vec3 H = normalize(L + V);
         float spec = pow(max(dot(N, H), 0.0), 42.0) * oceanMask * 0.45 * dayFactor;
 
-        vec3 nightLit = nightCol * vec3(1.15, 0.92, 0.65) * 1.45 * (1.0 - cloudVis * 0.55)
-                        + surf * vec3(0.035, 0.055, 0.095);
+        // From space (patchAlpha=0), show Black Marble city lights on the night hemisphere.
+        // When zoomed into crisp Esri tiles (patchAlpha->1), fade out low-res 2K night lights
+        // and reveal the high-res imagery with readable moonlit/tactical night illumination.
+        float nightGlow = (1.0 - cloudVis * 0.55) * (1.0 - patchAlpha * 0.92);
+        vec3 nightSurfTint = mix(vec3(0.035, 0.055, 0.095), vec3(0.62, 0.70, 0.82), patchAlpha);
+        vec3 nightLit = nightCol * vec3(1.15, 0.92, 0.65) * 1.45 * nightGlow
+                        + surf * nightSurfTint;
         color = mix(nightLit, dayLit + vec3(spec), dayFactor);
     } else if (styleMode < 1.5) {
         // Dark Tactical mode: crisp dark cartography + subtle solar shading

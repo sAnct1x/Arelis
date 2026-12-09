@@ -21,6 +21,8 @@ def test_world_window_enters_solar_earth_and_hands(qt_app, monkeypatch, tmp_path
     qt_app.processEvents()
 
     window.enter_solar()
+    window.solar_v2.ensure_view()
+    assert window.solar_v2._layout.count() <= 1
     assert window.stack.currentWidget() is window.solar_v2
     assert window.solar_active()
     assert window.heading.text() == "solar system"

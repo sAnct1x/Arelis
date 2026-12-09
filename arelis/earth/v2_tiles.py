@@ -16,7 +16,7 @@ from io import BytesIO
 from pathlib import Path
 
 import httpx
-from PIL import Image
+from PIL import Image, ImageOps
 
 TILE_STYLES: dict[str, dict[str, str]] = {
     "satellite": {
@@ -26,8 +26,8 @@ TILE_STYLES: dict[str, dict[str, str]] = {
     },
     "dark": {
         "label": "Dark Tactical",
-        "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-        "credit": "Esri Dark Gray Canvas",
+        "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        "credit": "Esri Dark Tactical",
     },
     "streets": {
         "label": "Streets",
@@ -113,7 +113,8 @@ class EarthTileManager:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.allow_network = allow_network
         self._on_patch_ready = on_patch_ready
-        self._pool = ThreadPoolExecutor(max_workers=6, thread_name_prefix="earth-v2-tiles")
+        self._pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="earth-v2-tiles")
+        self._tile_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="earth-v2-http")
         self._lock = threading.Lock()
         self._latest_key: tuple[str, int, int, int] | None = None
         self._inflight_key: tuple[str, int, int, int] | None = None
@@ -130,6 +131,7 @@ class EarthTileManager:
     def close(self) -> None:
         self._closed = True
         self._pool.shutdown(wait=False, cancel_futures=True)
+        self._tile_pool.shutdown(wait=False, cancel_futures=True)
         try:
             self._client.close()
         except Exception:  # fail-soft on tile cache/network decode
@@ -168,7 +170,44 @@ class EarthTileManager:
         return True
 
     def _tile_path(self, style: str, z: int, x: int, y: int) -> Path:
-        return self.cache_dir / style / str(z) / str(x) / f"{y}.img"
+        folder = "dark_v2" if style == "dark" else style
+        return self.cache_dir / folder / str(z) / str(x) / f"{y}.img"
+
+    @staticmethod
+    def _style_transform(style: str, im: Image.Image) -> Image.Image:
+        rgb = im.convert("RGB")
+        if style != "dark":
+            return rgb
+        # Convert crisp street cartography into high-contrast dark tactical obsidian/cyan
+        inv = ImageOps.invert(rgb)
+        r, g, b = inv.split()
+        r = r.point(lambda v: int(v * 0.72))
+        g = g.point(lambda v: int(v * 0.86))
+        b = b.point(lambda v: min(255, int(v * 1.04) + 10))
+        return Image.merge("RGB", (r, g, b))
+
+    def _fallback_from_parent(self, style: str, z: int, x: int, y: int) -> Image.Image | None:
+        """Upscale a cached parent tile so a failed HTTP tile never leaves a black hole."""
+        for dz in (1, 2, 3):
+            pz = z - dz
+            if pz < 2:
+                break
+            px, py = x >> dz, y >> dz
+            p = self._tile_path(style, pz, px, py)
+            if p.exists() and p.stat().st_size > 128:
+                try:
+                    with Image.open(p) as pim:
+                        pim_rgb = self._style_transform(style, pim)
+                        scale = 1 << dz
+                        sub_w = pim_rgb.width / scale
+                        sub_h = pim_rgb.height / scale
+                        ox = (x - (px << dz)) * sub_w
+                        oy = (y - (py << dz)) * sub_h
+                        crop = pim_rgb.crop((ox, oy, ox + sub_w, oy + sub_h))
+                        return crop.resize((256, 256), Image.Resampling.BILINEAR)
+                except Exception:  # fail-soft on parent tile fallback decode
+                    continue
+        return None
 
     def _get_tile_image(
         self, style: str, z: int, x: int, y: int
@@ -178,24 +217,24 @@ class EarthTileManager:
         if p.exists() and p.stat().st_size > 128:
             try:
                 with Image.open(p) as im:
-                    return im.convert("RGB"), True
+                    return self._style_transform(style, im), True
             except Exception:  # fail-soft on tile cache/network decode
                 pass
         if not self.allow_network or self._closed:
-            return None, False
+            return self._fallback_from_parent(style, z, x, y), True
         url = TILE_STYLES[style]["url"].format(z=z, x=x, y=y)
         try:
             resp = self._client.get(url)
             if resp.status_code != 200 or len(resp.content) < 128:
-                return None, False
+                return self._fallback_from_parent(style, z, x, y), False
             p.parent.mkdir(parents=True, exist_ok=True)
             tmp = p.with_suffix(".tmp")
             tmp.write_bytes(resp.content)
             tmp.replace(p)
             with Image.open(BytesIO(resp.content)) as im:
-                return im.convert("RGB"), False
+                return self._style_transform(style, im), False
         except Exception:  # fail-soft on tile cache/network decode
-            return None, False
+            return self._fallback_from_parent(style, z, x, y), False
 
     def _build_patch(self, key: tuple[str, int, int, int], is_backdrop: bool = False) -> None:
         style, z, cx, cy = key
@@ -219,23 +258,35 @@ class EarthTileManager:
         rows = ty_end - ty_start + 1
         canvas = Image.new("RGB", (cols * 256, rows * 256), (12, 18, 28))
 
+        coords = [
+            (row_idx, col_idx, tx, ty)
+            for row_idx, ty in enumerate(range(ty_start, ty_end + 1))
+            for col_idx, tx in enumerate(range(tx_start, tx_end + 1))
+        ]
+        futs = [
+            (row_idx, col_idx, self._tile_pool.submit(self._get_tile_image, style, z, tx, ty))
+            for row_idx, col_idx, tx, ty in coords
+        ]
+
         cached = 0
         fetched = 0
         got_any = False
-        for row_idx, ty in enumerate(range(ty_start, ty_end + 1)):
-            for col_idx, tx in enumerate(range(tx_start, tx_end + 1)):
-                if self._closed:
-                    return
-                im, was_hit = self._get_tile_image(style, z, tx, ty)
-                if im is not None:
-                    if im.size != (256, 256):
-                        im = im.resize((256, 256), Image.Resampling.BILINEAR)
-                    canvas.paste(im, (col_idx * 256, row_idx * 256))
-                    got_any = True
-                    if was_hit:
-                        cached += 1
-                    else:
-                        fetched += 1
+        for row_idx, col_idx, fut in futs:
+            if self._closed:
+                return
+            try:
+                im, was_hit = fut.result(timeout=10.0)
+            except Exception:  # fail-soft on parallel tile future
+                im, was_hit = None, False
+            if im is not None:
+                if im.size != (256, 256):
+                    im = im.resize((256, 256), Image.Resampling.BILINEAR)
+                canvas.paste(im, (col_idx * 256, row_idx * 256))
+                got_any = True
+                if was_hit:
+                    cached += 1
+                else:
+                    fetched += 1
 
         if not got_any or self._closed:
             with self._lock:

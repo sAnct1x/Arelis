@@ -129,7 +129,11 @@ class SentinelStatusTool:
             data["security_events"] = sec
         if isinstance(metrics.get("warrants_minted"), int):
             warrants = int(metrics["warrants_minted"])
-            parts.append(f"{warrants} warrant" + ("" if warrants == 1 else "s"))
+            parts.append(
+                f"{warrants} warrant"
+                + ("" if warrants == 1 else "s")
+                + " (completed audit receipts)"
+            )
             data["warrants_minted"] = warrants
         auth = snap.get("authority")
         if isinstance(auth, dict):

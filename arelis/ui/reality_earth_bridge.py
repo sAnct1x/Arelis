@@ -240,6 +240,7 @@ class RealityEarthController(QObject):
     _patchReadyInternal = Signal(object)  # noqa: N815
     _radarReadyInternal = Signal(object)  # noqa: N815
     _buildingsReadyInternal = Signal(object, int, str)  # noqa: N815
+    _searchReadyInternal = Signal(int, object, bool)  # noqa: N815
 
     def __init__(
         self,
@@ -350,8 +351,10 @@ class RealityEarthController(QObject):
         self._last_mp4_path = ""
         self._ffmpeg_available = find_ffmpeg() is not None
 
-        # Search results
+        # Search results (non-blocking async Nominatim with generation guard)
         self._search_results: list[dict[str, Any]] = list(EARTH_PLACES[:8])
+        self._search_gen = 0
+        self._searchReadyInternal.connect(self._on_search_ready)
 
         # FPS & timers
         self._fps = 0
@@ -786,10 +789,82 @@ class RealityEarthController(QObject):
         self._following_id = "" if self._following_id == self._selected_id else self._selected_id
         self.selectionChanged.emit()
 
+    def _local_place_matches(self, query: str) -> list[dict[str, Any]] | None:
+        """Fast synchronous local gazetteer / lat-lon check (never touches network)."""
+        q = (query or "").strip().lower()
+        if not q:
+            return list(EARTH_PLACES[:8])
+        hits = [
+            p for p in EARTH_PLACES if q in p["name"].lower() or q in p["region"].lower()
+        ]
+        if hits:
+            return hits[:8]
+        if "," in q:
+            parts = [p.strip() for p in q.split(",", 1)]
+            try:
+                lat, lon = float(parts[0]), float(parts[1])
+                if -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0:
+                    return [
+                        {
+                            "name": f"{lat:.3f}, {lon:.3f}",
+                            "region": "Coordinates",
+                            "lat": lat,
+                            "lon": lon,
+                            "alt_km": 40.0,
+                        }
+                    ]
+            except ValueError:
+                pass
+        return None
+
+    def _run_async_search(self, gen: int, query: str, auto_fly: bool) -> None:
+        try:
+            hits = self._feeds.search_places(query)
+        except Exception:  # fail-soft on async geocoder lookup
+            hits = []
+        self._searchReadyInternal.emit(gen, hits, auto_fly)
+
+    def _on_search_ready(self, gen: int, hits: Any, auto_fly: bool) -> None:
+        if gen != self._search_gen:
+            return
+        self._search_results = list(hits) if isinstance(hits, list) else []
+        self.searchChanged.emit()
+        if auto_fly and self._search_results:
+            top = self._search_results[0]
+            self.flyTo(
+                float(top["lat"]),
+                float(top["lon"]),
+                float(top.get("alt_km") or 35.0),
+            )
+
     @Slot(str)
     def searchPlaces(self, query: str) -> None:
-        self._search_results = self._feeds.search_places(query)
-        self.searchChanged.emit()
+        self._search_gen += 1
+        gen = self._search_gen
+        local = self._local_place_matches(query)
+        if local is not None:
+            self._search_results = local
+            self.searchChanged.emit()
+            return
+        if len((query or "").strip()) < 3:
+            return
+        self._feeds._pool.submit(self._run_async_search, gen, query, False)
+
+    @Slot(str)
+    def submitSearch(self, query: str) -> None:
+        q = (query or "").strip()
+        if not q:
+            return
+        local = self._local_place_matches(q)
+        if local:
+            self._search_results = local
+            self.searchChanged.emit()
+            top = local[0]
+            self.flyTo(float(top["lat"]), float(top["lon"]), float(top.get("alt_km") or 35.0))
+            return
+        self._search_gen += 1
+        gen = self._search_gen
+        self._feeds._pool.submit(self._run_async_search, gen, q, True)
 
     @Slot(float, float, float)
     def flyTo(self, lat: float, lon: float, alt_km: float) -> None:

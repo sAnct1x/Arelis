@@ -190,7 +190,9 @@ Item {
 
             // API Cache & Budget pill
             Rectangle {
-                height: 26; width: apiTxt.implicitWidth + 16; radius: 7
+                Layout.preferredHeight: 26
+                Layout.preferredWidth: apiTxt.implicitWidth + 16
+                radius: 7
                 color: hud.apiDrawerOpen ? "#2a89B4FA" : "#14ffffff"
                 border.width: 1; border.color: hud.apiDrawerOpen ? "#7789B4FA" : hud.glassBorder
                 Text {
@@ -333,11 +335,19 @@ Item {
             Rectangle {
                 visible: hud.leftOpen
                 Layout.fillWidth: true
-                height: 30
+                Layout.preferredHeight: 30
                 radius: 8
                 color: "#14ffffff"
                 border.width: 1
                 border.color: searchInput.activeFocus ? hud.accent : hud.glassBorder
+                clip: true
+
+                Timer {
+                    id: searchDebounce
+                    interval: 280
+                    repeat: false
+                    onTriggered: earthCtrl.searchPlaces(searchInput.text)
+                }
 
                 TextInput {
                     id: searchInput
@@ -348,22 +358,49 @@ Item {
                     color: hud.textPrimary
                     font.pixelSize: 12
                     selectByMouse: true
-                    onTextChanged: earthCtrl.searchPlaces(text)
+                    clip: true
+                    onTextChanged: searchDebounce.restart()
                     onAccepted: {
-                        if (earthCtrl.searchResults.length > 0) {
-                            var p = earthCtrl.searchResults[0]
-                            earthCtrl.flyTo(p.lat, p.lon, p.alt_km)
-                        }
+                        searchDebounce.stop()
+                        earthCtrl.submitSearch(text)
                     }
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
                     anchors.leftMargin: 10
-                    text: "Fly to city or lat, lon..."
+                    anchors.right: parent.right
+                    anchors.rightMargin: 28
+                    elide: Text.ElideRight
+                    text: "Fly to city, address, or lat, lon..."
                     color: "#6b7894"
                     font.pixelSize: 12
                     visible: searchInput.text.length === 0
+                }
+                Rectangle {
+                    visible: searchInput.text.length > 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18; height: 18; radius: 9
+                    color: clrMa.containsMouse ? "#28ffffff" : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        color: hud.textMuted
+                        font.pixelSize: 13
+                    }
+                    MouseArea {
+                        id: clrMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            searchInput.text = ""
+                            searchDebounce.stop()
+                            earthCtrl.searchPlaces("")
+                        }
+                    }
                 }
             }
 

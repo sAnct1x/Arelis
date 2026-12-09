@@ -135,17 +135,22 @@ Item {
         running: true
         repeat: true
         onTriggered: {
-            var k = 0.18
+            var k = 0.16
             root.camLat += (root.targetLat - root.camLat) * k
             // Shortest-arc longitude damping
             var dlon = ((root.targetLon - root.camLon + 540.0) % 360.0) - 180.0
             root.camLon = ((root.camLon + dlon * k + 540.0) % 360.0) - 180.0
-            root.camAltKm += (root.targetAltKm - root.camAltKm) * k
+            // Smooth logarithmic altitude easing (no sudden drop or crawl)
+            var logCur = Math.log(Math.max(2.0, root.camAltKm))
+            var logTgt = Math.log(Math.max(2.0, root.targetAltKm))
+            root.camAltKm = Math.exp(logCur + (logTgt - logCur) * k)
             root.camTiltDeg += (root.targetTiltDeg - root.camTiltDeg) * k
             root.updateCamera()
 
+            // Avoid spamming intermediate tile zooms while mid-flight
+            var inFlight = Math.abs(logCur - logTgt) > 0.35 || Math.abs(root.targetLat - root.camLat) > 2.5
             var nowMs = Date.now()
-            if (nowMs - root._lastReportedMs > 220) {
+            if (!inFlight && nowMs - root._lastReportedMs > 260) {
                 root._lastReportedMs = nowMs
                 earthCtrl.updateCameraView(root.camLat, root.camLon, root.camAltKm)
             }

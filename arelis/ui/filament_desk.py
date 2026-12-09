@@ -688,8 +688,12 @@ class FilamentDesk:
         w._filament_woken = True
         widget.setMinimumSize(240, 180)
         if widget.windowOpacity() > 0.0:  # held unseen until its grow (hold_unseen_until_grow)
-            apply_tile_opacity(widget, w._filament_opacity.get(name, DEFAULT_OPACITY))
-        bind_tile_opacity(widget, name, w._filament_opacity)
+            if name == "reality":
+                widget.setWindowOpacity(1.0)
+            else:
+                apply_tile_opacity(widget, w._filament_opacity.get(name, DEFAULT_OPACITY))
+        if name != "reality":
+            bind_tile_opacity(widget, name, w._filament_opacity)
         apply_tile_size(widget, name, w._filament_tile_sizes)
         bind_tile_size(widget, name, w._filament_tile_sizes, w._filament_tile_pos)
 
@@ -833,7 +837,7 @@ class FilamentDesk:
             widget,
             start,
             dest,
-            opacity=w._filament_opacity.get(name, DEFAULT_OPACITY),
+            opacity=1.0 if name == "reality" else w._filament_opacity.get(name, DEFAULT_OPACITY),
         )
         self._place_filament_floats()
 
