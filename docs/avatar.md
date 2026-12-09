@@ -135,8 +135,7 @@ The glow stays, and she does not appear, when the 3D view cannot run:
 - no model file at the path above,
 - the 3D engine (QtWebEngine) is not available,
 - the graphics card or driver cannot run WebGL,
-- the scene reports an error while loading or running,
-- GPU space is on (`ARELIS_SOLAR_GL=1`), which cannot share the process with it.
+- the scene reports an error while loading or running.
 
 To turn the 3D view off on purpose, set `ARELIS_WEB_AVATAR=0`.
 
@@ -164,6 +163,8 @@ Arelis looks for her model in this order and uses the first folder that holds
 
 The startup line says which: `model=app`, `model=override` or `model=bundled`, followed
 by the folder.
+
+The Quick 3D figure uses a grounded idle posture (`Mixer.qml`): lower-body bones stay planted on her floor line with zero foot sliding or turntable drift, arms rest naturally at her sides, and her fingers carry a gentle anatomical curl with subtle breathing micro-motion.
 
 The app cannot build the model from `ellah.glb` by itself. The port
 (`tools/avatar_q3d_export.py`, then `persona_q3d/convert.py` and `persona_q3d/port.py`)

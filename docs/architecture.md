@@ -200,7 +200,7 @@ started.
 | Eval | `arelis/eval/` | Scripted board. Scores whether the guards still catch a canned mistake. It does not score live tool choice |
 | Voice | `arelis/voice/` | Listening and speaking; `prepare.py` is the first-open fetch. See [voice-wake.md](voice-wake.md) |
 | Spatial | `arelis/spatial/` | World engine, grants, hand-tracking takes. Pose input is not a chat turn |
-| Earth | `arelis/earth/` | Earth view on Reality's globe: 109 shipped / 24 keyed / 3 coming later / 4 left out. Marks come from `arelis/ui/earth_marks.py`. See [earth.md](earth.md) |
+| Earth | `arelis/earth/` | Native Qt Quick 3D Earth Zone V2 inside Reality: Esri Satellite / Dark / Streets tiles up to Z17, 3D buildings, live orbital/flight/maritime/camera/event feeds, watch zones, and DVR. See [earth.md](earth.md) |
 | Physics | `arelis/physics/` | Reality's solar system: Horizons initial conditions, REBOUND, IAU attitude |
 | Calendar | `arelis/calendar/` | Google / Outlook OAuth. See [calendar-oauth.md](calendar-oauth.md) |
 | Memory | `arelis/memory/` | SQLite archive plus recall |
@@ -260,7 +260,7 @@ you do, you land in the full workbench: chat, composer, and docks.
 | Settings | Audio / window / allow / notify / roots / memory. Mail is a form on Notify: Gmail address and app password. The password is not shown again after Apply, and it is stored in `data/secrets.yaml`. Phone pairing (the QR and a token) is on that same tab. Calendar OAuth is not a Settings tab. Use `arelis --auth-calendar` (see [calendar-oauth.md](calendar-oauth.md)) |
 | Themes | View → Themes. **Filament** is the main theme and the default for new installs; **Sodium (legacy)** and **Night (legacy)** stay fully working. An install that never picked a theme before filament became the default is pinned to sodium on first load (`config.settle_theme`). Filament is made for a row of desks: three monitors is the intended layout; 1 and 2 still work. Saved to `data/config.local.yaml`. Confirms change with the face: sodium raises the Allow card, filament asks out loud. Sends, deletes, and calendar writes pause on filament the same as the other themes, and a spoken yes is the approval. A calendar change you already named stays light, the same as sodium, except a delete, which always pauses. Image, opening a page, a workspace write, and opening something on the desk stay free on filament. Switching theme switches that policy. Filament is a desk presence: coil at first rest or away-idle, unwrapped once in use. Slim title bar, say “hey arelis”, and 1 / 2 / 3 stay on the primary desk. 1 / 2 / 3 are desk counts, not Windows monitor numbers; default is one primary desk. Text lives on the chat plate. The thinking title breathes while a turn is running. Each title has its own particle on the current (same motion as the word). Click the bead or the word. HWND stays opaque; tiles are floating resizable plates. The field paints a horizontal band and remasks only on span / resize, not every atmosphere tick. Dust stamps live in RAM; camera preview convert is a worker, not the HWND thread |
 | Display | Same model as Chrome / VS Code / Office. Qt 6 per-monitor DPI: a 4K panel at 150% is ~2560×1440 logical, not a second 4K mode. First-launch size (1440×900) shrinks to the current work area so 1080p fits; 2K and 4K stay that size until you maximize. Restored geometry that landed on an unplugged monitor moves back. Settings → window → Interface scale is an optional zoom on top of the OS (`ui.scale`, default 1.0, needs a restart). Chat text size is just the transcript (Ctrl+= / − / 0). |
-| Reality | A floating 3D window. View → Reality / Ctrl+8, or the filament Reality chip. Standalone in `arelis/spatial/`. No room. Only on a source checkout (`world_stage_allowed`). Needs `pip install -e ".[spatial]"` for hand tracking and `.[astro]` for REBOUND. None of it ships in the installer. Default size 1280×800. The solar GPU path is `--solar-gl` / `ARELIS_SOLAR_GL=1` (an offscreen FBO). The Earth view renders the planet through Cesium, with Arelis handling stars and the HUD; contacts there use `earth_marks.py`. It's inspect-only: a WASD fly camera, with H reciting the live key bindings. There's no piloted chase-cam |
+| Reality | A floating 3D window (native Qt Quick 3D / Direct3D 11). View → Reality / Ctrl+8, or the filament Reality chip. Only on a source checkout (`world_stage_allowed`). Needs `pip install -e ".[spatial]"` for hand tracking and `.[astro]` for REBOUND / JPL DE440s ephemeris. None of it ships in the installer. Default size 1280×800. Hosts the Solar System (DE440s planetary positions, moons, orbital mechanics, time scrub) and Earth Zone (high-precision `256×128` `EarthSphereGeometry`, Esri Satellite / Dark Tactical / Streets tiles up to Z17, extruded 3D buildings, live feeds, watch zones, and DVR/MP4 capture). See [earth.md](earth.md) |
 
 Under **Settings → window**, you can have unused panels fold away
 after 30, 45, or 60 minutes of no clicking, typing, sending, or wake
@@ -459,12 +459,14 @@ this.
 | `data/profile.yaml` | Who you are and where you live |
 | `data/jobs.yaml` | Scheduled jobs: hand-editable, paired with Task Scheduler entries at `\Arelis\<id>` |
 | `arelis/jobs/` | Job storage, Windows task XML generation, the unattended runner |
-| `arelis/physics/` | Reality's solar system |
-| `arelis/earth/` | The Earth view. See [earth.md](earth.md) |
-| `arelis/ui/earth_marks.py` | Drawn marks for Earth layers and solar object types |
-| `arelis/ui/earth_globe/` | The Cesium globe (planet rendering only) |
-| `arelis/ui/solar_gl.py` | Offscreen GL rendering for globes |
-| `arelis/spatial/` | The world engine (source checkout only) |
+| `arelis/physics/` | Reality Solar System physics, JPL DE440s ephemeris (`ephem.py`), and starfield |
+| `arelis/earth/` | Earth Zone V2 tiles, 3D buildings, live telemetry feeds, maritime/cameras/internet, watch zones, and DVR. See [earth.md](earth.md) |
+| `arelis/ui/reality_host.py` | Native Qt Quick 3D hosts for Solar System and Earth Zone |
+| `arelis/ui/reality_earth_bridge.py` | QML bridge driving Earth Zone tiles, async search, layers, 3D buildings, and DVR |
+| `arelis/ui/reality_geom.py` | Procedural 3D geometries (including `256×128` `EarthSphereGeometry`) |
+| `arelis/assets/reality/` | Qt Quick 3D QML scenes and shaders for Solar System and Earth Zone |
+| `arelis/ui/splash.py` | 60 FPS Harmonic Astrolabe & Keplerian Orrery launch splash and cross-dissolve handoff |
+| `arelis/spatial/` | Hand-tracking and spatial input engine (source checkout only) |
 | `outputs/physics/takes/` | Hand-tracking takes: if it's not saved in a take, it didn't happen |
 | `data/memory.db` | Facts, goals, tasks |
 | `data/backups/` | Unused; housekeep deletes leftover dated copies |

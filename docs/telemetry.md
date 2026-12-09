@@ -19,8 +19,7 @@ Nothing here is sent anywhere.
 | Scheduled job mail digest | `logs/jobs.log` |
 | Conversation mic stuck | `logs/voice.log` (wake, barge-in, Smart Turn, dropped utterances always. `voice.debug: true` for the VAD firehose) |
 | Did that chat turn re-prefill the whole prompt? | `logs/turns.jsonl` → `model_prefill_ms`, `prompt_eval_count` |
-| Reality plate / Earth live / hitch | `logs/reality.log` plus `logs/reality.jsonl` |
-| Reality plate / hands hitch (GL crash) | `logs/solar_gl.log`. Hands takes under `outputs/physics/takes/` |
+| Reality / Earth Zone live feeds & timing | `logs/reality.log` plus `logs/reality.jsonl`. Hands takes under `outputs/physics/takes/` |
 | Hands session (pose, click, grab, miss) | `logs/hands.log` plus `logs/hands.jsonl` |
 | Reality solar receipt (IAS15 state, not a screenshot) | `outputs/physics/solar/<utc>/` (`manifest.json` + `state.jsonl`) |
 
@@ -60,7 +59,6 @@ frames. Pytest writes nothing unless a test points
 Reality is being tuned). Enter/leave Earth, band changes, live merge, each
 adapter (ms / n / err), OpenSky spend, land/OSM/buildings fetches, travel, lock,
 look-from (id/kind/media only; never a URL), dumps, overlay chips,
-Cesium host ready/failed (photoreal miss is not a host fail),
 and a 1 Hz paint sample (ms, band, n). Pytest writes nothing unless a
 test points the module at a temp dir. Clean this firehose up once the
 plate is right. `arelis/physics/telemetry.py`. Stream URLs never land

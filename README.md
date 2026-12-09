@@ -267,15 +267,7 @@ that scheduled jobs need mail set up first (details in
 
 ## Using Arelis
 
-**The window.** Sodium is the default face. Type in the box to chat.
-Once you send a message, you'll see the full workbench: chat,
-composer, and docks for thinking, files, history, contacts, and
-notifications. She follows your Windows display scale (1080p, 2K,
-4K, mixed monitors) the same way other desktop apps do; Settings →
-window → Interface scale is an extra zoom if you want one. **filament
-(testing)** under View → themes is a checkout experiment that wants
-a row of desks: three monitors is the intended layout. Press **F1**
-any time for shortcuts and the current version.
+**The window.** Filament is the main theme and default for new installs (with Sodium and Night available as legacy themes under View → Themes). Type in the box to chat. Once you send a message, you'll see the full workbench: chat, composer, and docks for thinking, files, history, contacts, and notifications. She follows your Windows display scale (1080p, 2K, 4K, mixed monitors) the same way other desktop apps do; Settings → window → Interface scale is an extra zoom if you want one. Press **F1** any time for shortcuts and the current version.
 
 **Roles.** There are two modes: `/role fast` and `/role research`.
 File and git work always stays on Fast. Once setup is done, both modes
@@ -302,10 +294,7 @@ Type `/tools` in the chat for the full list of what she can do.
 
 ## Source-only features
 
-If you're running from source, you get the 3D solar system and Earth
-view inside Reality ([earth.md](docs/earth.md)). The world button,
-filament Reality chip, and spatial grant open that plate. Installed
-copies do not ship the 3D visuals.
+If you're running from source, you get **Reality**—a native Qt Quick 3D (Direct3D 11) 3D Solar System (NASA JPL DE440s ephemeris) and Earth Zone (high-resolution Esri satellite/dark/streets imagery down to street level, 3D buildings, live orbital/flight/maritime/camera/event feeds, watch zones, and DVR rewind; see [earth.md](docs/earth.md)). The world button, filament Reality chip, and spatial grant open that window. Installed copies do not ship the 3D Reality stage.
 
 ## Known limitations
 
