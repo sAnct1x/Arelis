@@ -81,10 +81,7 @@ def disconnected_integration_reply(
         if "inbound_sms" in expected:
             needed.add("inbound_sms")
         if needed and not (needed & available):
-            return (
-                "I can't text until the phone is paired. "
-                "Open Settings → Notify and scan the QR."
-            )
+            return "I can't text until the phone is paired. Open Settings → Notify and scan the QR."
     if want_mail or expected & {"send_email", "inbox"}:
         needed = set()
         if want_mail or "send_email" in expected:
@@ -92,15 +89,10 @@ def disconnected_integration_reply(
         if "inbox" in expected:
             needed.add("inbox")
         if needed and not (needed & available):
-            return (
-                "I can't send or read mail until an account is in Settings → Mail."
-            )
+            return "I can't send or read mail until an account is in Settings → Mail."
     if want_calendar or "agenda" in expected:
         if "agenda" not in available:
-            return (
-                "I can't use the calendar until Google is connected. "
-                "That's in Settings."
-            )
+            return "I can't use the calendar until Google is connected. That's in Settings."
     return None
 
 
@@ -222,15 +214,19 @@ def decide_mid_turn_escalate(
     multi = bool(expected) or is_deep_dive_ask(text)
     if not multi:
         return None
-    if expected & {
-        "analyze",
-        "weather",
-        "send_sms",
-        "send_email",
-        "agenda",
-        "image",
-        "vision",
-    } and "research_report" not in expected:
+    if (
+        expected
+        & {
+            "analyze",
+            "weather",
+            "send_sms",
+            "send_email",
+            "agenda",
+            "image",
+            "vision",
+        }
+        and "research_report" not in expected
+    ):
         return None
     if expected and (tools_used & expected):
         return None
@@ -302,9 +298,7 @@ def declined_run_unverified(
     if ledger.has_ok("run_script_ok"):
         return []
     declined = bool(declined_tools and "run_script" in declined_tools)
-    errored = any(
-        item.kind == "run_script_error" and not item.ok for item in ledger.items
-    )
+    errored = any(item.kind == "run_script_error" and not item.ok for item in ledger.items)
     if not declined and not errored:
         return []
     return ["run_script"]
@@ -344,6 +338,19 @@ def run_script_not_run_line(
     target = _run_script_target(declined_tools, declined_calls, ledger)
     if declined_tools and "run_script" in declined_tools:
         return f"{target} was not run because the run was skipped."
+    for item in reversed(ledger.items):
+        if item.kind == "run_script_error" and not item.ok:
+            span = (item.span or "").lower()
+            if "no network" in span or ("network" in span and "blocked" in span):
+                return (
+                    f"{target} was blocked because the sandbox has no network access"
+                    " without approval."
+                )
+            if "outside" in span and "blocked" in span:
+                return (
+                    f"{target} was blocked because writing outside the work folder"
+                    " requires approval."
+                )
     return f"{target} was not run because the run failed."
 
 
@@ -384,9 +391,7 @@ def run_script_state_finish(
             fact = (item.span or "").strip()
             if fact and fact != "(empty)":
                 lines.append(f"Saved: {fact}.")
-    not_run = run_script_not_run_line(
-        unverified, declined_tools, declined_calls, ledger
-    )
+    not_run = run_script_not_run_line(unverified, declined_tools, declined_calls, ledger)
     if not_run:
         lines.append(not_run)
     python_result = _python_result(ledger)
@@ -570,9 +575,7 @@ def _exactness_finish_refuse(
         if send_missing:
             return unsupported_send_claim_reply()
     if numeric_gate:
-        warrant = " ".join(
-            w.span for w in ledger.items if w.ok and w.kind in {"calc", "units"}
-        )
+        warrant = " ".join(w.span for w in ledger.items if w.ok and w.kind in {"calc", "units"})
         if duration_days_claim_missing_kinds(content, warrant_text=warrant):
             return unsupported_exactness_reply(["math"])
     if answer_looks_like_refusal(content):
@@ -626,9 +629,7 @@ def _exactness_finish_refuse(
             None,
         )
         if cas_fail is not None:
-            return unsupported_exactness_reply(
-                missing, cas_failed=True, cas_detail=cas_fail.span
-            )
+            return unsupported_exactness_reply(missing, cas_failed=True, cas_detail=cas_fail.span)
     if "plot" in missing:
         plot_fail = next(
             (w for w in ledger.items if w.kind == "plot" and not w.ok),
@@ -716,6 +717,7 @@ CODE_KEPT_FAILING_REPLY = "The code kept failing with the same error, so I stopp
 def code_kept_failing_reply(error: str) -> str:
     """Stop line for a repeated cell error. The exception text is copied."""
     return CODE_KEPT_FAILING_REPLY.format(error=(error or "").strip())
+
 
 _CHART_TOOLS = frozenset({"plot", "python", "calculator"})
 
@@ -821,6 +823,7 @@ def chart_only_failure(ledger: EvidenceLedger | None, loop: Any) -> str | None:
     if not names or not names <= _CHART_TOOLS:
         return None
     return reply
+
 
 def round_limit_notice(
     rounds: int,

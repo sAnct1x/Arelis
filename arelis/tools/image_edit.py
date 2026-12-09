@@ -400,16 +400,34 @@ class ImageEditTool:
         """Resolved late so a test that moves the data root is believed."""
         return self._output_dir or (outputs_dir() / "images")
 
-    def _target_size(self, kwargs: dict[str, Any]) -> tuple[int, int] | None:
+    def _target_size(
+        self, kwargs: dict[str, Any], *, source: Path | None = None
+    ) -> tuple[int, int] | None:
         width = kwargs.get("width")
         height = kwargs.get("height")
         if width is not None or height is not None:
             if width is None or height is None:
-                raise ValueError(
-                    "Give both width and height, or a preset. A single dimension is "
-                    "ambiguous: it could keep the shape or crop to it."
-                )
-            size = (int(width), int(height))
+                if source is None:
+                    raise ValueError(
+                        "Give both width and height, or a preset. A single dimension is "
+                        "ambiguous: it could keep the shape or crop to it."
+                    )
+                from PIL import Image
+
+                with Image.open(source) as opened:
+                    orig_w, orig_h = opened.size
+                if orig_w < 1 or orig_h < 1:
+                    raise ValueError("Source image has invalid dimensions.")
+                if width is not None:
+                    w_px = int(width)
+                    h_px = max(1, round(orig_h * w_px / orig_w))
+                    size = (w_px, h_px)
+                else:
+                    h_px = int(height)
+                    w_px = max(1, round(orig_w * h_px / orig_h))
+                    size = (w_px, h_px)
+            else:
+                size = (int(width), int(height))
         else:
             preset = str(kwargs.get("preset") or "").strip().lower()
             if not preset:
@@ -447,7 +465,7 @@ class ImageEditTool:
             return ToolResult(ok=False, output=f"[fail:image_edit] {exc}")
 
         try:
-            size = self._target_size(kwargs)
+            size = self._target_size(kwargs, source=source)
             factors = {
                 key: _clamp_factor(kwargs[key], key)
                 for key in _ADJUSTMENTS

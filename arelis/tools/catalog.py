@@ -256,10 +256,27 @@ class CatalogTool:
 
     async def _arxiv(self, query: str) -> ToolResult:
         q = _clean_query(query, name="query")
-        response = await self._get(
-            ARXIV_URL,
-            params={"search_query": f"all:{q}", "start": 0, "max_results": _MAX_HITS},
-        )
+        delays = (0.8, 2.0)
+        tries = 1 + len(delays)
+        response: httpx.Response | None = None
+        for attempt in range(tries):
+            try:
+                response = await self._get(
+                    ARXIV_URL,
+                    params={"search_query": f"all:{q}", "start": 0, "max_results": _MAX_HITS},
+                    wait_s=_TIMEOUT_S,
+                )
+            except EgressMutedError:
+                raise
+            except (httpx.TransportError, httpx.TimeoutException):
+                if attempt + 1 >= tries:
+                    raise
+                await asyncio.sleep(delays[attempt])
+                continue
+            if response.status_code not in HORIZONS_RETRY_HTTP or attempt + 1 >= tries:
+                break
+            await asyncio.sleep(delays[attempt])
+        assert response is not None
         if response.status_code >= 400:
             return ToolResult(
                 ok=False,

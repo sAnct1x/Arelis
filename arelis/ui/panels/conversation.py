@@ -213,9 +213,9 @@ class ConversationStage(GlassFrame):
         if default_role in {"fast", "research"}:
             self.role.setCurrentText(default_role)
         self.role.setFixedHeight(METRICS["control"])
-        # Fit longest label ("research") — avoid a wide empty popup.
-        self.role.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        self.role.setFixedWidth(92)
+        # Fit active label snugly so "fast" leaves no wide gap before the caret.
+        self.role.currentTextChanged.connect(self._sync_role_width)
+        self._sync_role_width()
         # Non-editable on purpose: an editable+readOnly LineEdit with NoFocus
         # was used to center the label, but on Windows it ate popup clicks so
         # the role pill looked stuck on "fast".
@@ -387,7 +387,7 @@ class ConversationStage(GlassFrame):
         super().resizeEvent(event)
         if hasattr(self, "_parked_orbit"):
             self._place_parked_orbit()
-        if getattr(self, "_idle_mode", False):
+        if self._prompt_is_idle():
             self._fit_idle_prompt()
         elif hasattr(self, "input"):
             self._apply_workbench_input_width()
@@ -585,9 +585,10 @@ class ConversationStage(GlassFrame):
             return
         self._sync_drive_face()
         self._hairline.hide()
-        self.attach_bar.hide()
         if chat_open:
+            self.attach_bar.setVisible(self.attach_bar.count() > 0)
             return
+        self.attach_bar.hide()
         self.chat.show()
         empty = getattr(self.chat, "empty", None)
         if empty is not None:
@@ -622,7 +623,7 @@ class ConversationStage(GlassFrame):
             empty._layout_idle()
 
     def _on_composer_text(self) -> None:
-        if self._idle_mode:
+        if self._prompt_is_idle():
             self._fit_idle_prompt()
         else:
             self._fit_workbench_prompt()
@@ -701,7 +702,7 @@ class ConversationStage(GlassFrame):
         """Widen with the sentence, then wrap. Show the whole draft until it
         is past six lines.
         """
-        if not self._idle_mode:
+        if not self._prompt_is_idle():
             return
         empty = getattr(self.chat, "empty", None)
         host = getattr(empty, "prompt_host", None)
@@ -761,7 +762,7 @@ class ConversationStage(GlassFrame):
     def preferred_composer_min_width(self) -> int:
         """Width the chat column wants so the composer fits buttons + placeholder."""
         hint = self.minimumSizeHint().width()
-        if self._idle_mode or not hasattr(self, "input"):
+        if self._prompt_is_idle() or not hasattr(self, "input"):
             return hint
         row = getattr(self, "_composer_row", None)
         if row is None:
@@ -787,7 +788,7 @@ class ConversationStage(GlassFrame):
 
     def _apply_workbench_input_width(self) -> None:
         """Give the input only the space left after the buttons, then wrap."""
-        if self._idle_mode or not hasattr(self, "input"):
+        if self._prompt_is_idle() or not hasattr(self, "input"):
             return
         host = getattr(self, "_composer", None)
         if host is None or self.input.parent() is not host:
@@ -800,7 +801,7 @@ class ConversationStage(GlassFrame):
 
     def _fit_workbench_prompt(self) -> None:
         """Wrap and grow until the draft is on screen, then scroll."""
-        if self._idle_mode:
+        if self._prompt_is_idle():
             return
         if not self.input.text().strip():
             self.input.setFixedHeight(int(METRICS["control"]))
@@ -946,6 +947,8 @@ class ConversationStage(GlassFrame):
             if voice_host is not None:
                 voice_host.hide()
             self._fit_workbench_prompt()
+            self._sync_role_width()
+            self._sync_composer_buttons()
         if moved and focused:
             focus_if_allowed(self.input, Qt.FocusReason.OtherFocusReason)
             self.input.setCursorPosition(cursor)
@@ -1069,8 +1072,9 @@ class ConversationStage(GlassFrame):
         self.attach_btn.setEnabled(not blocked)
         self.stop_btn.setVisible(self._busy or self._speaking)
         typing = bool(self.input.text().strip())
-        self.clear_btn.setVisible(typing and not self._idle_mode)
-        if not self._idle_mode:
+        idle_prompt = self._prompt_is_idle()
+        self.clear_btn.setVisible(typing and not idle_prompt)
+        if not idle_prompt:
             self._apply_workbench_input_width()
         if self.confirm_open():
             from arelis.ui.theme import active_theme
@@ -1079,7 +1083,7 @@ class ConversationStage(GlassFrame):
                 self.input.setPlaceholderText(tr("say yes · or type allow"))
             else:
                 self.input.setPlaceholderText(tr("Enter = allow · Esc = deny…"))
-        elif self._idle_mode:
+        elif idle_prompt:
             # Idle prompt is the centered VoidIdlePlaceholder label; Qt's own
             # placeholder paints left-aligned and shoves the line off-axis.
             self.input.setPlaceholderText("")
@@ -1091,6 +1095,26 @@ class ConversationStage(GlassFrame):
             self.input.setPlaceholderText(tr("listening"))
         else:
             self.input.setPlaceholderText(tr("message Arelis…"))
+
+    def _prompt_is_idle(self) -> bool:
+        """True only while the editor itself is parked in the centered idle face."""
+        idle_mode = bool(getattr(self, "_idle_mode", False))
+        if hasattr(self, "input"):
+            return bool(getattr(self.input, "_idle", idle_mode))
+        return idle_mode
+
+    def _sync_role_width(self, *_args) -> None:
+        """Size the role selector to its active label plus dropdown arrow."""
+        label = self.role.currentText() or "fast"
+        self.role.ensurePolished()
+        fm = self.role.fontMetrics()
+        text_w = fm.horizontalAdvance(label)
+        # Left padding (6) + label + right dropdown area (18) + breathing room
+        # so "fast" never clips on Windows DPI.
+        width = max(64, min(124, text_w + 38))
+        self.role.setFixedWidth(width)
+        if not self._prompt_is_idle() and hasattr(self, "input"):
+            self._apply_workbench_input_width()
 
     def _apply_talk_mark_size(self) -> None:
         mark, box = _talk_mark_px()
@@ -1105,6 +1129,7 @@ class ConversationStage(GlassFrame):
         self.send_btn.setIcon(signal_flare_icon(icon))
         self.mic_btn.setIcon(microphone_icon(icon, live=self.mic_btn.isChecked()))
         self._apply_talk_mark_size()
+        self._sync_role_width()
         mark, _box = _talk_mark_px()
         self.conversation_btn.setIcon(
             conversation_icon(mark, live=self.conversation_btn.isChecked())

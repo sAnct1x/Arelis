@@ -1,18 +1,16 @@
-"""Drive the Earth zone from Reality. Not a second product.
+"""Drive Reality Earth Zone V2 (native Qt Quick 3D globe).
 
-Enter/leave reparents knowledge, not the whole UI. Entities are ECEF.
-The plate still paints ECLIPJ2000. dump writes a cited JSONL under
-outputs/physics/earth. Enter turns Live on (distance-gated).
-action=live off coasts the last published fix. Logging into a camera
-you do not own is not a layer.
+Controls live OSINT/telemetry layers (flights, military, satellites, ISS,
+maritime vessels, quakes, hazards, weather radar, live cameras, 3D buildings,
+submarine cables & IXPs), basemaps, DVR telemetry recording/rewind, MP4
+capture, persistent Watch Zones, and place navigation.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from arelis.earth.dump import dump_state
-from arelis.earth.runtime import require_earth, stage_ok
+from arelis.spatial.grant import world_stage_allowed
 from arelis.tools.base import ToolResult
 
 WRITE_ACTIONS: frozenset[str] = frozenset()
@@ -21,32 +19,10 @@ WRITE_ACTIONS: frozenset[str] = frozenset()
 class EarthTool:
     name = "earth"
     description = (
-        "Earth zone inside Reality. "
-        "enter opens an observer plate on Earth (every squawking plane, "
-        "coastal ships when keyed, sats, UAV ADS-B, ISS, quakes, fires, radio, "
-        "published camera pins). Individual cars are not a public feed. "
-        "leave returns to solar. "
-        "status reads the HUD. track/ride lock a contact id from status. "
-        "layer toggles a named layer. search finds a label. dump writes a "
-        "cited JSONL under outputs/physics/earth. enter turns Live on "
-        "(distance-gated: space=sats, approach keeps sats and opens local "
-        "planes, near adds boats, city=toggled layers in the look box); "
-        "live=off coasts the last published fix. re-enter refetches. "
-        "(every squawk + UAV), adsb.lol military, AISStream, Digitraffic AIS, "
-        "BarentsWatch if keyed, CelesTrak TLE samples, Radio Browser, published "
-        "camera catalogs worldwide (TfL, Caltrans, NYC, Singapore, Finland, "
-        "Hong Kong, OSM), named roads when Streets is on, Open-Meteo, FIRMS if keyed, "
-        "launches, EONET, OurAirports, NWS alerts, APRS, "
-        "Sentinel-1 footprints, GFW SAR if keyed, national 511 catalogs, "
-        "EMSC, METAR, SWPC aurora, SatNOGS, Space-Track if keyed, WAQI/OpenAQ if keyed. "
-        "Owned RTSP/webcam look-from is live footage. Official publisher "
-        "stills refresh on click. Stream URLs never stored. "
-        "Owned face boxes stay local. Failures keep sim. "
-        "VHF-deaf mid-ocean; a packet a keyed feed sent is still painted. "
-        "We do not buy sat-AIS. Radar is not a hull name. Not a face index. "
-        "Not logging into cameras you do not own. Closed verbs: enter Earth, "
-        "leave Earth, take me to <place>. action=goto flies to a named "
-        "continent, country, state, city, or home. Do not invent an ADS-B fix."
+        "Earth Zone V2 in Reality (Qt Quick 3D globe): live flights, military, "
+        "satellites, ISS, vessels, quakes, hazards, radar, cameras, 3D buildings, "
+        "cables/IXPs, DVR record/rewind, MP4 capture, Watch Zones, basemaps. "
+        "Do not invent telemetry."
     )
     risk = "read"
     parameters_schema: dict[str, Any] = {
@@ -60,22 +36,29 @@ class EarthTool:
                     "leave",
                     "layer",
                     "track",
-                    "ride",
                     "search",
-                    "dump",
-                    "live",
-                    "coverage",
                     "goto",
+                    "record",
+                    "rewind",
+                    "watch",
+                    "basemap",
                 ],
-                "description": "What to do",
             },
-            "id": {"type": "string", "description": "Entity id for track/ride"},
-            "layer": {"type": "string", "description": "Layer id for action=layer"},
-            "on": {"type": "boolean", "description": "layer/live on or off"},
-            "query": {"type": "string", "description": "search or goto text"},
+            "id": {"type": "string"},
+            "on": {"type": "boolean"},
+            "query": {"type": "string"},
         },
         "required": ["action"],
     }
+
+    @staticmethod
+    def _v2():
+        try:
+            from arelis.ui.reality_earth_bridge import get_active_earth_v2
+
+            return get_active_earth_v2()
+        except Exception:
+            return None
 
     async def run(self, **kwargs: Any) -> ToolResult:
         raw_action = str(kwargs.get("action") or "").strip().lower()
@@ -92,172 +75,158 @@ class EarthTool:
             "move": "goto",
             "layers": "layer",
             "find": "search",
+            "ride": "track",
         }.get(raw_action, raw_action)
-        if action == "status":
-            return self._status()
-        if not stage_ok() and action not in {"status"}:
+
+        if not world_stage_allowed():
             return ToolResult(
-                ok=False,
+                ok=action == "status",
                 output=(
                     "The Earth view is only there when you're running from source, "
                     "same as the solar system view."
                 ),
-                data={"fail_class": "fail:stage"},
+                data={"stage": False, "active": False, "fail_class": "fail:stage"},
             )
-        earth = require_earth()
+
+        v2 = self._v2()
+        if action == "status":
+            if v2 is None:
+                return ToolResult(
+                    ok=True,
+                    output="Earth Zone V2 is not open yet. Open Reality → Earth Zone first.",
+                    data={"active": False, "stage": True},
+                )
+            return self._status_v2(v2)
+
+        if v2 is None:
+            return ToolResult(
+                ok=False,
+                output="Earth Zone V2 is not open yet. Open Reality → Earth Zone first.",
+                data={"fail_class": "fail:inactive"},
+            )
+
         try:
             from arelis.physics.telemetry import emit
 
             emit("earth_tool", action=action)
         except Exception:
             pass
+
         if action == "enter":
-            note = earth.enter()
-            try:
-                from arelis.physics.runtime import get_system
+            v2.start()
+            return self._status_v2(v2)
 
-                system = get_system()
-            except Exception:
-                system = None
-            if system is not None:
-                system.pending_inspect = "Earth"
-                system.pending_enter_earth = True
-            return ToolResult(
-                ok=True,
-                output=note + ". " + earth.status_line(),
-                data={
-                    "active": True,
-                    "n": len(earth.store),
-                    "counts": earth.store.counts(),
-                    "live": earth.live,
-                },
-            )
         if action == "leave":
-            path = None
-            if earth.active:
-                try:
-                    path = dump_state(earth, trigger="leave")
-                except OSError:
-                    path = None
-            note = earth.leave()
-            try:
-                from arelis.physics.runtime import get_system
+            v2.stop()
+            return ToolResult(
+                ok=True,
+                output="Left Earth Zone V2.",
+                data={"active": False, "v2": True},
+            )
 
-                system = get_system()
-            except Exception:
-                system = None
-            if system is not None:
-                system.pending_enter_earth = False
-            extra = f" Dumped {path}." if path is not None else ""
-            return ToolResult(
-                ok=True,
-                output=note + extra,
-                data={"active": False, "path": str(path) if path else None},
-            )
-        if action == "dump":
-            if not earth.active:
-                return ToolResult(
-                    ok=False,
-                    output="Not in Earth. enter first.",
-                    data={"fail_class": "fail:empty"},
-                )
-            try:
-                folder = dump_state(earth, trigger="dump")
-            except OSError as exc:
-                return ToolResult(
-                    ok=False, output=str(exc), data={"fail_class": "fail:io"}
-                )
-            return ToolResult(
-                ok=True,
-                output=(
-                    f"Dumped {len(earth.store)} entities to {folder}. "
-                    "ECEF. Simulated layers labeled simulated. No GL still."
-                ),
-                data={"path": str(folder), "n": len(earth.store)},
-            )
         if action == "layer":
-            key = str(kwargs.get("layer") or "").strip().lower()
+            key = (
+                str(kwargs.get("layer") or kwargs.get("query") or kwargs.get("id") or "")
+                .strip()
+                .lower()
+            )
+            if key in {"buildings", "radar"}:
+                return self._run_v2_command(v2, key, kwargs)
             on = kwargs.get("on")
-            val = earth.set_layer(key, on if isinstance(on, bool) else None)
-            if val is None:
+            if key not in v2._layers:
                 return ToolResult(
                     ok=False,
                     output=f"Unknown layer {key!r}.",
-                    data={"fail_class": "fail:name", "layers": list(earth.layers)},
+                    data={"fail_class": "fail:name", "layers": sorted(v2._layers)},
                 )
+            want = bool(on) if isinstance(on, bool) else (not v2._layers[key])
+            if v2._layers[key] != want:
+                v2.toggleLayer(key)
             return ToolResult(
                 ok=True,
-                output=f"{key}={'on' if val else 'off'}",
-                data={"layer": key, "on": val},
+                output=f"{key}={'on' if want else 'off'}",
+                data={"layer": key, "on": want, "v2": True},
             )
-        if action == "live":
-            on = kwargs.get("on")
-            earth.live = bool(on) if isinstance(on, bool) else (not earth.live)
-            if earth.active and earth.live:
-                earth._merge_live()
-            mode = "live" if earth.live else "coasting"
-            return ToolResult(
-                ok=True,
-                output=f"Earth feeds {mode}.",
-                data={"live": earth.live},
-            )
+
         if action == "track":
             eid = str(kwargs.get("id") or "").strip()
-            hit = earth.track(eid)
-            if hit is None:
+            if eid.lower() in {"iss", "norad:25544"}:
+                v2.flyToIss()
+                return ToolResult(
+                    ok=True,
+                    output="Tracking and flying to the ISS.",
+                    data={"id": "iss", "label": "ISS", "v2": True},
+                )
+            ent = v2._latest_entities.get(eid)
+            if ent is None:
                 return ToolResult(
                     ok=False,
-                    output=f"No entity {eid!r}.",
+                    output=f"No live entity {eid!r}.",
                     data={"fail_class": "fail:empty"},
                 )
+            v2.selectEntity(eid)
+            v2.flyTo(ent.lat, ent.lon, 2200.0 if ent.layer == "iss" else 35.0)
             return ToolResult(
                 ok=True,
-                output=f"Tracking {hit.label} ({hit.id}) {hit.freshness}.",
-                data={"id": hit.id, "label": hit.label, "freshness": hit.freshness},
+                output=f"Tracking {ent.name} ({ent.id}) via {ent.source}.",
+                data={"id": ent.id, "label": ent.name, "layer": ent.layer, "v2": True},
             )
-        if action == "ride":
-            eid = str(kwargs.get("id") or earth.track_id or "").strip()
-            hit = earth.ride(eid)
-            if hit is None:
-                return ToolResult(
-                    ok=False,
-                    output="Name a contact id from status/search.",
-                    data={"fail_class": "fail:empty"},
-                )
-            return ToolResult(
-                ok=True,
-                output=f"Riding {hit.label} ({hit.id}). Solar probes stay inspect-only.",
-                data={"id": hit.id, "label": hit.label},
-            )
+
         if action == "search":
-            if not earth.active:
-                return ToolResult(
-                    ok=False,
-                    output="Not in Earth. enter first.",
-                    data={"fail_class": "fail:empty"},
-                )
             q = str(kwargs.get("query") or kwargs.get("id") or "").strip()
-            hits = earth.search(q)
-            lines = [f"{e.label}  {e.id}  {e.layer}  {e.freshness}" for e in hits]
+            ql = q.lower()
+            hits = [
+                e
+                for e in v2._latest_entities.values()
+                if not ql or ql in e.name.lower() or ql in e.layer.lower() or ql in e.id.lower()
+            ][:20]
+            lines = [
+                f"{e.name}  {e.id}  [{e.layer}]  {e.lat:.3f},{e.lon:.3f}  ({e.source})"
+                for e in hits
+            ]
             return ToolResult(
                 ok=True,
-                output="\n".join(lines) if lines else f"No match for {q!r}.",
-                data={"n": len(hits), "ids": [e.id for e in hits]},
+                output="\n".join(lines) if lines else f"No live Earth V2 match for {q!r}.",
+                data={"n": len(hits), "ids": [e.id for e in hits], "v2": True},
             )
+
         if action == "goto":
+            q_raw = str(kwargs.get("query") or kwargs.get("id") or "").strip()
+            if not q_raw:
+                return ToolResult(
+                    ok=False,
+                    output="Provide a place name or 'ISS' for goto.",
+                    data={"fail_class": "fail:empty"},
+                )
+            if q_raw.lower() == "iss":
+                v2.flyToIss()
+                return ToolResult(
+                    ok=True,
+                    output="Tracking and flying to the ISS.",
+                    data={"name": "ISS", "v2": True},
+                )
+            matches = v2._feeds.search_places(q_raw)
+            if matches:
+                top = matches[0]
+                v2.flyTo(float(top["lat"]), float(top["lon"]), float(top.get("alt_km") or 40.0))
+                return ToolResult(
+                    ok=True,
+                    output=(
+                        f"Flying Earth Zone to {top['name']} "
+                        f"({top['lat']:.3f}°, {top['lon']:.3f}°)."
+                    ),
+                    data={"name": top["name"], "lat": top["lat"], "lon": top["lon"], "v2": True},
+                )
             from arelis.earth.gazetteer import resolve_place
             from arelis.earth.geocode import ExtractedPlace, search_address
 
-            place = ExtractedPlace(
-                str(kwargs.get("query") or kwargs.get("id") or "")
-            )
-            q = place.text
-            hit = resolve_place(place, earth) if q else None
-            if hit is None and q.casefold() not in {"home", "here"}:
+            place = ExtractedPlace(q_raw)
+            hit = resolve_place(place)
+            if hit is None and place.text.casefold() not in {"home", "here"}:
                 found = search_address(place, limit=1, force=True)
                 hit = found[0] if found else None
             if hit is None:
-                if q.casefold() in {"home", "here"}:
+                if place.text.casefold() in {"home", "here"}:
                     return ToolResult(
                         ok=False,
                         output="Set a home city in your profile first.",
@@ -265,84 +234,153 @@ class EarthTool:
                     )
                 return ToolResult(
                     ok=False,
-                    output=f"No place named {q!r} in the gazetteer.",
+                    output=f"No place named {place.text!r} found.",
                     data={"fail_class": "fail:name"},
                 )
-            if abs(float(hit.lat)) < 1e-5 and abs(float(hit.lon)) < 1e-5:
-                return ToolResult(
-                    ok=False,
-                    output=f"No place named {q!r}. Not a hop to 0, 0.",
-                    data={"fail_class": "fail:name"},
-                )
-            if not earth.active:
-                earth.enter()
-            earth.request_goto(hit)
-            try:
-                from arelis.physics.runtime import get_system
+            alt_km = 2500.0 if hit.kind in {"continent", "country"} else 40.0
+            v2.flyTo(float(hit.lat), float(hit.lon), alt_km)
+            return ToolResult(
+                ok=True,
+                output=f"Flying Earth Zone to {hit.name} ({hit.lat:.3f}°, {hit.lon:.3f}°).",
+                data={"name": hit.name, "lat": hit.lat, "lon": hit.lon, "v2": True},
+            )
 
-                system = get_system()
-            except Exception:
-                system = None
-            if system is not None and system.nbody.find("Earth") is not None:
-                system.lock = "Earth"
-                system.pending_inspect = "Earth"
-                system.pending_enter_earth = True
-            return ToolResult(
-                ok=True,
-                output=f"Flying to {hit.name}.",
-                data={
-                    "name": hit.name,
-                    "kind": hit.kind,
-                    "lat": hit.lat,
-                    "lon": hit.lon,
-                    "active": earth.active,
-                },
-            )
-        if action == "coverage":
-            notes = earth.coverage_notes() if earth.active else ["Not in Earth."]
-            return ToolResult(
-                ok=True,
-                output="\n".join(notes),
-                data={"notes": notes, "active": earth.active},
-            )
+        if action in {"record", "rewind", "watch", "basemap", "buildings", "radar"}:
+            return self._run_v2_command(v2, action, kwargs)
+
         return ToolResult(
             ok=False,
             output=f"Unknown action {action!r}.",
             data={"fail_class": "fail:name"},
         )
 
-    def _status(self) -> ToolResult:
-        if not stage_ok():
+    def _status_v2(self, v2: Any) -> ToolResult:
+        counts = {row["id"]: row["count"] for row in v2.layersModel if row.get("enabled")}
+        alerts = [a["summary"] for a in v2.watchAlerts]
+        lines = [
+            f"Earth Zone V2 ({v2.mode.upper()}) · {v2.utcText} · {v2.basemap} · {v2.fps} FPS",
+            f"Camera: {v2.camLat:.2f}°, {v2.camLon:.2f}° @ {int(v2.camAltKm)} km · {v2.tileInfo}",
+            f"API: {v2.apiSummary} · 3D Buildings: {v2.buildingCount} "
+            f"· DVR sessions: {len(v2.dvrSessions)}",
+            "Active layers: " + ", ".join(f"{k}={v}" for k, v in counts.items()),
+        ]
+        if alerts:
+            lines.append("Watch Alerts: " + " | ".join(alerts))
+        return ToolResult(
+            ok=True,
+            output="\n".join(lines),
+            data={
+                "active": True,
+                "v2": True,
+                "mode": v2.mode,
+                "basemap": v2.basemap,
+                "counts": counts,
+                "api_summary": v2.apiSummary,
+                "watch_alerts": v2.watchAlerts,
+                "dvr_recording": v2.dvrRecording,
+                "mp4_recording": v2.mp4Recording,
+            },
+        )
+
+    def _run_v2_command(self, v2: Any, action: str, kwargs: dict[str, Any]) -> ToolResult:
+        if action == "record":
+            kind = str(kwargs.get("kind") or kwargs.get("query") or "dvr").strip().lower()
+            on = kwargs.get("on")
+            if kind == "mp4":
+                want = bool(on) if isinstance(on, bool) else (not v2.mp4Recording)
+                if v2.mp4Recording != want:
+                    v2.toggleMp4Record()
+                return ToolResult(
+                    ok=True,
+                    output=(
+                        f"MP4 capture {'started' if v2.mp4Recording else 'stopped'}: "
+                        f"{v2.lastMp4Path}"
+                    ),
+                    data={"kind": "mp4", "recording": v2.mp4Recording, "path": v2.lastMp4Path},
+                )
+            want = bool(on) if isinstance(on, bool) else (not v2.dvrRecording)
+            if v2.dvrRecording != want:
+                v2.toggleDvrRecord()
             return ToolResult(
                 ok=True,
                 output=(
-                    "The Earth view is only there when you're running from source."
+                    f"DVR telemetry recording {'started' if v2.dvrRecording else 'stopped'} "
+                    f"({len(v2.dvrSessions)} sessions)."
                 ),
-                data={"stage": False, "active": False},
+                data={"kind": "dvr", "recording": v2.dvrRecording, "sessions": len(v2.dvrSessions)},
             )
-        earth = require_earth()
-        if not earth.active:
+        if action == "rewind":
+            on = kwargs.get("on")
+            if on is False:
+                v2.returnToLive()
+                return ToolResult(
+                    ok=True, output="Returned Earth Zone to LIVE NOW.", data={"mode": "live"}
+                )
+            rate_val = kwargs.get("rate")
+            if rate_val is None:
+                rate_val = kwargs.get("value")
+            rate = float(rate_val if rate_val is not None else -5.0)
+            v2.setDvrRate(rate)
             return ToolResult(
                 ok=True,
-                output="Solar. Say enter Earth, or travel to Earth.",
-                data={"active": False, "stage": True},
+                output=f"Earth DVR playback set to {v2.dvrRateLabel} ({v2.mode}).",
+                data={"mode": v2.mode, "rate": v2.dvrRate},
             )
-        counts = earth.store.counts()
-        bits = [earth.status_line()]
-        bits.append(" ".join(f"{k}={v}" for k, v in counts.items() if v))
-        if earth.track_id:
-            hit = earth.get(earth.track_id)
-            if hit is not None:
-                bits.append(f"{hit.label} {hit.cite}")
+        if action == "watch":
+            on = kwargs.get("on")
+            q = str(kwargs.get("query") or "").strip()
+            rad = float(kwargs.get("radius_km") or kwargs.get("value") or 50.0)
+            if on is False and kwargs.get("id"):
+                v2.removeWatchZone(int(kwargs["id"]))
+                return ToolResult(
+                    ok=True,
+                    output=f"Removed watch zone {kwargs['id']}.",
+                    data={"zones": v2.watchZones},
+                )
+            if q:
+                matches = v2._feeds.search_places(q)
+                if matches:
+                    top = matches[0]
+                    v2.addWatchZone(top["name"], float(top["lat"]), float(top["lon"]), rad)
+                    return ToolResult(
+                        ok=True,
+                        output=f"Added {int(rad)} km Watch Zone over {top['name']}.",
+                        data={"zones": v2.watchZones, "alerts": v2.watchAlerts},
+                    )
+            v2.addWatchZoneHere()
+            return ToolResult(
+                ok=True,
+                output=f"Added Watch Zone at current view ({len(v2.watchZones)} active).",
+                data={"zones": v2.watchZones, "alerts": v2.watchAlerts},
+            )
+        if action == "basemap":
+            style = str(kwargs.get("query") or "satellite").strip().lower()
+            v2.setBasemap(style)
+            return ToolResult(
+                ok=True,
+                output=f"Earth basemap switched to {v2.basemap}.",
+                data={"basemap": v2.basemap},
+            )
+        if action == "buildings":
+            on = kwargs.get("on")
+            want = bool(on) if isinstance(on, bool) else (not v2.showBuildings)
+            if v2.showBuildings != want:
+                v2.toggleBuildings()
+            return ToolResult(
+                ok=True,
+                output=f"3D buildings {'on' if v2.showBuildings else 'off'}.",
+                data={"buildings": v2.showBuildings},
+            )
+        if action == "radar":
+            on = kwargs.get("on")
+            want = bool(on) if isinstance(on, bool) else (not v2.showRadar)
+            if v2.showRadar != want:
+                v2.toggleRadar()
+            return ToolResult(
+                ok=True,
+                output=f"Weather radar {'on' if v2.showRadar else 'off'}.",
+                data={"radar": v2.showRadar},
+            )
         return ToolResult(
-            ok=True,
-            output="\n".join(bits),
-            data={
-                "active": True,
-                "live": earth.live,
-                "counts": counts,
-                "track_id": earth.track_id,
-                "ride_id": earth.ride_id,
-                "n": len(earth.store),
-            },
+            ok=False, output=f"Unknown V2 action {action!r}.", data={"fail_class": "fail:name"}
         )

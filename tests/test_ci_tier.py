@@ -26,7 +26,7 @@ def test_single_area_runs_only_that_areas_tests() -> None:
     assert tier.kind == "area"
     assert tier.area == "earth"
     assert tier.skip_pytest is False
-    assert "tests/test_earth.py" in tier.tests
+    assert "tests/test_reality_earth_v2.py" in tier.tests
     assert tier.tests
     assert "tests/test_browser_launch.py" not in tier.tests
 

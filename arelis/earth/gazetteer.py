@@ -302,25 +302,7 @@ def resolve_place(query: str | Any, zone: Any = None) -> GotoHit | None:
     alias = ALIASES.get(q) or ALIASES.get(raw_fold)
     target = (alias or normalize_place(query)).casefold()
     rows = catalog()
-    if zone is not None and getattr(zone, "active", False):
-        try:
-            from arelis.earth.lod import entity_lla
-
-            for ent in zone.search(query):
-                pair = entity_lla(ent)
-                if pair is None:
-                    continue
-                rows.append(
-                    GotoHit(
-                        "contact" if ent.layer == "people" else ent.layer,
-                        ent.label,
-                        pair[0],
-                        pair[1],
-                        ent.id,
-                    )
-                )
-        except Exception:
-            pass
+    del zone
     exact = [h for h in rows if h.name.casefold() == target]
     if exact:
         if q in {

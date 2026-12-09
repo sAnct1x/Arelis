@@ -92,14 +92,6 @@ def _unavailable_reason() -> str | None:
     if not (WEB_DIR / "index.html").is_file():
         return "scene files missing"
     try:
-        from arelis.ui.solar_gl import gl_wanted
-
-        # Same rule as the globe: no in-process Chromium beside a desktop GL share group.
-        if gl_wanted():
-            return "desktop GL is on (ARELIS_SOLAR_GL)"
-    except Exception:
-        pass
-    try:
         from PySide6.QtWebEngineWidgets import QWebEngineView  # noqa: F401
     except Exception as exc:
         return f"QtWebEngine unavailable: {exc}"

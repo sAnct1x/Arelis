@@ -1140,6 +1140,10 @@ _SANDBOX_PYTHON_FILE = re.compile(
     r"(?i)\b(?:write|run|execute)\b.{0,80}\bpython\b.{0,240}"
     r"\b(?:appends?\s+a\s+line|appends?\s+to)\b"
 )
+_SANDBOX_PYTHON_CODE = re.compile(
+    r"(?i)\b(?:write|run|execute)\b.{0,50}\bpython\b.{0,140}"
+    r"(?:\b(?:sandbox|openpyxl|astropy|h5py|hdf5|workbook|spreadsheet|work\s+folder)\b|(?-i:\bFITS\b))"
+)
 
 
 def _run_it_with_script_context(text: str) -> bool:
@@ -1190,6 +1194,7 @@ RUN_SCRIPT = _RunScriptSpec(
         _CALL_RUN_SCRIPT,
         _SANDBOX_PYTHON_NET,
         _SANDBOX_PYTHON_FILE,
+        _SANDBOX_PYTHON_CODE,
     ),
     expected_tools=("run_script",),
     veto_negation=True,

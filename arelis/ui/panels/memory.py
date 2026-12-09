@@ -117,6 +117,8 @@ class ActiveFactsPanel(QWidget):
         self.active_list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.active_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.active_list.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
+        self.active_list.setSpacing(4)
+        self.active_list.setViewportMargins(0, 2, 0, 18)
         self.active_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
         self.active_list.itemSelectionChanged.connect(self._sync_buttons)
         layout.addWidget(self.active_list, stretch=1)

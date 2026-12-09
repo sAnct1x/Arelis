@@ -21,8 +21,9 @@ from arelis.ui.icons import (
     window_maximize_icon,
     window_minimize_icon,
 )
-from arelis.ui.panels.solar import SolarPanel
 from arelis.ui.panels.world import WorldPanel
+from arelis.ui.reality_earth_host import RealityEarthHost
+from arelis.ui.reality_host import RealitySolarHost
 from arelis.ui.theme import GLASS, METRICS, SPACE, space_box
 from arelis.ui.window_resize import (
     cursor_for_hit,
@@ -48,7 +49,7 @@ def _chrome_btn(obj: str, icon, slot, *, tooltip: str = "") -> CaptionButton:
 
 
 class WorldPause(QWidget):
-    """Esc overlay. Settings is a stub. Exit returns to the chooser."""
+    """Esc overlay for Reality. Resume returns to the scene; Exit hides the plate."""
 
     resume_requested = Signal()
     exit_requested = Signal()
@@ -81,16 +82,10 @@ class WorldPause(QWidget):
         resume.setFixedWidth(240)
         resume.clicked.connect(self.resume_requested.emit)
         layout.addWidget(resume, alignment=Qt.AlignmentFlag.AlignHCenter)
-        settings = QPushButton("Settings")
-        settings.setObjectName("WorldPauseSettings")
-        settings.setEnabled(False)
-        settings.setToolTip("Later.")
-        settings.setFixedWidth(240)
-        layout.addWidget(settings, alignment=Qt.AlignmentFlag.AlignHCenter)
         self.exit_btn = QPushButton("Exit")
         self.exit_btn.setObjectName("WorldPauseExit")
         self.exit_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.exit_btn.setToolTip("Back to hands or solar system")
+        self.exit_btn.setToolTip("Hide Reality plate")
         self.exit_btn.setFixedWidth(240)
         self.exit_btn.clicked.connect(self.exit_requested.emit)
         layout.addWidget(self.exit_btn, alignment=Qt.AlignmentFlag.AlignHCenter)
@@ -114,56 +109,11 @@ class WorldPause(QWidget):
         super().keyPressEvent(event)
 
 
-class WorldChooser(QWidget):
-    """First page behind Reality: hands sandbox or the solar system."""
-
-    hands_requested = Signal()
-    solar_requested = Signal()
-
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setObjectName("WorldChooser")
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(
-            SPACE["stage"] + SPACE["plate"],
-            SPACE["stage"],
-            SPACE["stage"] + SPACE["plate"],
-            SPACE["stage"],
-        )
-        layout.setSpacing(SPACE["inset"])
-        layout.addStretch(1)
-        title = QLabel("Where to?")
-        title.setObjectName("SettingsHeading")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-        hint = QLabel(
-            "Hands is the tracking sandbox: polygons, g = 2.4, not metres.\n"
-            "Solar system is the true-scale sim. The plate fills now; one "
-            "Horizons fetch replaces the catalog if JPL answers."
-        )
-        hint.setObjectName("InstrumentHint")
-        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
-        hands = QPushButton("hands")
-        hands.setObjectName("WorldChooserHands")
-        hands.setCursor(Qt.CursorShape.PointingHandCursor)
-        hands.setToolTip("Palm tracking tutorial. Not the solar system.")
-        hands.setFixedWidth(240)
-        hands.clicked.connect(self.hands_requested.emit)
-        layout.addWidget(hands, alignment=Qt.AlignmentFlag.AlignHCenter)
-        solar = QPushButton("solar system")
-        solar.setObjectName("WorldChooserSolar")
-        solar.setCursor(Qt.CursorShape.PointingHandCursor)
-        solar.setToolTip("True-scale N-body. Catalog first, then one Horizons fetch.")
-        solar.setFixedWidth(240)
-        solar.clicked.connect(self.solar_requested.emit)
-        layout.addWidget(solar, alignment=Qt.AlignmentFlag.AlignHCenter)
-        layout.addStretch(1)
-
-
 class WorldWindow(QWidget):
-    """Frameless plate. Hide, do not destroy. Leave Reality must hide it."""
+    """Frameless Reality V2 plate (Qt Quick 3D Solar + Earth Zone + Hands sandbox).
+
+    Hide, do not destroy. Leave Reality must hide it.
+    """
 
     closed = Signal()
 
@@ -171,8 +121,9 @@ class WorldWindow(QWidget):
         super().__init__(parent)
         self.setObjectName("WorldWindow")
         self.setWindowTitle("Reality")
-        self.resize(1280, 800)
+        self.resize(1380, 860)
         self.setMinimumSize(720, 480)
+        self._centered_once = False
         self.setWindowFlags(
             Qt.WindowType.Tool
             | Qt.WindowType.FramelessWindowHint
@@ -226,17 +177,20 @@ class WorldWindow(QWidget):
         root.addLayout(head)
 
         self.stack = QStackedWidget(plate)
-        self.chooser = WorldChooser(plate)
         self.panel = WorldPanel(scene, plate)
-        self.solar = SolarPanel(plate)
-        self.stack.addWidget(self.chooser)
+        self.solar_v2 = RealitySolarHost(plate)
+        self.earth_v2 = RealityEarthHost(plate)
+        self.stack.addWidget(self.solar_v2)
+        self.stack.addWidget(self.earth_v2)
         self.stack.addWidget(self.panel)
-        self.stack.addWidget(self.solar)
-        self.chooser.hands_requested.connect(self.enter_hands)
-        self.chooser.solar_requested.connect(self.enter_solar)
-        self.solar.toy_requested.connect(self.enter_hands)
-        self.stack.setCurrentWidget(self.chooser)
+        self.solar_v2.enter_earth_requested.connect(self.enter_earth)
+        self.solar_v2.hands_requested.connect(self.enter_hands)
+        self.solar_v2.close_requested.connect(self.close)
+        self.earth_v2.back_to_solar_requested.connect(self.enter_solar)
+        self.earth_v2.close_requested.connect(self.close)
+        self.stack.setCurrentWidget(self.solar_v2)
         root.addWidget(self.stack, stretch=1)
+
         self.pause = WorldPause(plate)
         self.pause.hide()
         self.pause.resume_requested.connect(self._resume_lab)
@@ -252,20 +206,23 @@ class WorldWindow(QWidget):
             self._escape()
             event.accept()
             return
-        if self.solar_active():
-            find_on = bool(getattr(self.solar, "_earth_find_on", False))
-            paste_on = bool(str(getattr(self.solar, "_earth_paste_field", "") or ""))
-            if find_on or paste_on:
-                self.solar.keyPressEvent(event)
-                if event.isAccepted():
-                    return
         super().keyPressEvent(event)
 
     def solar_active(self) -> bool:
-        return self.stack.currentWidget() is self.solar
+        return self.stack.currentWidget() is self.solar_v2
+
+    def earth_active(self) -> bool:
+        return self.stack.currentWidget() is self.earth_v2
 
     def hands_active(self) -> bool:
         return self.stack.currentWidget() is self.panel
+
+    def enter_earth(self) -> None:
+        self.solar_v2.controller.stop()
+        self.stack.setCurrentWidget(self.earth_v2)
+        self.earth_v2.start()
+        self.earth_v2.setFocus(Qt.FocusReason.OtherFocusReason)
+        self._sync_heading()
 
     def _end_solar_visit(self) -> None:
         """Write the IAS15 receipt on the way out. No-op if we were not in the lab."""
@@ -273,18 +230,7 @@ class WorldWindow(QWidget):
             return
         from arelis.physics.export import dump_on_leave
 
-        dump_on_leave(camera=self.solar.camera_state())
-
-    def show_chooser(self) -> None:
-        self._end_solar_visit()
-        leave = getattr(self.solar, "_leave_earth_zone", None)
-        if callable(leave):
-            leave()
-        self.pause.hide()
-        self.solar.menu_up = False
-        self.panel.menu_up = False
-        self.stack.setCurrentWidget(self.chooser)
-        self._sync_heading()
+        dump_on_leave(camera=self.solar_v2.camera_state())
 
     def enter_hands(self) -> None:
         try:
@@ -294,29 +240,31 @@ class WorldWindow(QWidget):
         except Exception:
             pass
         self._end_solar_visit()
+        self.earth_v2.stop()
         self.stack.setCurrentWidget(self.panel)
         self.panel.refresh()
         self._sync_heading()
 
     def enter_solar(self) -> None:
-        from arelis.ui.solar_gl import gl_wanted, trace
-
-        trace(f"enter_solar gl_wanted={gl_wanted()}")
+        self.earth_v2.stop()
+        self.solar_v2.ensure_view()
         try:
             from arelis.physics.telemetry import emit
 
-            emit("enter_solar", gl=gl_wanted())
+            emit("enter_solar", gl=True, renderer="qq3d")
         except Exception:
             pass
-        self.solar._ensure_ic()
-        self.stack.setCurrentWidget(self.solar)
-        self.solar.setFocus(Qt.FocusReason.OtherFocusReason)
+        self.solar_v2._ensure_ic()
+        self.stack.setCurrentWidget(self.solar_v2)
+        self.solar_v2.setFocus(Qt.FocusReason.OtherFocusReason)
         self._sync_heading()
 
     def _sync_heading(self) -> None:
         page = self.stack.currentWidget()
-        if page is self.solar:
+        if page is self.solar_v2:
             self.heading.setText("solar system")
+        elif page is self.earth_v2:
+            self.heading.setText("earth zone")
         elif page is self.panel:
             self.heading.setText("hands")
         else:
@@ -325,9 +273,6 @@ class WorldWindow(QWidget):
     def _escape(self) -> None:
         if self.pause.isVisible():
             self._resume_lab()
-            return
-        if self.stack.currentWidget() is self.chooser:
-            self.close()
             return
         self._show_pause()
 
@@ -338,7 +283,6 @@ class WorldWindow(QWidget):
         self.pause.raise_()
         self.pause.show()
         self.pause.setFocus(Qt.FocusReason.OtherFocusReason)
-        self.solar.menu_up = True
         self.panel.menu_up = True
         system = get_system()
         if system is not None:
@@ -349,7 +293,6 @@ class WorldWindow(QWidget):
         from arelis.physics.runtime import get_system
 
         self.pause.hide()
-        self.solar.menu_up = False
         self.panel.menu_up = False
         system = get_system()
         if system is not None:
@@ -357,10 +300,19 @@ class WorldWindow(QWidget):
 
     def _exit_lab(self) -> None:
         self._resume_lab()
-        self.show_chooser()
+        self.close()
 
     def showEvent(self, event) -> None:  # type: ignore[override]
         super().showEvent(event)
+        if not getattr(self, "_centered_once", False):
+            self._centered_once = True
+            scr = self.screen()
+            if scr is not None:
+                geo = scr.availableGeometry()
+                w = min(self.width(), geo.width() - 40)
+                h = min(self.height(), geo.height() - 40)
+                self.resize(w, h)
+                self.move(geo.x() + (geo.width() - w) // 2, geo.y() + (geo.height() - h) // 2)
         enable_win32_resize_frame(self)
         self.setMouseTracking(True)
         self._sync_max_icon()
@@ -376,8 +328,9 @@ class WorldWindow(QWidget):
                 enable_win32_resize_frame(self)
 
     def hideEvent(self, event) -> None:  # type: ignore[override]
-        if self.solar_active():
-            self.show_chooser()
+        self._end_solar_visit()
+        self.earth_v2.stop()
+        self.pause.hide()
         self._rim_pulse.stop()
         self._sync.stop()
         super().hideEvent(event)

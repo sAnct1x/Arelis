@@ -1012,16 +1012,29 @@ async def run_round(loop: Any, ctx: TurnContext, round_i: int) -> bool:
             if answer_is_raw_tool_line(ctx.last_ok_tool_name, prose, ctx.last_ok_tool_out):
                 prose = ""
             if not prose and ctx.last_ok_tool_out:
-                prose = replace_raw_tool_line(
-                    ctx.last_ok_tool_name,
-                    _tool_followup_fallback(
-                        ctx.last_ok_tool_out,
+                ok_sources = {
+                    getattr(w, "source", "")
+                    for w in (getattr(ctx.ledger, "items", None) or ())
+                    if getattr(w, "ok", False)
+                }
+                if (
+                    len(ok_sources) > 1
+                    and ctx.last_ok_tool_name in {"units", "calculator", "recall"}
+                ):
+                    from arelis.core.failure_copy import _DATA_FOLLOWUP
+
+                    prose = _DATA_FOLLOWUP
+                else:
+                    prose = replace_raw_tool_line(
                         ctx.last_ok_tool_name,
-                        ask=ctx.text,
-                        data=ctx.last_ok_tool_data,
-                    ),
-                    ctx.last_ok_tool_out,
-                )
+                        _tool_followup_fallback(
+                            ctx.last_ok_tool_out,
+                            ctx.last_ok_tool_name,
+                            ask=ctx.text,
+                            data=ctx.last_ok_tool_data,
+                        ),
+                        ctx.last_ok_tool_out,
+                    )
                 await loop.bus.publish(
                     Event(
                         EventType.THINKING,

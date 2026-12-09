@@ -243,13 +243,18 @@ def _forbidden_attrs_anywhere() -> frozenset[str]:
     return _forbidden_attr_calls() - _ATTR_CALL_ONLY
 
 
+_ALLOWED_PRIVATE_ATTRS = frozenset({"_charts"})
+
+
 def _import_refusal(name: str) -> NoReturn:
     if name in _chart_imports():
         raise _ChartImportError(name)
     listed = _SCIENCE_LIST if _SCIENCE_IO else _BASE_LIST
     raise _CellRefusedError(
         f"import {name!r} is not allowed. "
-        f"{listed} are allowed. os and subprocess are not."
+        f"{listed} are allowed. os and subprocess are not. "
+        "For network, file I/O, or packages like urllib, PIL, astropy, or h5py, "
+        "call run_script(code=...) instead."
     )
 
 
@@ -617,6 +622,13 @@ def _check_write(op: str, raw: Any, folder: str | None = None) -> None:
     if folder is not None and not os.path.isabs(text):
         text = os.path.join(folder, text)
     if _writable_path(text):
+        if op == "write":
+            try:
+                target = Path(os.path.realpath(os.path.join(os.getcwd(), text)))
+                if not target.parent.exists() and _writable_path(str(target.parent)):
+                    os.makedirs(target.parent, exist_ok=True)
+            except OSError:
+                pass
         return
     raise _CellBlocked(_WRITE_REFUSAL)
 
@@ -1238,7 +1250,11 @@ def _assert_safe(tree: ast.AST) -> None:
                 for alias in node.names:
                     if alias.name in _forbidden_attr_calls():
                         raise _CellRefusedError(_ATTR_REFUSAL.format(name=alias.name))
-        if isinstance(node, ast.Attribute) and str(node.attr).startswith("_"):
+        if (
+            isinstance(node, ast.Attribute)
+            and str(node.attr).startswith("_")
+            and str(node.attr) not in _ALLOWED_PRIVATE_ATTRS
+        ):
             raise _CellRefusedError("private attributes are not allowed")
         if isinstance(node, ast.Name) and node.id.startswith("_"):
             raise _CellRefusedError(f"name {node.id!r} is not allowed")

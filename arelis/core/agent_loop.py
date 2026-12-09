@@ -103,6 +103,11 @@ _STREAM_DECIDE_CHARS = 20
 # rolling summary has its own time budget and does not take this cap.
 _CHAT_MAX_TOKENS = 8192
 
+# Cap per-round reasoning tokens so a runaway <think> stream cannot stall
+# a turn for minutes without visible output. Overridable via agent.max_think_chars;
+# 0 disables.
+_MAX_THINK_CHARS = 8_000
+
 _CUT_SHORT_NOTE = "The answer was cut short."
 
 # Plain names for tools whose arguments are long enough to look like a hang.
@@ -1871,6 +1876,10 @@ class AgentLoop:
             await self.bus.publish(
                 Event(EventType.THINKING, {"text": tail, "stream": True})
             )
+        if getattr(self, "_last_round_thinking", False):
+            await self.bus.publish(
+                Event(EventType.THINKING, {"text": "\n", "stream": True})
+            )
 
     async def _stream_round(
         self,
@@ -1893,6 +1902,7 @@ class AgentLoop:
         content_parts: list[str] = []
         thinking_parts: list[str] = []
         tool_calls: list[dict[str, Any]] = []
+        think_chars = 0
         self._last_round_thinking = False
         # A later round must not reuse this one if the stream fails first.
         self._round_reasoning = ""
@@ -1902,6 +1912,11 @@ class AgentLoop:
         # a half-streamed answer (H5 / R13). Schemas can still ride a chitchat
         # turn for the prefix cache — that is not a tool round.
         agent_cfg = self.config.get("agent") or {}
+        raw_think_cap = agent_cfg.get("max_think_chars", _MAX_THINK_CHARS)
+        try:
+            think_cap = int(raw_think_cap)
+        except (TypeError, ValueError):
+            think_cap = _MAX_THINK_CHARS
         tool_round = bool(tools) and (
             bool(expect_tools) if expect_tools is not None else True
         )
@@ -1991,8 +2006,25 @@ class AgentLoop:
             if kind == "thinking":
                 # Raw, not the dock text. The next request has to hand the
                 # model its own reasoning, and the dock redacts that.
-                thinking_parts.append(str(payload))
-                await self._publish_think_stream(str(payload))
+                chunk_text = str(payload)
+                thinking_parts.append(chunk_text)
+                think_chars += len(chunk_text)
+                await self._publish_think_stream(chunk_text)
+                if (
+                    think_cap > 0
+                    and think_chars >= think_cap
+                    and not content_parts
+                    and not tool_calls
+                ):
+                    log.warning(
+                        "Thinking cap reached (%d chars) on round %d; ending reasoning pass",
+                        think_chars,
+                        round_n,
+                    )
+                    if self._timer is not None:
+                        self._timer.mark("think_cap", chars=think_chars, round=round_n)
+                    self._think_off_next = True
+                    break
             elif kind == "token":
                 chunk = str(payload)
                 content_parts.append(chunk)

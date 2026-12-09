@@ -80,6 +80,8 @@ class SolarTool:
                     "travel",
                     "dump",
                     "body",
+                    "experiment",
+                    "reset",
                 ],
                 "description": "What to do",
             },
@@ -192,11 +194,37 @@ class SolarTool:
                 data={"t": system.t},
             )
         if action == "rate":
-            system.set_rate(float(kwargs.get("rate") or 1.0))
+            raw_rate = float(kwargs.get("rate") or 1.0)
+            if raw_rate < 0.0:
+                signed = system.set_signed_rate(raw_rate)
+                return ToolResult(
+                    ok=True,
+                    output=f"Rewinding at {signed:g} sim-seconds per wall-second.",
+                    data={"rate": signed, "signed_rate": signed},
+                )
+            system.set_rate(raw_rate)
             return ToolResult(
                 ok=True,
                 output=f"Rate {system.rate:g} sim-seconds per wall-second.",
                 data={"rate": system.rate},
+            )
+        if action == "reset":
+            system.reset_to_live()
+            return ToolResult(
+                ok=True,
+                output="Reset to live UTC sky (JPL DE440s).",
+                data={"mode": system.mode, "wall_lock": system.wall_lock},
+            )
+        if action == "experiment":
+            preset = str(kwargs.get("name") or "rogue_star").strip().lower()
+            try:
+                res = system.run_experiment(preset)
+            except ValueError as exc:
+                return ToolResult(ok=False, output=str(exc), data={"fail_class": "fail:name"})
+            return ToolResult(
+                ok=True,
+                output=f"{res['title']}: {res['summary']}",
+                data=dict(res),
             )
         if action == "realtime":
             system.go_realtime()

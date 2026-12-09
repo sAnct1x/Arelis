@@ -99,6 +99,14 @@ android/**/local.properties
 android/**/.idea/
 logs/
 outputs/
+# Local runtime caches & workspace scratch created when running from a checkout
+/cache/
+/notes/
+/reality/
+/work/
+/sentinel/data/
+/sentinel/overseer/pipeline.cache
+/sentinel/overseer/pipeline.key
 # Playwright browser builds. A checkout points PLAYWRIGHT_BROWSERS_PATH at
 # <repo>/browsers. Those files are a download, not source.
 /browsers/

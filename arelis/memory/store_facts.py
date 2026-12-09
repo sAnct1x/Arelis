@@ -27,7 +27,7 @@ _FILLER = frozenset(
     {"a", "an", "the", "is", "are", "am", "be", "of", "on", "in", "at", "to", "for",
      "with", "and", "that", "this", "it", "s"}
 )
-_SAME_WORD = {"has": "have"}
+_SAME_WORD = {"has": "have", "finderscope": "finder"}
 # "can't", "cant" and "cannot" are one negation, so each spelling says "not".
 _NEGATION_FORMS = {
     "cannot": ("can", "not"), "cant": ("can", "not"), "wont": ("will", "not"),
@@ -109,7 +109,10 @@ def _content_words(text: str) -> list[str]:
     for token in re.findall(r"[a-z0-9]+", raw):
         for part in _NEGATION_FORMS.get(token, (token,)):
             if part not in _FILLER and part not in _OWNER_WORDS:
-                words.append(_SAME_WORD.get(part, part))
+                mapped = _SAME_WORD.get(part, part)
+                if mapped == "scope" and words and words[-1] == "finder":
+                    continue
+                words.append(mapped)
     return words
 
 

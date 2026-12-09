@@ -123,6 +123,11 @@ def apply_settings(window, values: dict[str, Any]) -> None:
                 "Restart Arelis to apply interface scale.",
                 kind="status",
             )
+    if "expand_thinking" in ui_patch:
+        expand = bool(ui_patch["expand_thinking"])
+        window.config.setdefault("ui", {})["expand_thinking"] = expand
+        merge_local_config({"ui": {"expand_thinking": expand}})
+        window.chat.set_expand_thinking_default(expand)
     notify_patch = ui_patch.get("notifications") or {}
     if notify_patch:
         deep_merge(
@@ -435,6 +440,45 @@ def apply_world_reach(window, reach: float, *, persist: bool = True) -> None:
         save_ui_prefs(world_reach=window._world_reach)
 
 
+def _list_live_models(window) -> list[str]:
+    """Synchronously probe the local model server for loaded model names."""
+    import httpx
+
+    from arelis.llm.llamacpp import model_names_from_props
+
+    router = getattr(window, "router", None)
+    provider = getattr(router, "provider", None)
+    base_url = getattr(provider, "base_url", None)
+    if not base_url:
+        cfg = getattr(window, "config", None) or {}
+        llama = cfg.get("llamacpp") if isinstance(cfg, dict) else None
+        base_url = (llama or {}).get("base_url") if isinstance(llama, dict) else None
+    url = str(base_url or "http://127.0.0.1:8080").rstrip("/")
+    names: list[str] = []
+    seen: set[str] = set()
+    with httpx.Client(base_url=url, timeout=1.5) as client:
+        resp = client.get("/v1/models")
+        resp.raise_for_status()
+        data = resp.json().get("data") or []
+        if isinstance(data, list):
+            for item in data:
+                if isinstance(item, dict) and item.get("id"):
+                    tag = str(item["id"]).strip()
+                    if tag and tag not in seen:
+                        seen.add(tag)
+                        names.append(tag)
+        try:
+            props_resp = client.get("/props")
+            if props_resp.status_code < 400:
+                for tag in model_names_from_props(props_resp.json()):
+                    if tag not in seen:
+                        seen.add(tag)
+                        names.append(tag)
+        except (httpx.HTTPError, ValueError):
+            pass
+    return names
+
+
 def open_settings(window, tab: str = "") -> None:
     active_facts: list[dict[str, object]] = []
     if window.store is not None:
@@ -458,6 +502,7 @@ def open_settings(window, tab: str = "") -> None:
         initial_tab=tab,
         listen_live=listen_live,
         speak_live=speak_live,
+        list_models=lambda: _list_live_models(window),
     )
     dlg.applied.connect(lambda values: apply_settings(window, values))
 

@@ -147,6 +147,17 @@ class EvidenceLedger:
             # the verify gate should report, not a canned "no analyze reading".
             if span.strip() and span.strip() != "(empty)":
                 self.add(source="python", kind="analyze", span=span, ok=ok)
+            if ok:
+                doc_blob = " ".join(
+                    (
+                        str(args.get("code") or ""),
+                        str(data.get("path") or ""),
+                        str(output or ""),
+                    )
+                ).lower()
+                if any(ext in doc_blob for ext in (".xlsx", ".docx", ".pptx", ".pdf")):
+                    doc_span = str(data.get("path") or output or "python")[:300]
+                    self.add(source="python", kind="document", span=doc_span, ok=True)
             return
         if name == "run_script":
             # Same trust as python: a script that actually printed something
@@ -173,6 +184,17 @@ class EvidenceLedger:
             if ok and exit_code == 0 and stdout:
                 self.add(source="run_script", kind="calc", span=stdout[:200], ok=True)
                 self.add(source="run_script", kind="analyze", span=stdout[:200], ok=True)
+            if ok and (exit_code is None or exit_code == 0):
+                doc_blob = " ".join(
+                    (
+                        str(args.get("code") or ""),
+                        str(data.get("path") or ""),
+                        str(output or ""),
+                    )
+                ).lower()
+                if any(ext in doc_blob for ext in (".xlsx", ".docx", ".pptx", ".pdf")):
+                    doc_span = str(data.get("path") or output or "run_script")[:300]
+                    self.add(source="run_script", kind="document", span=doc_span, ok=True)
             return
         if name == "workspace":
             # A write that landed is an action. The path is the warrant.
@@ -182,6 +204,16 @@ class EvidenceLedger:
             if ok and action == "write":
                 if path:
                     self.add(source=path, kind="file_write", span=path, ok=True)
+                return
+            if ok and action == "read" and path.lower().endswith(
+                (".csv", ".tsv", ".tab", ".xlsx", ".xls", ".parquet")
+            ):
+                self.add(
+                    source=path[:200],
+                    kind="analyze",
+                    span=(output or path)[:300],
+                    ok=True,
+                )
                 return
             if not ok:
                 self.add(

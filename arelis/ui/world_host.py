@@ -71,13 +71,12 @@ def show_world(
         placed = True
     window.show()
     window.raise_()
-    if page == "solar":
-        window.enter_solar()
-    elif page == "hands":
+    if page == "hands":
         window.enter_hands()
+    elif page == "earth":
+        window.enter_earth()
     else:
-        window.show_chooser()
-        window.panel.refresh()
+        window.enter_solar()
     return placed
 
 
@@ -89,7 +88,7 @@ def tool_may_show_solar(window: Any, payload: dict) -> bool:
     does not carry the call, so TOOL_START stashes those fields.
     """
     plate = getattr(window, "world_window", None)
-    solar = getattr(plate, "solar", None) if plate is not None else None
+    solar = getattr(plate, "solar_v2", None) if plate is not None else None
     if plate is not None and solar is not None:
         try:
             hidden = plate.isHidden() or not solar.isVisible()
@@ -324,11 +323,7 @@ def apply_physics_act(window, act: PhysicsAct) -> str | None:
             return
         name = (act.name or "").strip()
         if not name:
-            name = ""
-            if hasattr(window, "world_window"):
-                name = str(window.world_window.solar._inspect or "")
-            if not name:
-                name = str(system.lock or "")
+            name = str(system.lock or "")
         if not name:
             window.thinking.append(
                 "Name a body, or inspect one first.", kind="status"
@@ -369,51 +364,22 @@ def apply_physics_act(window, act: PhysicsAct) -> str | None:
         touch_solar(window)
         return
     if verb == "enter_earth":
-        apply_tile(window, "world", show=True, page="solar")
-        from arelis.earth.runtime import require_earth
-
-        note = require_earth().enter()
-        system = get_system()
-        if system is not None and system.nbody.find("Earth") is not None:
-            system.lock = "Earth"
-            system.pending_inspect = "Earth"
-            system.pending_enter_earth = True
-        window.thinking.append(note, kind="status")
-        touch_solar(window)
+        apply_tile(window, "world", show=True, page="earth")
+        window.thinking.append("Entered Earth Zone.", kind="status")
         return
     if verb == "leave_earth":
-        from arelis.earth.copy import leave_note
-        from arelis.earth.dump import dump_state
-        from arelis.earth.runtime import get_earth
-
-        zone = get_earth()
-        if zone is None or not zone.active:
-            window.thinking.append("already solar", kind="status")
+        plate = getattr(window, "world_window", None)
+        if plate is not None and getattr(plate, "earth_active", lambda: False)():
+            plate.enter_solar()
+            window.thinking.append("Returned to Solar System.", kind="status")
             return
-        solar = getattr(getattr(window, "world_window", None), "solar", None)
-        teardown = getattr(solar, "_leave_earth_zone", None)
-        if callable(teardown):
-            teardown()
-            window.thinking.append(leave_note(), kind="status")
-            touch_solar(window)
-            return
-        try:
-            dump_state(zone, trigger="leave")
-        except OSError:
-            pass
-        window.thinking.append(zone.leave(), kind="status")
-        system = get_system()
-        if system is not None:
-            system.pending_enter_earth = False
-        touch_solar(window)
+        window.thinking.append("already solar", kind="status")
         return
     if verb == "goto_earth":
         from arelis.earth.gazetteer import resolve_place
-        from arelis.earth.runtime import require_earth
 
         query = (act.name or "").strip()
-        zone = require_earth()
-        hit = resolve_place(query, zone)
+        hit = resolve_place(query)
         if hit is None:
             from arelis.earth.geocode import ExtractedPlace, cached_place, search_address
 
@@ -435,125 +401,54 @@ def apply_physics_act(window, act: PhysicsAct) -> str | None:
         if not world_available():
             window.thinking.append(_PLATE_ONLY, kind="status")
             return _PLATE_ONLY
-        toggle_world(window, True, page="solar", force=True)
-        if not zone.active:
-            zone.enter()
-        zone.request_goto(hit)
-        system = get_system()
-        if system is not None and system.nbody.find("Earth") is not None:
-            system.lock = "Earth"
-            system.pending_inspect = "Earth"
-            system.pending_enter_earth = True
+        toggle_world(window, True, page="earth", force=True)
+        plate = getattr(window, "world_window", None)
+        v2 = getattr(getattr(plate, "earth_v2", None), "controller", None)
+        if v2 is not None:
+            alt_km = 2500.0 if hit.kind in {"continent", "country"} else 40.0
+            v2.flyTo(float(hit.lat), float(hit.lon), alt_km)
         window.thinking.append(f"flying to {hit.name}", kind="status")
-        touch_solar(window)
         return
     if verb == "ride_iss":
-        apply_tile(window, "world", show=True, page="solar")
-        from arelis.earth.runtime import require_earth
-
-        zone = require_earth()
-        if not zone.active:
-            zone.enter()
-        hit = zone.ride("norad:25544")
-        system = get_system()
-        if system is not None:
-            system.lock = "Earth"
-            system.pending_inspect = "Earth"
-            system.pending_enter_earth = True
-        window.thinking.append(
-            f"riding {hit.label}" if hit else "ISS not in the store",
-            kind="status",
-        )
-        touch_solar(window)
+        apply_tile(window, "world", show=True, page="earth")
+        plate = getattr(window, "world_window", None)
+        v2 = getattr(getattr(plate, "earth_v2", None), "controller", None)
+        if v2 is not None:
+            v2.flyToIss()
+        window.thinking.append("tracking ISS", kind="status")
         return
     if verb == "earth_layer":
-        apply_tile(window, "world", show=True, page="solar")
-        from arelis.earth.runtime import require_earth
-
-        zone = require_earth()
-        if not zone.active:
-            zone.enter()
+        apply_tile(window, "world", show=True, page="earth")
+        plate = getattr(window, "world_window", None)
+        v2 = getattr(getattr(plate, "earth_v2", None), "controller", None)
         key = (act.flag or "").strip().lower()
         on = act.on
-        if key == "tiles":
-            zone.tiles = bool(on) if on is not None else (not zone.tiles)
-            val = zone.tiles
-        elif key == "live":
-            zone.live = bool(on) if on is not None else (not zone.live)
-            val = zone.live
+        if v2 is not None and key in v2._layers:
+            want = bool(on) if isinstance(on, bool) else (not v2._layers[key])
+            if v2._layers[key] != want:
+                v2.toggleLayer(key)
+            window.thinking.append(f"{key}={'on' if want else 'off'}", kind="status")
         else:
-            val = zone.set_layer(key, on if isinstance(on, bool) else None)
-        window.thinking.append(
-            f"{key}={'on' if val else 'off'}" if val is not None else f"unknown layer {key}",
-            kind="status",
-        )
-        panel = getattr(getattr(window, "world_window", None), "solar", None)
-        if panel is not None:
-            try:
-                panel._sync_earth_globe(force=True)
-            except Exception:
-                pass
-            panel.update()
-        touch_solar(window)
+            window.thinking.append(f"unknown layer {key}", kind="status")
         return
     if verb == "earth_look":
-        apply_tile(window, "world", show=True, page="solar")
-        from arelis.earth.frames import EarthCam, apply_earth_cam, earth_spin_jd, lla_to_ecef
-        from arelis.earth.lod import view_from_eye
-        from arelis.earth.runtime import require_earth
-        from arelis.physics.runtime import get_system as _get_system
-        from arelis.ui.panels.solar_earth import (
-            CITY_LOOK_ALT_M,
-            SPACE_ENTER_ALT_M,
-            STREET_LOOK_ALT_M,
-        )
-
-        alts = {
-            "space": SPACE_ENTER_ALT_M,
-            "approach": 800_000.0,
-            "near": 80_000.0,
-            "city": CITY_LOOK_ALT_M,
-            "street": STREET_LOOK_ALT_M,
+        apply_tile(window, "world", show=True, page="earth")
+        alts_km = {
+            "space": 14000.0,
+            "approach": 800.0,
+            "near": 80.0,
+            "city": 18.0,
+            "street": 2.5,
         }
-        alt = alts.get((act.name or "").strip().lower())
-        if alt is None:
+        alt_km = alts_km.get((act.name or "").strip().lower())
+        if alt_km is None:
             window.thinking.append("unknown look", kind="status")
             return
-        zone = require_earth()
-        if not zone.active:
-            zone.enter()
-        view = getattr(zone, "last_view", None)
-        lat = float(getattr(view, "lat", 0.0) or 0.0) if view is not None else 0.0
-        lon = float(getattr(view, "lon", 0.0) or 0.0) if view is not None else 0.0
-        if not (lat or lon):
-            from arelis.earth.gazetteer import resolve_place
-
-            hit = resolve_place("Tokyo")
-            if hit is not None:
-                lat, lon = float(hit.lat), float(hit.lon)
-        panel = getattr(getattr(window, "world_window", None), "solar", None)
-        system = _get_system()
-        earth = None if system is None else system.nbody.find("Earth")
-        if panel is not None and system is not None and earth is not None:
-            jd = earth_spin_jd(system.epoch_jd, system.t)
-            eye = lla_to_ecef(lat, lon, alt)
-            look = lla_to_ecef(lat, lon, 0.0)
-            north = lla_to_ecef(min(89.0, lat + 0.25), lon, alt)
-            up = (north[0] - eye[0], north[1] - eye[1], north[2] - eye[2])
-            panel._earth_cam = EarthCam(eye=eye, look=look, up=up)
-            panel._globe_hpr = (0.0, -90.0)
-            apply_earth_cam(panel.cam, (earth.x, earth.y, earth.z), jd, panel._earth_cam)
-            zone.note_view(view_from_eye(eye, px_r=800.0, locked=True, look_ecef=look))
-            fly = getattr(panel, "_fly_globe_to", None)
-            if callable(fly):
-                fly(lat, lon, alt)
-            try:
-                panel._sync_earth_globe(force=True)
-            except Exception:
-                pass
-            panel.update()
-        window.thinking.append(f"look {act.name} at {alt:.0f} m", kind="status")
-        touch_solar(window)
+        plate = getattr(window, "world_window", None)
+        v2 = getattr(getattr(plate, "earth_v2", None), "controller", None)
+        if v2 is not None:
+            v2.flyTo(float(v2.camLat), float(v2.camLon), alt_km)
+        window.thinking.append(f"look {act.name} at {alt_km:.0f} km", kind="status")
         return
     if is_time_verb(verb):
         system = get_system()
@@ -623,7 +518,7 @@ def apply_physics_act(window, act: PhysicsAct) -> str | None:
 
 def touch_solar(window) -> None:
     if hasattr(window, "world_window") and window.world_window.solar_active():
-        window.world_window.solar.update()
+        window.world_window.solar_v2.update()
 
 
 def _dock_toggle(window, key: str):

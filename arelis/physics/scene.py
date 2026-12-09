@@ -19,9 +19,12 @@ from arelis.physics.belt import generate_tracers
 from arelis.physics.clocks import (
     RATE_DAY,
     RATE_HOUR,
+    RATE_MONTH,
+    RATE_WEEK,
     SYNC_LOAD_S,
     SYNC_REALTIME_S,
     clamp_rate,
+    clamp_signed_rate,
     tdb_jd_now,
 )
 from arelis.physics.collision import stop_radius_m
@@ -74,9 +77,14 @@ class SolarSystem:
     nbody: NBody
     paused: bool = True
     rate: float = RATE_HOUR  # 1 hour per wall-second until they pick a warp.
-    wall_lock: bool = False  # rate=1 and IAS15 t tracks UTC now, not a warp.
+    signed_rate: float = 1.0  # signed warp for Reality v2 (negative = rewind).
+    mode: str = "sandbox"  # "ephemeris" (DE440s live/scrub) or "sandbox" (REBOUND IAS15).
+    ephem_t: float = 0.0  # seconds offset from epoch_jd when mode == "ephemeris".
+    wall_lock: bool = False  # rate=1 and clock tracks UTC now, not a warp.
     counterfactual: bool = False
-    lock: str = "Sun"  # spawn host / spoken HUD. Click inspect is SolarPanel._inspect.
+    active_experiment: str = ""
+    mass_scales: dict[str, float] = field(default_factory=dict)
+    lock: str = "Sun"  # spawn host / spoken HUD. Click inspect is RealitySolarBridge.selectedBody.
     show_osculating: bool = True
     show_trails: bool = False
     show_graphs: bool = False
@@ -101,9 +109,9 @@ class SolarSystem:
     pending_travel: str | None = None
     pending_enter_earth: bool = False
     pending_reset: bool = False
-    _present: list[
-        tuple[str, float, float, float, float, float, float, float, float]
-    ] | None = field(default=None, repr=False)
+    _present: list[tuple[str, float, float, float, float, float, float, float, float]] | None = (
+        field(default=None, repr=False)
+    )
 
     @classmethod
     def from_states(
@@ -181,33 +189,135 @@ class SolarSystem:
         scene._snapshot_epoch()
         return scene
 
+    @classmethod
+    def live_now(
+        cls,
+        *,
+        bsp_path=None,
+        integrator: str = "IAS15",
+    ) -> SolarSystem:
+        """Build a live UTC SolarSystem powered by DE440s (instant fallback if offline)."""
+        from arelis.physics.ephem import eval_ephemeris
+
+        now_jd = tdb_jd_now()
+        states, src = eval_ephemeris(now_jd, bsp_path=bsp_path)
+        scene = cls.from_states(
+            states,
+            tracers=0,
+            integrator=integrator,
+            epoch_tdb=src,
+            epoch_jd=now_jd,
+            ic_date="live",
+        )
+        scene.mode = "ephemeris"
+        scene.paused = False
+        scene.wall_lock = True
+        scene.rate = 1.0
+        scene.signed_rate = 1.0
+        scene.ephem_t = 0.0
+        scene.counterfactual = False
+        scene.show_trails = False
+        return scene
+
     @property
     def t(self) -> float:
+        if self.mode == "ephemeris":
+            return self.ephem_t
         return self.nbody.t
 
+    def current_jd(self) -> float:
+        """Current simulation TDB Julian Day."""
+        return float(self.epoch_jd) + self.t / DAY_S
+
+    def _apply_ephemeris_states(self, jd_tdb: float) -> None:
+        from arelis.physics.ephem import clamp_ephem_jd, eval_ephemeris
+
+        jd = clamp_ephem_jd(jd_tdb)
+        states, src = eval_ephemeris(jd)
+        self.epoch_tdb = src
+        for p in self.nbody.particles:
+            st = states.get(p.name)
+            if st is None:
+                continue
+            p.x, p.y, p.z = st.x, st.y, st.z
+            p.vx, p.vy, p.vz = st.vx, st.vy, st.vz
+        self.ephem_t = (jd - self.epoch_jd) * DAY_S
+
+    def enter_sandbox(self) -> None:
+        """Freeze current ephemeris positions into live REBOUND IAS15 N-body."""
+        if self.mode == "sandbox":
+            return
+        cur_jd = self.current_jd()
+        copies = [
+            Particle(
+                name=p.name,
+                mass=p.mass,
+                radius=p.radius,
+                x=p.x,
+                y=p.y,
+                z=p.z,
+                vx=p.vx,
+                vy=p.vy,
+                vz=p.vz,
+                massive=p.massive,
+                tracer=p.tracer,
+                kind=p.kind,
+                parent=p.parent,
+            )
+            for p in self.nbody.particles
+        ]
+        self.nbody = NBody.from_particles(copies, integrator=self.nbody.integrator)
+        self.epoch_jd = cur_jd
+        self.ephem_t = 0.0
+        self.mode = "sandbox"
+        self.wall_lock = False
+        self.energy0 = self.nbody.energy()
+        self.l0 = self.nbody.angular_momentum()
+        self.trails.clear()
+        self.show_trails = True
+
     def tick(self, wall_dt: float) -> None:
-        """Advance IAS15. The camera is not a particle; there is no craft substep."""
+        """Advance live ephemeris or REBOUND IAS15 (forward or backward)."""
         if self.paused or wall_dt <= 0.0:
+            return
+        if self.mode == "ephemeris":
+            if self.wall_lock:
+                self._apply_ephemeris_states(tdb_jd_now())
+            else:
+                target_jd = self.current_jd() + (wall_dt * self.signed_rate) / DAY_S
+                self._apply_ephemeris_states(target_jd)
+            if self.show_trails:
+                self._sample()
             return
         if self.wall_lock:
             self.sync_to_now(limit_s=SYNC_REALTIME_S)
             if self.show_graphs or self.show_trails:
                 self._sample()
             return
-        sim_dt = wall_dt * self.rate
+        use_rate = self.signed_rate if self.signed_rate != 1.0 or self.rate == 1.0 else self.rate
+        sim_dt = wall_dt * use_rate
         self._advance(sim_dt)
         if self.show_graphs or self.show_trails:
             self._sample()
 
     def step_once(self, dt: float | None = None) -> None:
-        span = float(dt) if dt is not None else max(self.rate, 1.0)
+        span = float(dt) if dt is not None else max(abs(self.signed_rate), self.rate, 1.0)
+        if self.mode == "ephemeris":
+            self.wall_lock = False
+            self._apply_ephemeris_states(self.current_jd() + span / DAY_S)
+            if self.show_trails:
+                self._sample()
+            return
         self._advance(span)
         self._sample()
 
     def _advance(self, sim_dt: float) -> None:
-        if sim_dt <= 0.0:
+        if abs(sim_dt) < 1e-12:
             return
-        self.nbody.step(sim_dt)
+        # Cap each single IAS15 jump to 30 days of sim time per GUI tick so high warps stay smooth.
+        max_step = 30.0 * DAY_S
+        clamped = max(-max_step, min(max_step, float(sim_dt)))
+        self.nbody.integrate_to(self.nbody.t + clamped)
 
     def _sample(self) -> None:
         e = self.nbody.energy()
@@ -268,7 +378,9 @@ class SolarSystem:
             parent=hit.parent,
         )
 
-    def about(self, body: BodyView) -> tuple[
+    def about(
+        self, body: BodyView
+    ) -> tuple[
         tuple[float, float, float],
         tuple[float, float, float],
         float,
@@ -424,10 +536,7 @@ class SolarSystem:
         r = (earth.x - sun.x, earth.y - sun.y, earth.z - sun.z)
         v = (earth.vx - sun.vx, earth.vy - sun.vy, earth.vz - sun.vz)
         pts = sun_planet_l_points(r, M_SUN, earth.mass, v)
-        return {
-            name: (sun.x + xyz[0], sun.y + xyz[1], sun.z + xyz[2])
-            for name, xyz in pts.items()
-        }
+        return {name: (sun.x + xyz[0], sun.y + xyz[1], sun.z + xyz[2]) for name, xyz in pts.items()}
 
     def lagrange_sun_jupiter(self) -> dict[str, tuple[float, float, float]]:
         jup = self.nbody.find("Jupiter")
@@ -437,12 +546,11 @@ class SolarSystem:
         r = (jup.x - sun.x, jup.y - sun.y, jup.z - sun.z)
         v = (jup.vx - sun.vx, jup.vy - sun.vy, jup.vz - sun.vz)
         pts = sun_planet_l_points(r, M_SUN, jup.mass, v)
-        return {
-            name: (sun.x + xyz[0], sun.y + xyz[1], sun.z + xyz[2])
-            for name, xyz in pts.items()
-        }
+        return {name: (sun.x + xyz[0], sun.y + xyz[1], sun.z + xyz[2]) for name, xyz in pts.items()}
 
     def impulse(self, name: str, dv: tuple[float, float, float]) -> bool:
+        if self.mode == "ephemeris":
+            self.enter_sandbox()
         ok = self.nbody.apply_impulse(name, dv)
         if ok:
             self.counterfactual = True
@@ -459,9 +567,7 @@ class SolarSystem:
         if speed < 1e-12:
             return False
         scale = float(mag_m_s) / speed
-        return self.impulse(
-            name, (body.vx * scale, body.vy * scale, body.vz * scale)
-        )
+        return self.impulse(name, (body.vx * scale, body.vy * scale, body.vz * scale))
 
     def add_probe(
         self,
@@ -743,7 +849,409 @@ class SolarSystem:
             self.last_warp = self.rate
         self.wall_lock = False
         self.rate = r
+        self.signed_rate = r
         return self.rate
+
+    def set_signed_rate(self, rate: float) -> float:
+        """Set signed warp rate (negative = rewind). Exits wall_lock."""
+        r = clamp_signed_rate(rate)
+        self.wall_lock = False
+        self.signed_rate = r
+        self.rate = abs(r)
+        if abs(r) > 1.0 + 1e-9:
+            self.last_warp = abs(r)
+        return r
+
+    def jump_to_jd(self, jd_tdb: float) -> float:
+        """Jump instantaneously to any TDB Julian Day (switches back to ephemeris if needed)."""
+        from arelis.physics.ephem import clamp_ephem_jd
+
+        jd = clamp_ephem_jd(jd_tdb)
+        self.wall_lock = False
+        if self.mode != "ephemeris":
+            self.reset_to_live()
+            self.wall_lock = False
+        self._apply_ephemeris_states(jd)
+        self.trails.clear()
+        return jd
+
+    def reset_to_live(self) -> None:
+        """Restore the real live UTC Solar System from DE440s and drop sandbox edits."""
+        from arelis.physics.ephem import eval_ephemeris
+
+        now_jd = tdb_jd_now()
+        states, src = eval_ephemeris(now_jd)
+        particles: list[Particle] = []
+        for spec in BODIES:
+            st = states.get(spec.name)
+            if st is None:
+                continue
+            particles.append(
+                Particle(
+                    name=spec.name,
+                    mass=mass_kg(spec),
+                    radius=spec.radius,
+                    x=st.x,
+                    y=st.y,
+                    z=st.z,
+                    vx=st.vx,
+                    vy=st.vy,
+                    vz=st.vz,
+                    massive=True,
+                    tracer=False,
+                    kind=spec.kind,
+                    parent=spec.parent,
+                )
+            )
+        self.nbody = NBody.from_particles(particles, integrator=self.nbody.integrator)
+        self.epoch_jd = now_jd
+        self.epoch_tdb = src
+        self.ephem_t = 0.0
+        self.mode = "ephemeris"
+        self.counterfactual = False
+        self.active_experiment = ""
+        self.mass_scales.clear()
+        self.paused = False
+        self.wall_lock = True
+        self.rate = 1.0
+        self.signed_rate = 1.0
+        self.future_gyr = 0.0
+        self.show_trails = False
+        self.trails.clear()
+        self.energy0 = self.nbody.energy()
+        self.l0 = self.nbody.angular_momentum()
+        self._snapshot_epoch()
+
+    def set_body_mass_scale(self, name: str, factor: float) -> bool:
+        """Scale a body's mass relative to its catalog mass in live REBOUND IAS15."""
+        self.enter_sandbox()
+        body = self.nbody.find(name)
+        if body is None or not body.massive:
+            return False
+        spec = BODY_BY_NAME.get(name)
+        base_mass = mass_kg(spec) if spec is not None else body.mass
+        clamped = max(0.001, min(1000.0, float(factor)))
+        ok = self.nbody.write_mass_radius(name, base_mass * clamped, body.radius)
+        if ok:
+            self.mass_scales[name] = clamped
+            self.counterfactual = True
+            self.energy0 = self.nbody.energy()
+            self.l0 = self.nbody.angular_momentum()
+        return ok
+
+    def apply_orbital_dv(
+        self,
+        name: str,
+        *,
+        prograde: float = 0.0,
+        radial: float = 0.0,
+        normal: float = 0.0,
+    ) -> bool:
+        """Apply delta-v in the body's live RTN orbital frame around its parent."""
+        self.enter_sandbox()
+        body = self.nbody.find(name)
+        if body is None:
+            return False
+        view = BodyView(
+            name=body.name,
+            kind=body.kind,
+            tracer=body.tracer,
+            x=body.x,
+            y=body.y,
+            z=body.z,
+            vx=body.vx,
+            vy=body.vy,
+            vz=body.vz,
+            radius=body.radius,
+            mass=body.mass,
+            parent=body.parent,
+        )
+        r_vec, v_vec, _mu, _about, _orig = self.about(view)
+        rmag = math.sqrt(r_vec[0] ** 2 + r_vec[1] ** 2 + r_vec[2] ** 2)
+        vmag = math.sqrt(v_vec[0] ** 2 + v_vec[1] ** 2 + v_vec[2] ** 2)
+        if rmag < 1.0 or vmag < 1e-9:
+            return False
+        rx, ry, rz = r_vec[0] / rmag, r_vec[1] / rmag, r_vec[2] / rmag
+        tx, ty, tz = v_vec[0] / vmag, v_vec[1] / vmag, v_vec[2] / vmag
+        nx = ry * tz - rz * ty
+        ny = rz * tx - rx * tz
+        nz = rx * ty - ry * tx
+        nmag = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if nmag < 1e-12:
+            nx, ny, nz = 0.0, 0.0, 1.0
+        else:
+            nx, ny, nz = nx / nmag, ny / nmag, nz / nmag
+        dv = (
+            tx * prograde + rx * radial + nx * normal,
+            ty * prograde + ry * radial + ny * normal,
+            tz * prograde + rz * radial + nz * normal,
+        )
+        ok = self.nbody.apply_delta_v(name, dv, massive_only=False)
+        if ok:
+            self.counterfactual = True
+            self.energy0 = self.nbody.energy()
+            self.l0 = self.nbody.angular_momentum()
+        return ok
+
+    def spawn_sandbox_body(
+        self,
+        preset: str,
+        *,
+        anchor: str = "Earth",
+        name: str = "",
+    ) -> str:
+        """Spawn an intuitive physical body into live REBOUND IAS15."""
+        self.enter_sandbox()
+        sun = self.nbody.find("Sun")
+        if sun is None:
+            raise RuntimeError("need the Sun")
+        key = (preset or "asteroid").strip().lower()
+        earth_spec = BODY_BY_NAME["Earth"]
+        jup_spec = BODY_BY_NAME["Jupiter"]
+        if key == "rogue_star":
+            label = self._unique(name or "Rogue Star")
+            r0 = 18.0 * AU_M
+            self.nbody.add_particle(
+                Particle(
+                    name=label,
+                    mass=0.5 * M_SUN,
+                    radius=4.5e8,
+                    x=sun.x - r0,
+                    y=sun.y + 8.5 * AU_M,
+                    z=sun.z + 1.5 * AU_M,
+                    vx=sun.vx + 28_000.0,
+                    vy=sun.vy - 9_500.0,
+                    vz=sun.vz - 2_000.0,
+                    massive=True,
+                    kind="star",
+                )
+            )
+        elif key == "hot_jupiter":
+            label = self._unique(name or "Hot Jupiter")
+            a = 0.25 * AU_M
+            v = math.sqrt(GM_SUN / a)
+            self.nbody.add_particle(
+                Particle(
+                    name=label,
+                    mass=mass_kg(jup_spec),
+                    radius=jup_spec.radius * 1.15,
+                    x=sun.x + a,
+                    y=sun.y,
+                    z=sun.z,
+                    vx=sun.vx,
+                    vy=sun.vy + v,
+                    vz=sun.vz,
+                    massive=True,
+                    kind="planet",
+                )
+            )
+        elif key == "earth_twin":
+            label = self._unique(name or "Counter-Earth")
+            earth = self.nbody.find("Earth")
+            if earth is not None:
+                rx, ry, rz = earth.x - sun.x, earth.y - sun.y, earth.z - sun.z
+                vx, vy, vz = earth.vx - sun.vx, earth.vy - sun.vy, earth.vz - sun.vz
+                self.nbody.add_particle(
+                    Particle(
+                        name=label,
+                        mass=mass_kg(earth_spec),
+                        radius=earth_spec.radius,
+                        x=sun.x - rx,
+                        y=sun.y - ry,
+                        z=sun.z - rz,
+                        vx=sun.vx - vx,
+                        vy=sun.vy - vy,
+                        vz=sun.vz - vz,
+                        massive=True,
+                        kind="planet",
+                    )
+                )
+            else:
+                a = AU_M
+                v = math.sqrt(GM_SUN / a)
+                self.nbody.add_particle(
+                    Particle(
+                        name=label,
+                        mass=mass_kg(earth_spec),
+                        radius=earth_spec.radius,
+                        x=sun.x - a,
+                        y=sun.y,
+                        z=sun.z,
+                        vx=sun.vx,
+                        vy=sun.vy - v,
+                        vz=sun.vz,
+                        massive=True,
+                        kind="planet",
+                    )
+                )
+        elif key == "comet":
+            label = self._unique(name or "Halley-Class Comet")
+            # Perihelion 0.58 AU, aphelion ~22 AU (e ~ 0.948)
+            q = 0.58 * AU_M
+            a = 11.3 * AU_M
+            v_q = math.sqrt(GM_SUN * (2.0 / q - 1.0 / a))
+            self.nbody.add_particle(
+                Particle(
+                    name=label,
+                    mass=2.2e14,
+                    radius=15_000.0,
+                    x=sun.x + 2.6 * AU_M,
+                    y=sun.y + 1.8 * AU_M,
+                    z=sun.z + 0.6 * AU_M,
+                    vx=sun.vx - v_q * 0.48,
+                    vy=sun.vy - v_q * 0.12,
+                    vz=sun.vz - v_q * 0.08,
+                    massive=False,
+                    kind="comet",
+                )
+            )
+        elif key == "probe":
+            host = self.nbody.find(anchor) or self.nbody.find("Earth") or sun
+            x, y, z, vx, vy, vz, _tx, _ty, _tz = self._circular_state(host)
+            label = self._unique(name or "Explorer Probe")
+            self.add_probe(label, x, y, z, vx, vy, vz)
+        else:
+            label = self._unique(name or "Near-Earth Asteroid")
+            a = 1.22 * AU_M
+            v = math.sqrt(GM_SUN / a) * 0.92
+            self.nbody.add_particle(
+                Particle(
+                    name=label,
+                    mass=5.0e13,
+                    radius=80_000.0,
+                    x=sun.x + a * 0.85,
+                    y=sun.y + a * 0.52,
+                    z=sun.z + 0.05 * AU_M,
+                    vx=sun.vx - v * 0.52,
+                    vy=sun.vy + v * 0.85,
+                    vz=sun.vz - 500.0,
+                    massive=False,
+                    kind="asteroid",
+                )
+            )
+        self.counterfactual = True
+        self.show_trails = True
+        self.energy0 = self.nbody.energy()
+        self.l0 = self.nbody.angular_momentum()
+        return label
+
+    def run_experiment(self, preset_id: str) -> dict[str, str | float]:
+        """Reset to live DE440s sky, enter IAS15 sandbox, and stage a curated experiment."""
+        key = (preset_id or "").strip().lower()
+        self.reset_to_live()
+        self.enter_sandbox()
+        self.active_experiment = key
+        self.show_trails = True
+        self.paused = False
+
+        if key == "rogue_star":
+            name = self.spawn_sandbox_body("rogue_star", name="Rogue Star")
+            self.set_signed_rate(RATE_MONTH)
+            return {
+                "id": key,
+                "title": "Rogue Star Flyby",
+                "focus": "Sun",
+                "spawned": name,
+                "summary": "0.5 M☉ star passing through the outer system at 28 km/s.",
+            }
+        if key == "double_sun":
+            self.set_body_mass_scale("Sun", 2.0)
+            self.set_signed_rate(RATE_WEEK)
+            return {
+                "id": key,
+                "title": "Double Sun Mass (2× M☉)",
+                "focus": "Sun",
+                "spawned": "",
+                "summary": (
+                    "Solar mass doubled instantly — every planet dives into a tighter ellipse."
+                ),
+            }
+        if key == "binary_sun":
+            sun = self.nbody.find("Sun")
+            assert sun is not None
+            a = 4.2 * AU_M
+            m2 = 0.6 * M_SUN
+            v = math.sqrt(G_SI * (sun.mass + m2) / a)
+            label = self._unique("Companion Star")
+            self.nbody.add_particle(
+                Particle(
+                    name=label,
+                    mass=m2,
+                    radius=4.8e8,
+                    x=sun.x + a,
+                    y=sun.y,
+                    z=sun.z,
+                    vx=sun.vx,
+                    vy=sun.vy + v,
+                    vz=sun.vz,
+                    massive=True,
+                    kind="star",
+                )
+            )
+            self.counterfactual = True
+            self.set_signed_rate(RATE_WEEK)
+            return {
+                "id": key,
+                "title": "Binary Sun System",
+                "focus": "Sun",
+                "spawned": label,
+                "summary": "0.6 M☉ companion star injected at 4.2 AU.",
+            }
+        if key == "hohmann_mars":
+            earth = self.nbody.find("Earth")
+            sun = self.nbody.find("Sun")
+            mars = self.nbody.find("Mars")
+            assert earth is not None and sun is not None and mars is not None
+            r1 = math.dist((earth.x, earth.y, earth.z), (sun.x, sun.y, sun.z))
+            r2 = math.dist((mars.x, mars.y, mars.z), (sun.x, sun.y, sun.z))
+            a_t = 0.5 * (r1 + r2)
+            v_circ = math.sqrt(GM_SUN / r1)
+            v_trans = math.sqrt(GM_SUN * (2.0 / r1 - 1.0 / a_t))
+            dv_needed = v_trans - v_circ
+            rx, ry, rz = earth.x - sun.x, earth.y - sun.y, earth.z - sun.z
+            vx, vy, vz = earth.vx - sun.vx, earth.vy - sun.vy, earth.vz - sun.vz
+            vmag = math.sqrt(vx * vx + vy * vy + vz * vz) or 1.0
+            rmag = math.sqrt(rx * rx + ry * ry + rz * rz) or 1.0
+            tx, ty, tz = vx / vmag, vy / vmag, vz / vmag
+            ux, uy, uz = rx / rmag, ry / rmag, rz / rmag
+            label = self._unique("Mars Transfer Craft")
+            offset = earth.radius * 8.0
+            self.add_probe(
+                label,
+                earth.x + ux * offset,
+                earth.y + uy * offset,
+                earth.z + uz * offset,
+                earth.vx + tx * dv_needed,
+                earth.vy + ty * dv_needed,
+                earth.vz + tz * dv_needed,
+            )
+            self.set_signed_rate(RATE_DAY * 3.0)
+            return {
+                "id": key,
+                "title": "Earth → Mars Hohmann Transfer",
+                "focus": label,
+                "spawned": label,
+                "summary": (
+                    f"Prograde burn +{dv_needed / 1000.0:.2f} km/s from Earth toward Mars orbit."
+                ),
+            }
+        if key == "jupiter_migration":
+            jup = self.nbody.find("Jupiter")
+            sun = self.nbody.find("Sun")
+            if jup is not None and sun is not None:
+                v_j = math.hypot(jup.vx - sun.vx, jup.vy - sun.vy, jup.vz - sun.vz)
+                self.apply_orbital_dv("Jupiter", prograde=-0.25 * v_j)
+            self.set_signed_rate(RATE_WEEK * 2.0)
+            return {
+                "id": key,
+                "title": "Jupiter Inward Migration",
+                "focus": "Sun",
+                "spawned": "",
+                "summary": (
+                    "Jupiter slowed by 25% — diving inward and perturbing the inner planets."
+                ),
+            }
+        raise ValueError(f"Unknown experiment preset: {preset_id!r}")
 
     def go_realtime(self, *, now_jd: float | None = None) -> float:
         """1× locked to UTC now. Warp is discarded: restore the IC, then IAS15
@@ -833,9 +1341,7 @@ class SolarSystem:
     def _capture_present(self) -> None:
         rows = []
         for p in self.nbody.particles:
-            rows.append(
-                (p.name, p.x, p.y, p.z, p.vx, p.vy, p.vz, p.mass, p.radius)
-            )
+            rows.append((p.name, p.x, p.y, p.z, p.vx, p.vy, p.vz, p.mass, p.radius))
         self._present = rows
 
     def _restore_present(self) -> None:
@@ -915,9 +1421,7 @@ class SolarSystem:
         """Spoken solar action=craft / inspect. No-op: the camera is inspect-only."""
         return
 
-    def gravity_at(
-        self, x: float, y: float, z: float
-    ) -> tuple[float, float, float, float]:
+    def gravity_at(self, x: float, y: float, z: float) -> tuple[float, float, float, float]:
         """Newtonian g from massive bodies at a point. m/s^2."""
         gx = gy = gz = 0.0
         for p in self.nbody.particles:
@@ -925,7 +1429,7 @@ class SolarSystem:
                 continue
             dx, dy, dz = p.x - x, p.y - y, p.z - z
             r2 = dx * dx + dy * dy + dz * dz
-            r = r2 ** 0.5
+            r = r2**0.5
             if r < 1.0:
                 continue
             a = G_SI * p.mass / r2

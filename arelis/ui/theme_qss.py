@@ -206,7 +206,8 @@ def stylesheet() -> str:
         padding: 0;
         margin: 0;
     }}
-    #SettingsNotifyScroll, #SettingsNotifyViewport {{
+    #SettingsNotifyScroll, #SettingsNotifyViewport,
+    #SettingsWindowScroll, #SettingsWindowViewport {{
         background: {c['panel_fill']};
         border: none;
     }}
@@ -1140,7 +1141,7 @@ def stylesheet() -> str:
     #ComposerInput {{
         background-color: transparent;
         border: none;
-        padding: {pad_y}px {s['micro']}px;
+        padding: 4px {s['micro']}px;
         border-radius: 0;
         color: {c['text']};
         font-size: 16px;
@@ -1285,8 +1286,7 @@ def stylesheet() -> str:
     #ComposerClear:hover {{
         background: transparent;
     }}
-    #WorldChooserHands, #WorldChooserSolar,
-    #WorldPauseResume, #WorldPauseSettings, #WorldPauseExit {{
+    #WorldPauseResume, #WorldPauseExit {{
         background: {c['bg2']};
         border: 1px solid {c['edge_mid']};
         border-radius: 10px;
@@ -1296,7 +1296,6 @@ def stylesheet() -> str:
         font-weight: {t['body_weight']};
         min-height: 44px;
     }}
-    #WorldChooserHands:hover, #WorldChooserSolar:hover,
     #WorldPauseResume:hover, #WorldPauseExit:hover {{
         background: {c['button_hover_soft']};
         color: {c['accent']};
@@ -1443,9 +1442,9 @@ def stylesheet() -> str:
         min-height: {m['row'] - 8}px;
     }}
     #RoleSelect {{
-        min-width: 78px;
-        max-width: 96px;
-        padding: 0 {s['plate']}px 0 {s['gap']}px;
+        min-height: {m['control']}px;
+        max-height: {m['control']}px;
+        padding: 0 {s['inset']}px 0 {s['micro']}px;
     }}
     QComboBox::drop-down {{
         border: none;

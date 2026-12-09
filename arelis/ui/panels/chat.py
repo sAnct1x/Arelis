@@ -138,9 +138,14 @@ _ASSISTANT_CLOSE = '</div></td><td width="18%"></td></tr></table>'
 
 def _acts_html() -> str:
     dim = _ink("text_dim")
+    pad = SPACE["gap"]
+    inset = SPACE["inset"]
     return (
-        f'<div style="margin:0 18% 12px 0;color:{dim};font-size:11px;'
-        f'letter-spacing:0.08em;">'
+        '<table width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 12px 0;">'
+        "<tr>"
+        f'<td valign="top" width="82%" style="color:{dim};font-size:11px;'
+        f'letter-spacing:0.04em;">'
+        f'<div style="padding:0 {inset}px 0 {pad}px;">'
         f'<a href="arelis-act://copy" style="color:{dim};text-decoration:none;">'
         f"copy</a>"
         f'<span style="color:{dim};"> · </span>'
@@ -149,7 +154,7 @@ def _acts_html() -> str:
         f'<span style="color:{dim};"> · </span>'
         f'<a href="arelis-act://export" style="color:{dim};text-decoration:none;">'
         f"export conversation</a>"
-        f"</div>"
+        f'</div></td><td width="18%"></td></tr></table>'
     )
 
 
@@ -308,6 +313,7 @@ class ChatPanel(QWidget):
         self._last_user_text = ""
         self._last_user_attachments: list[dict[str, Any]] = []
         self._acts_pos: int | None = None
+        self._acts_cursor: QTextCursor | None = None
         self._pending_notices: list[str] = []
         self._pending_files: list[tuple[str, str]] = []
         self._pending_charts: list[tuple[str, str]] = []
@@ -339,6 +345,7 @@ class ChatPanel(QWidget):
         self._text_scale = 1.0
         self._parked_gutter = 0
         self._thoughts: list[_Thought] = []
+        self._expand_thinking_default: bool = False
         self._label_at: int | None = None
         self._turn_busy = False
         self._progress_from_turn = False
@@ -491,8 +498,13 @@ class ChatPanel(QWidget):
             return
         self._thought_paint.stop()
         thought = self._ensure_thought()
+        if thought.lines and thought.lines[-1] == line:
+            return
         thought.lines.append(line)
         self._repaint_thought(thought)
+
+    def set_expand_thinking_default(self, on: bool) -> None:
+        self._expand_thinking_default = bool(on)
 
     def extend_thought(self, chunk: str) -> None:
         if not chunk:
@@ -546,7 +558,11 @@ class ChatPanel(QWidget):
         live = self._live_thought()
         if live is not None:
             return live
-        thought = _Thought(id=uuid4().hex, started=time.monotonic())
+        thought = _Thought(
+            id=uuid4().hex,
+            started=time.monotonic(),
+            open=self._expand_thinking_default,
+        )
         self._thoughts.append(thought)
         self._place_thought(thought)
         if self._turn_busy:
@@ -594,9 +610,7 @@ class ChatPanel(QWidget):
             self._thought_timer.stop()
             return
         self._thought_paint.stop()
-        follow = self._near_bottom()
         self._repaint_thought(thought)
-        self._scroll(follow=follow)
 
     def _thought_html(self, thought: _Thought) -> str:
         dim = _ink("text_dim")
@@ -645,17 +659,27 @@ class ChatPanel(QWidget):
         if thought.start is None:
             self._place_thought(thought)
             return
+        bar = self.view.verticalScrollBar()
+        follow = self._near_bottom()
+        parked = bar.value()
+        self._follow_bottom = follow
         start = thought.start
         old_end = thought.end if thought.end is not None else start
-        cursor = self.view.textCursor()
+        cursor = QTextCursor(self.view.document())
+        cursor.beginEditBlock()
         cursor.setPosition(min(start, self._end_position()))
         cursor.setPosition(min(old_end, self._end_position()), QTextCursor.MoveMode.KeepAnchor)
         cursor.removeSelectedText()
         cursor.insertHtml(html)
         new_end = cursor.position()
+        cursor.endEditBlock()
         thought.end = new_end
         thought.painted = html
         self._bump_after(old_end, new_end - old_end, skip=thought)
+        if follow:
+            self._pin_to_bottom()
+        else:
+            self._pin_to(parked)
 
     def _detach_thought(self, thought: _Thought) -> None:
         if thought.start is None or thought.end is None:
@@ -706,6 +730,7 @@ class ChatPanel(QWidget):
         for thought in self._thoughts:
             if thought.id == thought_id:
                 thought.open = not thought.open
+                self._expand_thinking_default = thought.open
                 if thought is self._live_thought():
                     self._thought_paint.stop()
                 self._repaint_thought(thought)
@@ -780,8 +805,7 @@ class ChatPanel(QWidget):
         self._stream_text = []
         self._last_assistant_body = None
         self._stream_open = True
-        self._caret_on = True
-        self._caret_timer.start()
+        self._caret_on = False
         self._stream_paint.setInterval(_STREAM_PAINT_MS)
         self._repaint_stream(follow=follow)
 
@@ -987,11 +1011,13 @@ class ChatPanel(QWidget):
             f'<div style="padding:{SPACE["gap"]}px {SPACE["inset"]}px;">'
             f'<div style="color:{_ink("text")};font-size:13px;margin-bottom:4px;">'
             f"{_esc(name)}</div>"
+            "<div>"
             f'<a href="{open_href}" style="color:{_ink("accent")};text-decoration:none;">'
             f"open</a>"
             f'<span style="color:{_ink("text_dim")};"> · </span>'
             f'<a href="{reveal_href}" style="color:{_ink("accent")};text-decoration:none;">'
             f"show in folder</a>"
+            "</div>"
             f'</div></td><td width="18%"></td></tr></table>'
         )
 
@@ -1073,20 +1099,27 @@ class ChatPanel(QWidget):
         self._ensure_view()
         self._acts_pos = self._end_position()
         self.view.append(_acts_html())
+        cursor = self.view.textCursor()
+        cursor.setPosition(min(self._acts_pos, self._end_position()))
+        self._acts_cursor = cursor
 
     def _strip_last_acts(self) -> None:
-        if self._acts_pos is None:
+        acts_cursor = getattr(self, "_acts_cursor", None)
+        pos = acts_cursor.position() if acts_cursor is not None else self._acts_pos
+        if pos is None:
             return
         cursor = self.view.textCursor()
         end = self._end_position()
-        if self._acts_pos > end:
+        if pos > end:
             self._acts_pos = None
+            self._acts_cursor = None
             return
-        cursor.setPosition(self._acts_pos)
+        cursor.setPosition(pos)
         cursor.movePosition(QTextCursor.MoveOperation.End, QTextCursor.MoveMode.KeepAnchor)
         cursor.removeSelectedText()
         self.view.setTextCursor(cursor)
         self._acts_pos = None
+        self._acts_cursor = None
 
     def show_progress(self, text: str = "✦ making a picture…") -> None:
         """Shimmering status gate while a long tool (e.g. Comfy) runs."""
@@ -1151,6 +1184,7 @@ class ChatPanel(QWidget):
         self._last_user_text = ""
         self._last_user_attachments = []
         self._acts_pos = None
+        self._acts_cursor = None
         self._pending_notices = []
         self._pending_files = []
         self._pending_charts = []

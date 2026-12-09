@@ -886,12 +886,28 @@ class FilamentDesk:
         else:
             tile.body_layout.insertWidget(idx, conv.confirm)
 
+    def _filament_mount_attach_bar(self, conv, tile) -> None:
+        """Keep the attachment preview rail right above the composer on the chat tile."""
+        if conv.attach_bar.parent() is tile.body:
+            conv.attach_bar.setVisible(conv.attach_bar.count() > 0)
+            return
+        lay = conv.layout()
+        if lay is not None:
+            lay.removeWidget(conv.attach_bar)
+        idx = tile.body_layout.indexOf(conv._composer)
+        if idx < 0:
+            tile.body_layout.addWidget(conv.attach_bar)
+        else:
+            tile.body_layout.insertWidget(idx, conv.attach_bar)
+        conv.attach_bar.setVisible(conv.attach_bar.count() > 0)
+
     def _filament_mount_chat(self) -> None:
         w = self.window
         conv = w.conversation
         tile = w._filament_chat_tile
         if conv.chat.parent() is tile.body:
             self._filament_mount_confirm(conv, tile)
+            self._filament_mount_attach_bar(conv, tile)
             return
         lay = conv.layout()
         if lay is not None:
@@ -900,6 +916,7 @@ class FilamentDesk:
         tile.body_layout.addWidget(conv.chat, stretch=1)
         tile.body_layout.addWidget(conv._composer)
         self._filament_mount_confirm(conv, tile)
+        self._filament_mount_attach_bar(conv, tile)
         conv.chat.setMinimumWidth(0)
         conv._composer.setMinimumWidth(0)
         conv.chat.set_view_parked(False)
@@ -923,14 +940,17 @@ class FilamentDesk:
             return
         tile.body_layout.removeWidget(conv.chat)
         tile.body_layout.removeWidget(conv.confirm)
+        tile.body_layout.removeWidget(conv.attach_bar)
         tile.body_layout.removeWidget(conv._composer)
         lay = conv.layout()
         if lay is not None:
             lay.insertWidget(0, conv.chat, stretch=1)
             lay.insertWidget(1, conv.confirm)
+            lay.insertWidget(2, conv.attach_bar)
             lay.addWidget(conv._composer)
         conv.chat.set_view_parked(True)
         conv.chat.hide()
+        conv.attach_bar.hide()
         conv._composer.hide()
 
     def _build_filament_menu(self) -> QMenu:

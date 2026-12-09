@@ -316,6 +316,7 @@ def ensure_files(
     config: dict[str, Any] | None = None,
     *,
     cancelled: Cancel | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Path]:
     """Download any missing klein 4B files and the Windows Vulkan binary."""
     blocked = check_licenses()
@@ -324,11 +325,22 @@ def ensure_files(
         raise ModelError(
             f"{UNLICENSED} Not downloaded: {names}."
         )
+    pending = [spec for spec in FILES if not file_is_ready(spec, config)]
+    total_files = len(pending)
+    pending_idx = 0
     for spec in FILES:
         refuse_unlicensed(spec)
         if file_is_ready(spec, config):
             continue
-        _fetch_spec(spec, config, cancelled=cancelled)
+        pending_idx += 1
+        _fetch_spec(
+            spec,
+            config,
+            cancelled=cancelled,
+            progress=progress,
+            file_index=pending_idx,
+            file_total=total_files,
+        )
     binary = find_binary(config)
     if binary is None:
         raise ModelError(LATER)
@@ -346,13 +358,28 @@ def _fetch_spec(
     config: dict[str, Any] | None,
     *,
     cancelled: Cancel | None,
+    progress: Callable[[str], None] | None = None,
+    file_index: int = 1,
+    file_total: int = 1,
 ) -> None:
     dest = file_path(spec, config)
     ensure(dest.parent)
     part = dest.with_name(dest.name + ".part")
     try:
-        _download(spec.url, part, spec.nbytes, cancelled=cancelled)
-        digest = _sha256(part, cancelled=cancelled)
+        _download(
+            spec.url,
+            part,
+            spec.nbytes,
+            cancelled=cancelled,
+            progress=progress,
+            label=(file_index, file_total, spec.filename),
+        )
+        digest = _sha256(
+            part,
+            cancelled=cancelled,
+            progress=progress,
+            filename=spec.filename,
+        )
         if digest != spec.sha256.strip().lower():
             raise ModelError(MISMATCH)
         if spec.kind == "zip":
@@ -390,6 +417,8 @@ def _download(
     nbytes: int,
     *,
     cancelled: Cancel | None = None,
+    progress: Callable[[str], None] | None = None,
+    label: tuple[int, int, str] | None = None,
 ) -> None:
     if not url.startswith("https://"):
         raise ModelError(LATER)
@@ -402,7 +431,14 @@ def _download(
         with httpx.Client(timeout=timeout, follow_redirects=True) as client:
             with client.stream("GET", url, headers=headers) as response:
                 response.raise_for_status()
-                _stream_into(response, dest, nbytes, cancelled=cancelled)
+                _stream_into(
+                    response,
+                    dest,
+                    nbytes,
+                    cancelled=cancelled,
+                    progress=progress,
+                    label=label,
+                )
     except DownloadCancelledError:
         dest.unlink(missing_ok=True)
         raise
@@ -423,9 +459,27 @@ def _stream_into(
     nbytes: int,
     *,
     cancelled: Cancel | None = None,
+    progress: Callable[[str], None] | None = None,
+    label: tuple[int, int, str] | None = None,
 ) -> None:
     total = 0
     last = time.monotonic()
+    last_emit = 0.0
+    idx, total_files, filename = label if label is not None else (1, 1, dest.name)
+    need_mb = nbytes / (1024 * 1024) if nbytes > 0 else 0.0
+
+    def _emit() -> None:
+        if progress is None or nbytes <= 0:
+            return
+        done_mb = total / (1024 * 1024)
+        pct = min(100, int((total * 100) / nbytes))
+        progress(
+            f"Downloading picture files ({idx}/{total_files}: {filename}) "
+            f"— {done_mb:.0f} / {need_mb:.0f} MB ({pct}%)…"
+        )
+
+    _emit()
+    last_emit = time.monotonic()
     with dest.open("wb") as handle:
         handle.truncate(0)
         for chunk in response.iter_bytes(_READ):
@@ -439,12 +493,24 @@ def _stream_into(
             if total > nbytes:
                 raise ModelError(LATER)
             handle.write(chunk)
-            last = time.monotonic()
+            now = time.monotonic()
+            last = now
+            if progress is not None and (now - last_emit) >= 1.5:
+                _emit()
+                last_emit = now
     if total != nbytes:
         raise ModelError(MISMATCH)
+    _emit()
 
 
-def _sha256(path: Path, cancelled: Cancel | None = None) -> str:
+def _sha256(
+    path: Path,
+    cancelled: Cancel | None = None,
+    progress: Callable[[str], None] | None = None,
+    filename: str = "",
+) -> str:
+    if progress is not None:
+        progress(f"Verifying {filename or path.name}…")
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(_CHUNK), b""):

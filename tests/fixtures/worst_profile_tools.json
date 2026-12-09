@@ -1062,7 +1062,9 @@
               "epoch",
               "travel",
               "dump",
-              "body"
+              "body",
+              "experiment",
+              "reset"
             ]
           },
           "date": {
@@ -1117,18 +1119,15 @@
               "leave",
               "layer",
               "track",
-              "ride",
               "search",
-              "dump",
-              "live",
-              "coverage",
-              "goto"
+              "goto",
+              "record",
+              "rewind",
+              "watch",
+              "basemap"
             ]
           },
           "id": {
-            "type": "string"
-          },
-          "layer": {
             "type": "string"
           },
           "on": {

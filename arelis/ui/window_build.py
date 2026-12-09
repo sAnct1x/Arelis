@@ -523,6 +523,9 @@ class WindowBuild:
             app_filters.install(app, self)
         apply_always_on_top(self, self._always_on_top, persist=False)
         apply_chat_font_scale(self, self._chat_font_scale, persist=False)
+        self.chat.set_expand_thinking_default(
+            bool((self.config.get("ui") or {}).get("expand_thinking", False))
+        )
         self.conversation.submitted.connect(self._on_submit)
         self.chat.again_requested.connect(self._on_again)
         self.chat.export_requested.connect(self._on_export_conversation)

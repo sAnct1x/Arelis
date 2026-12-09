@@ -165,6 +165,10 @@ def note_turn_progress(window, event) -> None:
         _restart(window, hung_idle_ms(config))
         return
     if kind in _STEP_EVENTS:
+        if kind == EventType.STATUS and _payload(event).get("image_progress"):
+            # Active picture downloads or sd-cli sampling can run past 600s;
+            # treat live image_progress heartbeats as forward progress.
+            window._hung_started = time.monotonic()
         _restart(window, hung_first_token_ms(config))
 
 

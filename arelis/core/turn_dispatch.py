@@ -430,6 +430,15 @@ async def dispatch_calls(loop: Any, ctx: TurnContext, r: RoundScratch, round_i: 
                 _record_block(name)
                 continue
 
+        if name == "image_edit":
+            from arelis.core.image_refs import fill_image_edit_args
+
+            args = fill_image_edit_args(
+                args,
+                history=loop.memory.messages,
+                user_text=r.text,
+            )
+
         if name == "send_sms":
             args = fill_send_sms_args(
                 args, r.sms_draft, already_sent=r.sms_sent

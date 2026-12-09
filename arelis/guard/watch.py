@@ -285,12 +285,11 @@ class Watch:
             return now >= self._mute_until
 
     def _egress_burst_now(self) -> int:
-        """City live hits dozens of published hosts. 48/10s mutes the zone."""
+        """Earth Zone V2 hits multiple published hosts; allow higher burst while active."""
         try:
-            from arelis.earth.runtime import get_earth
+            from arelis.ui.reality_earth_bridge import get_active_earth_v2
 
-            zone = get_earth()
-            if zone is not None and zone.active:
+            if get_active_earth_v2() is not None:
                 return max(int(self.egress_burst), 240)
         except Exception:
             pass

@@ -19,10 +19,7 @@ from PIL import Image
 
 from arelis.paths import models_dir
 
-_NASA3D = (
-    "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/"
-    "Images%20and%20Textures"
-)
+_NASA3D = "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures"
 _MAX_EDGE = 2048
 _EARTH_HI_EDGE = 8192
 _MIN_W, _MIN_H = 256, 128
@@ -30,8 +27,7 @@ EARTH_HI_FILE = "earth_8192.jpg"
 EARTH_HI_SOURCE = "NASA Visible Earth Blue Marble (land_shallow_topo_8192)"
 EARTH_HI_KM = 5.0
 EARTH_HI_URL = (
-    "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/"
-    "57752/land_shallow_topo_8192.tif"
+    "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_8192.tif"
 )
 
 
@@ -47,15 +43,13 @@ MAPS: dict[str, tuple[str, str, float, str]] = {
         "earth.jpg",
         "NASA Visible Earth Blue Marble (land_shallow_topo_2048)",
         20.0,
-        "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/"
-        "57752/land_shallow_topo_2048.jpg",
+        "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57752/land_shallow_topo_2048.jpg",
     ),
     "Moon": (
         "moon.jpg",
         "NASA SVS LRO color mosaic ~1k",
         11.0,
-        "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/"
-        "lroc_color_poles_1k.jpg",
+        "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg",
     ),
     "Mercury": (
         "mercury.jpg",
@@ -274,9 +268,7 @@ def write_surface_map(
         field += 0.022 * np.sin(lat * 8.0 + seed * 0.1)
         pole = np.clip((np.abs(lat) - 0.72) / 0.85, 0.0, 1.0)
         field += 0.055 * pole * pole
-        color = np.clip(
-            np.array(rgb, dtype=np.float32) * field[..., None], 0, 255
-        ).astype(np.uint8)
+        color = np.clip(np.array(rgb, dtype=np.float32) * field[..., None], 0, 255).astype(np.uint8)
     else:
         field = np.zeros((height, width), dtype=np.float32)
         for freq, amp, phase in (
@@ -287,9 +279,9 @@ def write_surface_map(
             field += amp * np.sin(freq * lon + phase) * np.cos((freq * 0.45) * lat + phase)
         field = 0.62 + 0.38 * np.tanh(field)
         scale = max(float(albedo), 0.04) / 0.18
-        color = np.clip(
-            np.array(rgb, dtype=np.float32) * field[..., None] * scale, 0, 255
-        ).astype(np.uint8)
+        color = np.clip(np.array(rgb, dtype=np.float32) * field[..., None] * scale, 0, 255).astype(
+            np.uint8
+        )
     dest.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(color, mode="RGB").save(dest, "JPEG", quality=86)
 
@@ -462,9 +454,7 @@ def download_maps() -> tuple[list[str], list[str]]:
     from arelis.guard.watch import EgressMutedError
     from arelis.tools.catalog import SITE_PAUSED
 
-    headers = {
-        "User-Agent": "Arelis/research (NASA public-domain albedo; personal lab)"
-    }
+    headers = {"User-Agent": "Arelis/research (NASA public-domain albedo; personal lab)"}
     with httpx.Client(timeout=120.0, follow_redirects=True, headers=headers) as client:
         for body, url in todo:
             dest = map_path(body)
@@ -497,9 +487,7 @@ def download_maps() -> tuple[list[str], list[str]]:
                 if response.status_code >= 400:
                     errors.append(f"Earth-8192: HTTP {response.status_code}")
                 else:
-                    err = _store_image(
-                        hi_dest, response.content, max_edge=_EARTH_HI_EDGE
-                    )
+                    err = _store_image(hi_dest, response.content, max_edge=_EARTH_HI_EDGE)
                     if err:
                         errors.append(f"Earth-8192: {err}")
                     else:
@@ -508,4 +496,206 @@ def download_maps() -> tuple[list[str], list[str]]:
                 errors.append(SITE_PAUSED)
             except httpx.HTTPError as exc:
                 errors.append(f"Earth-8192: {exc}")
+    return saved, errors
+
+
+# High-resolution Solar System Scope (CC-BY 4.0) & NASA extras for Reality v2 GPU shaders.
+_SSS_BASE = "https://www.solarsystemscope.com/textures/download"
+EXTRA_MAPS: dict[str, tuple[str, str]] = {
+    "Sun": ("sun_2k.jpg", f"{_SSS_BASE}/2k_sun.jpg"),
+    "Mercury": ("mercury_2k.jpg", f"{_SSS_BASE}/2k_mercury.jpg"),
+    "Venus": ("venus_2k.jpg", f"{_SSS_BASE}/2k_venus_atmosphere.jpg"),
+    "Earth": ("earth_day_2k.jpg", f"{_SSS_BASE}/2k_earth_daymap.jpg"),
+    "Earth_night": ("earth_night_2k.jpg", f"{_SSS_BASE}/2k_earth_nightmap.jpg"),
+    "Earth_clouds": ("earth_clouds_2k.jpg", f"{_SSS_BASE}/2k_earth_clouds.jpg"),
+    "Moon": ("moon_2k.jpg", f"{_SSS_BASE}/2k_moon.jpg"),
+    "Mars": ("mars_2k.jpg", f"{_SSS_BASE}/2k_mars.jpg"),
+    "Jupiter": ("jupiter_2k.jpg", f"{_SSS_BASE}/2k_jupiter.jpg"),
+    "Saturn": ("saturn_2k.jpg", f"{_SSS_BASE}/2k_saturn.jpg"),
+    "Saturn_ring": ("saturn_ring_alpha.png", f"{_SSS_BASE}/2k_saturn_ring_alpha.png"),
+    "Uranus": ("uranus_2k.jpg", f"{_SSS_BASE}/2k_uranus.jpg"),
+    "Neptune": ("neptune_2k.jpg", f"{_SSS_BASE}/2k_neptune.jpg"),
+    "Ceres": ("ceres_2k.jpg", f"{_SSS_BASE}/2k_ceres_fictional.jpg"),
+    "Pluto": (
+        "pluto_2k.jpg",
+        "https://raw.githubusercontent.com/nasa/NASA-3D-Resources/master/Images%20and%20Textures/Pluto/Pluto.jpg",
+    ),
+    "MilkyWay": ("milky_way_2k.jpg", f"{_SSS_BASE}/2k_stars_milky_way.jpg"),
+}
+
+
+def extra_map_path(key: str) -> Path:
+    meta = EXTRA_MAPS.get(key)
+    filename = meta[0] if meta else f"{key.lower()}.jpg"
+    return maps_dir() / filename
+
+
+def ensure_fallback_texture(name: str) -> Path:
+    """Create a clean procedural equirectangular texture on disk if real map is absent."""
+    proc_dir = maps_dir() / "_procedural"
+    proc_dir.mkdir(parents=True, exist_ok=True)
+    ext = ".png" if name == "Saturn_ring" else ".jpg"
+    out = proc_dir / f"{name.lower()}{ext}"
+    if out.is_file() and out.stat().st_size > 1024:
+        return out
+
+    from arelis.physics.constants import BODY_VISUALS
+
+    if name == "Saturn_ring":
+        w, h = 512, 16
+        arr = np.zeros((h, w, 4), dtype=np.uint8)
+        u = np.linspace(0.0, 1.0, w)
+        # C ring (0..0.28), B ring (0.28..0.68), Cassini gap (0.68..0.76), A ring (0.76..1.0)
+        alpha = np.where(
+            u < 0.26,
+            0.22 + 0.12 * np.sin(u * 90.0),
+            np.where(
+                u < 0.68,
+                0.78 + 0.14 * np.sin(u * 140.0),
+                np.where(u < 0.76, 0.04, 0.62 + 0.12 * np.sin(u * 110.0)),
+            ),
+        )
+        arr[:, :, 0] = np.clip(226 + 18 * np.sin(u * 75.0), 0, 255).astype(np.uint8)
+        arr[:, :, 1] = np.clip(208 + 16 * np.sin(u * 75.0), 0, 255).astype(np.uint8)
+        arr[:, :, 2] = np.clip(174 + 14 * np.sin(u * 75.0), 0, 255).astype(np.uint8)
+        arr[:, :, 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
+        Image.fromarray(arr, mode="RGBA").save(out, "PNG")
+        return out
+
+    w, h = 512, 256
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    lat = (yy / h - 0.5) * math.pi
+    lon = (xx / w) * 2.0 * math.pi
+
+    if name == "MilkyWay":
+        # Deep dark cosmos with subtle angled galactic dust glow
+        band = np.exp(-(((lat - 0.35 * np.sin(lon - 1.2)) / 0.22) ** 2))
+        grain = 0.5 + 0.5 * np.sin(lon * 7.0 + lat * 5.0) * np.cos(lon * 13.0 - lat * 9.0)
+        r = np.clip(4 + 26 * band * (0.6 + 0.4 * grain), 0, 255)
+        g = np.clip(5 + 28 * band * (0.6 + 0.4 * grain), 0, 255)
+        b = np.clip(12 + 46 * band * (0.6 + 0.4 * grain), 0, 255)
+        rgb = np.stack([r, g, b], axis=-1).astype(np.uint8)
+        Image.fromarray(rgb, mode="RGB").save(out, "JPEG", quality=86)
+        return out
+
+    if name == "Earth_night":
+        rgb = np.zeros((h, w, 3), dtype=np.uint8)
+        Image.fromarray(rgb, mode="RGB").save(out, "JPEG", quality=80)
+        return out
+
+    if name == "Earth_clouds":
+        wave = 0.5 + 0.5 * np.sin(lon * 4.0 + np.cos(lat * 6.0)) * np.cos(lat * 5.0 + lon * 2.0)
+        c = np.clip((wave - 0.45) * 320.0, 0, 190).astype(np.uint8)
+        rgb = np.stack([c, c, c], axis=-1)
+        Image.fromarray(rgb, mode="RGB").save(out, "JPEG", quality=80)
+        return out
+
+    vis = BODY_VISUALS.get(name, {})
+    hex_col = str(vis.get("color") or "#9ca3af").lstrip("#")
+    base_r = int(hex_col[0:2], 16)
+    base_g = int(hex_col[2:4], 16)
+    base_b = int(hex_col[4:6], 16)
+
+    if name in {"Jupiter", "Saturn", "Uranus", "Neptune"}:
+        bands = (
+            0.88 + 0.14 * np.sin(lat * 18.0) + 0.06 * np.sin(lat * 37.0 + 0.4 * np.sin(lon * 3.0))
+        )
+    elif name == "Sun":
+        bands = 0.90 + 0.12 * np.sin(lon * 14.0) * np.cos(lat * 14.0)
+    else:
+        bands = (
+            0.86
+            + 0.12 * np.sin(lon * 5.0 + lat * 3.0) * np.cos(lon * 9.0 - lat * 7.0)
+            + 0.06 * np.cos(lat * 11.0)
+        )
+    r = np.clip(base_r * bands, 0, 255)
+    g = np.clip(base_g * bands, 0, 255)
+    b = np.clip(base_b * bands, 0, 255)
+    rgb = np.stack([r, g, b], axis=-1).astype(np.uint8)
+    Image.fromarray(rgb, mode="RGB").save(out, "JPEG", quality=86)
+    return out
+
+
+def best_texture_path(name: str) -> Path:
+    """Return highest-res local texture path for ``name``, falling back cleanly."""
+    ep = extra_map_path(name)
+    if ep.is_file() and ep.stat().st_size > 2048:
+        return ep
+    mp = map_path(name)
+    if mp.is_file() and mp.stat().st_size > 2048:
+        return mp
+    return ensure_fallback_texture(name)
+
+
+def download_all_maps_parallel(
+    on_progress=None,
+    *,
+    max_workers: int = 4,
+) -> tuple[list[str], list[str]]:
+    """Fetch missing high-res Reality v2 textures in parallel with atomic writes."""
+    import os
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    import httpx
+
+    maps_dir().mkdir(parents=True, exist_ok=True)
+    todo = [
+        (key, url, extra_map_path(key))
+        for key, (_fn, url) in EXTRA_MAPS.items()
+        if url.startswith("http")
+        and not (extra_map_path(key).is_file() and extra_map_path(key).stat().st_size > 2048)
+    ]
+    if not todo:
+        return [], []
+
+    saved: list[str] = []
+    errors: list[str] = []
+    headers = {"User-Agent": "Arelis/0.3.5 (Reality solar textures; personal lab)"}
+
+    def _fetch_one(item: tuple[str, str, Path]) -> tuple[str, str | None]:
+        key, url, dest = item
+        part = dest.with_suffix(dest.suffix + ".part")
+        try:
+            with httpx.Client(timeout=45.0, follow_redirects=True, headers=headers) as client:
+                resp = client.get(url)
+                if resp.status_code >= 400:
+                    return key, f"HTTP {resp.status_code}"
+                content = resp.content
+                if len(content) < 2048 or content.lstrip()[:1] in (b"<", b"{"):
+                    return key, "invalid image payload"
+                if dest.suffix.lower() == ".png":
+                    with Image.open(BytesIO(content)) as im:
+                        im.load()
+                        im.convert("RGBA").save(part, "PNG")
+                else:
+                    with Image.open(BytesIO(content)) as im:
+                        im.load()
+                        rgb = im.convert("RGB")
+                        if rgb.width > _MAX_EDGE:
+                            nh = max(1, round(rgb.height * _MAX_EDGE / rgb.width))
+                            rgb = rgb.resize((_MAX_EDGE, nh), Image.Resampling.LANCZOS)
+                        rgb.save(part, "JPEG", quality=88)
+                os.replace(part, dest)
+                return key, None
+        except Exception as exc:
+            try:
+                if part.exists():
+                    part.unlink()
+            except OSError:
+                pass
+            return key, str(exc)
+
+    done_n = 0
+    total_n = len(todo)
+    with ThreadPoolExecutor(max_workers=max(1, int(max_workers))) as pool:
+        futs = [pool.submit(_fetch_one, item) for item in todo]
+        for fut in as_completed(futs):
+            key, err = fut.result()
+            done_n += 1
+            if err is None:
+                saved.append(key)
+            else:
+                errors.append(f"{key}: {err}")
+            if callable(on_progress):
+                on_progress(f"Textures ({done_n}/{total_n}): {key}")
     return saved, errors

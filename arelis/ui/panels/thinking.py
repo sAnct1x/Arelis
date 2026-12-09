@@ -19,11 +19,28 @@ _INTERNAL = re.compile(
     r"|round \d+/"
     r"|phase="
     r"|timing\s+total"
+    r"|\breceipt\s+action="
+    r"|plain answer round;"
+    r"|empty after tool;"
+    r"|empty after think;"
     r"|loading the model"
     r"|waiting for the conversation model"
-    r"|Ready for the first reply",
+    r"|Ready for the first reply"
+    r"|\bfail_replan\b"
+    r"|\btool_summary\b"
+    r"|named tools owed"
+    r"|max rounds \(\d+\) reached"
+    r"|\breject Unknown tool\b"
+    r"|^\s*(?:preamble|skip)\s{2,}",
     re.IGNORECASE,
 )
+
+
+def _norm_status(line: str) -> str:
+    s = (line or "").strip().lstrip("✦").strip()
+    while s.endswith((".", "…")):
+        s = s[:-1].strip()
+    return s.casefold()
 
 
 def internal_status(line: str) -> bool:
@@ -56,15 +73,24 @@ class ThinkingPanel(QObject):
         if window is None:
             return
         if kind in {"status", "model"} or internal_status(line):
-            if line == self._last_status:
+            norm = _norm_status(line)
+            if norm and (
+                norm == _norm_status(self._last_status) or norm == _norm_status(self._last_essay)
+            ):
                 return
             self._last_status = line
             if internal_status(line):
-                log.info("%s", line)
+                # Receipt lines carry recipient addresses/phones;
+                # turn_telemetry already logs redacted receipts.
+                if not line.lstrip().lower().startswith("receipt "):
+                    log.info("%s", line)
                 return
             self._route_status(window, line)
             return
-        if line == self._last_essay:
+        norm = _norm_status(line)
+        if norm and (
+            norm == _norm_status(self._last_essay) or norm == _norm_status(self._last_status)
+        ):
             return
         self._last_essay = line
         window.chat.add_thought_line(line)

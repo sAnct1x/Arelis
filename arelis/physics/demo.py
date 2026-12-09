@@ -23,6 +23,7 @@ _PLANET_A_AU: dict[str, float] = {
     "Saturn": 9.582017,
     "Uranus": 19.191264,
     "Neptune": 30.068963,
+    "Pluto": 39.482000,
     "Ceres": 2.7675,
     "Vesta": 2.3615,
     "Pallas": 2.7721,
@@ -94,7 +95,7 @@ def circular_system() -> dict[str, VectorState]:
         if name in states:
             continue
         spec = BODY_BY_NAME.get(name)
-        if spec is None or spec.kind != "asteroid":
+        if spec is None or spec.kind not in {"asteroid", "dwarf"}:
             continue
         nu = (sum(ord(c) for c in name) % 360) * math.pi / 180.0
         states[name] = circular_around_sun(name, a_au * AU_M, nu=nu)

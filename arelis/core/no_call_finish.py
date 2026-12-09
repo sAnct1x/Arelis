@@ -49,6 +49,8 @@ def _still_owed(
     for name in owed:
         if name in kind_set and name not in missing_set:
             continue
+        if name == "python" and "run_script" in used:
+            continue
         if any(other.startswith(name + "_") for other in used):
             continue
         kept.append(name)

@@ -570,9 +570,6 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
 
     workspace = _bind_workspace(config)
     force_windows_qt_platform(os.environ)
-    from arelis.ui.solar_gl import prepare_desktop_gl
-
-    prepare_desktop_gl(os.environ)
     os.environ.setdefault("QT_QPA_FONTDIR", str(qt_font_directory()))
 
     # A scheduled task holds the absolute path it was created with, so installing a
@@ -602,16 +599,10 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     from arelis.ui import idle_ab
 
     idle_ab.load()
-    from arelis.ui.solar_gl import gl_wanted
-
-    if gl_wanted():
-        QApplication.setAttribute(
-            Qt.ApplicationAttribute.AA_UseDesktopOpenGL, True
-        )
-    elif QApplication.instance() is None:
-        # The three.js avatar's QWebEngineView needs a shared GL context, and Qt only
-        # honours this before QApplication exists. Never with desktop GL (the AMD
-        # abort above); skipped when WebEngine is not installed.
+    if QApplication.instance() is None:
+        # The three.js avatar fallback's QWebEngineView needs a shared GL context,
+        # and Qt only honours this before QApplication exists. Skipped when
+        # WebEngine is not installed.
         import importlib.util
 
         try:
@@ -620,10 +611,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
             has_webengine = False
         if has_webengine:
             QApplication.setAttribute(Qt.ApplicationAttribute.AA_ShareOpenGLContexts, True)
-    # Cesium is a child process when the solar lab uses GPU. Do not create
-    # a Qt share group or import QWebEngineView here — that is the AMD abort
-    # (globalShareContext stays alive after park()). In-process WebEngine
-    # stays for pytest / no solar GL.
+    # Reality V2 renders natively via Qt Quick 3D (D3D11/RHI); do not create an
+    # extra Qt OpenGL share group or import QWebEngineView eagerly here.
     app = QApplication.instance() or QApplication([])
     from arelis.ui.persona_face import qq3d_avatar
 

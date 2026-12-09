@@ -35,6 +35,7 @@ This module never skips Allow.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from typing import Any
 
@@ -312,6 +313,11 @@ def _skill_subset(
     return _without_unauthorized_sends(visible, text, expected, history=history)
 
 
+_WORKBOOK_EDIT_MENTION = re.compile(
+    r"(?i)\b(?:edit|update|modify)\b.{0,50}\b(?:workbook|spreadsheet|\.xlsx)\b"
+)
+
+
 def _without_unauthorized_sends(
     visible: set[str],
     text: str,
@@ -341,8 +347,11 @@ def _without_unauthorized_sends(
                 out.discard("send_email")
     if "diagnostics" in out and not DIAGNOSTICS.matches(text):
         out.discard("diagnostics")
-    if "run_script" in out and "run_script" not in expected and not RUN_SCRIPT.matches(
-        text
+    if (
+        "run_script" in out
+        and "run_script" not in expected
+        and not RUN_SCRIPT.matches(text)
+        and not _WORKBOOK_EDIT_MENTION.search(text or "")
     ):
         out.discard("run_script")
     if "watch" in out and not WATCH.matches(text):
@@ -384,7 +393,11 @@ def filter_tool_names(
     if not skill_subset:
         if "diagnostics" in names and not DIAGNOSTICS.matches(text):
             names.discard("diagnostics")
-        if "run_script" in names and not RUN_SCRIPT.matches(text):
+        if (
+            "run_script" in names
+            and not RUN_SCRIPT.matches(text)
+            and not _WORKBOOK_EDIT_MENTION.search(text or "")
+        ):
             names.discard("run_script")
         if "watch" in names and not WATCH.matches(text):
             names.discard("watch")

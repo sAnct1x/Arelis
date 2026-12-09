@@ -75,7 +75,117 @@ BODIES: tuple[BodySpec, ...] = (
     BodySpec("Vesta", "Vesta", 1.728_8e10, 262_700.0, "asteroid"),
     BodySpec("Pallas", "Pallas", 1.430e10, 256_000.0, "asteroid"),
     BodySpec("Hygiea", "Hygiea", 1.0e10, 215_000.0, "asteroid"),
+    BodySpec("Pluto", "999", 8.6961e11, 1_188_300.0, "dwarf"),
 )
+
+# Visual styling, orbit accent tint, atmosphere rim, and axial obliquity (deg).
+BODY_VISUALS: dict[str, dict[str, float | str]] = {
+    "Sun": {
+        "color": "#ffcc55",
+        "accent": "#ffb347",
+        "atmo": "#ff9e2c",
+        "atmo_str": 0.9,
+        "tilt": 7.25,
+    },
+    "Mercury": {
+        "color": "#a7a29c",
+        "accent": "#9a9590",
+        "atmo": "#8a8580",
+        "atmo_str": 0.0,
+        "tilt": 0.03,
+    },
+    "Venus": {
+        "color": "#e3bb76",
+        "accent": "#e3bb76",
+        "atmo": "#f2cf88",
+        "atmo_str": 0.65,
+        "tilt": 177.36,
+    },
+    "Earth": {
+        "color": "#4b90e2",
+        "accent": "#60a5fa",
+        "atmo": "#55a8ff",
+        "atmo_str": 0.72,
+        "tilt": 23.44,
+    },
+    "Moon": {
+        "color": "#b8bcc4",
+        "accent": "#cbd5e1",
+        "atmo": "#9ca3af",
+        "atmo_str": 0.0,
+        "tilt": 6.68,
+    },
+    "Mars": {
+        "color": "#d86b42",
+        "accent": "#e27b58",
+        "atmo": "#e8926a",
+        "atmo_str": 0.25,
+        "tilt": 25.19,
+    },
+    "Jupiter": {
+        "color": "#d8a878",
+        "accent": "#dfb184",
+        "atmo": "#e5c19c",
+        "atmo_str": 0.35,
+        "tilt": 3.13,
+    },
+    "Saturn": {
+        "color": "#e5c98b",
+        "accent": "#ebd49e",
+        "atmo": "#f0deb0",
+        "atmo_str": 0.32,
+        "tilt": 26.73,
+    },
+    "Uranus": {
+        "color": "#8be3e8",
+        "accent": "#7dd3fc",
+        "atmo": "#9aeef2",
+        "atmo_str": 0.45,
+        "tilt": 97.77,
+    },
+    "Neptune": {
+        "color": "#4f7cff",
+        "accent": "#6b8cff",
+        "atmo": "#5c88ff",
+        "atmo_str": 0.55,
+        "tilt": 28.32,
+    },
+    "Pluto": {
+        "color": "#cbb69f",
+        "accent": "#c0a894",
+        "atmo": "#b5c8d8",
+        "atmo_str": 0.12,
+        "tilt": 122.53,
+    },
+    "Ceres": {
+        "color": "#8f8b85",
+        "accent": "#9e9890",
+        "atmo": "#8a8580",
+        "atmo_str": 0.0,
+        "tilt": 4.0,
+    },
+    "Vesta": {
+        "color": "#9c948a",
+        "accent": "#a8a095",
+        "atmo": "#8a8580",
+        "atmo_str": 0.0,
+        "tilt": 29.0,
+    },
+    "Pallas": {
+        "color": "#888c92",
+        "accent": "#989ca2",
+        "atmo": "#8a8580",
+        "atmo_str": 0.0,
+        "tilt": 84.0,
+    },
+    "Hygiea": {
+        "color": "#737170",
+        "accent": "#858280",
+        "atmo": "#8a8580",
+        "atmo_str": 0.0,
+        "tilt": 60.0,
+    },
+}
 
 BODY_BY_NAME: dict[str, BodySpec] = {b.name: b for b in BODIES}
 

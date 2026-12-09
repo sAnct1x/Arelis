@@ -252,6 +252,12 @@ def _document_chat_line(output: str) -> str:
     return f"Saved the document to {path}."
 
 
+_SESSION_DUMP_RE = re.compile(
+    r"^Session\s+[0-9a-f]{8,}\s+-|\(showing\s+\d+\s+of\s+\d+\s+messages;",
+    re.I | re.M,
+)
+
+
 def chat_followup_from_tool(
     tool: str,
     output: str,
@@ -267,6 +273,8 @@ def chat_followup_from_tool(
     """
     body = (output or "").strip()
     name = (tool or "").strip()
+    if name == "recall" and _SESSION_DUMP_RE.search(body):
+        return _DATA_FOLLOWUP
     if name == "document":
         saved = _document_chat_line(body)
         if saved:
@@ -400,13 +408,20 @@ def answer_is_raw_tool_line(tool: str, text: str, raw: str) -> bool:
     A price, a weather line, or text pulled from a page can be the answer.
     A solar/earth/tile status line, a receipt, or a machine dump cannot.
     """
+    if _SESSION_DUMP_RE.search(text or ""):
+        return True
     body = _collapsed(text)
     if re.match(r"(?i)^receipt\s+action=", body):
+        return True
+    name = (tool or "").strip()
+    if name == "recall" and (
+        _SESSION_DUMP_RE.search(raw or "")
+        or body.startswith("No indexed files matched")
+    ):
         return True
     source = _collapsed(raw)
     if not body or not source or body != source:
         return False
-    name = (tool or "").strip()
     if name in _STATUS_RECEIPT_TOOLS:
         return True
     # The forecast dump is facts for the model. Pasting it is not a reply.

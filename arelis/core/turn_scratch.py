@@ -211,6 +211,17 @@ def text_the_user_typed(ctx: TurnContext) -> str:
     return typed
 
 
+def _strip_paths_for_tool_mentions(text: str) -> str:
+    """Remove file paths and hyphenated filenames before whole-word tool matching."""
+    cleaned = text or ""
+    cleaned = re.sub(r"[A-Za-z]:[\\/][^\n\"'<>|]*?\.[A-Za-z][A-Za-z0-9]{0,7}\b", " ", cleaned)
+    cleaned = re.sub(r"[A-Za-z]:[\\/][^\s\"'<>|]+", " ", cleaned)
+    cleaned = re.sub(r"(?:^|(?<=\s))/(?:[^\s\"'<>|]+/)+[^\s\"'<>|]+", " ", cleaned)
+    cleaned = re.sub(r"(?<![A-Za-z0-9_])[\w.-]+[/\\][\w./\\-]+", " ", cleaned)
+    cleaned = re.sub(r"\b[\w-]+-[\w-]+\.[A-Za-z][A-Za-z0-9]{0,7}\b", " ", cleaned)
+    return cleaned
+
+
 def named_tools_owed(loop: Any, ctx: TurnContext) -> list[str]:
     """Tools the user named in the ask that have not run yet this turn.
 
@@ -225,6 +236,7 @@ def named_tools_owed(loop: Any, ctx: TurnContext) -> list[str]:
     ``max_rounds`` still bounds a model that will not call it.
     """
     text = text_the_user_typed(ctx).lower()
+    cleaned = _strip_paths_for_tool_mentions(text)
     # "this image" beside a staged picture names that file. The image tool
     # generates a new one. The look at the file they staged is vision.
     picture = _staged_picture_mention(ctx, text)
@@ -232,15 +244,23 @@ def named_tools_owed(loop: Any, ctx: TurnContext) -> list[str]:
     for name in sorted(ctx.available_all):
         if name in loop.tools_used:
             continue
+        if name == "python":
+            if "run_script" in loop.tools_used:
+                continue
+            if "run_script" in ctx.available_all:
+                from arelis.core.intent_catalog import RUN_SCRIPT
+
+                if RUN_SCRIPT.matches(text_the_user_typed(ctx)):
+                    continue
         if picture and name == "image":
             continue
         spoken = name.replace("_", " ")
         pattern = _OWED_TOOL_VERBS.get(name)
         not_tool = _NOT_A_TOOL_MENTION.get(name)
         kept = _STILL_A_TOOL_MENTION.get(name)
-        if kept is not None and kept.search(text):
+        if kept is not None and kept.search(cleaned):
             not_tool = None
-        said = not_tool.sub(" ", text) if not_tool is not None else text
+        said = not_tool.sub(" ", cleaned) if not_tool is not None else cleaned
         if (
             re.search(rf"\b{re.escape(spoken)}\b", said)
             or ("_" in name and re.search(rf"\b{re.escape(name)}\b", said))

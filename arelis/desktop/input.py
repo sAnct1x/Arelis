@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from functools import lru_cache
 from typing import Any
 
 from arelis.browser.hold import cooperative_wait
@@ -66,6 +67,7 @@ _VK = {
 }
 
 
+@lru_cache(maxsize=1)
 def _win() -> Any:
     if sys.platform != "win32":
         raise RuntimeError("Desktop input is Windows-only.")
@@ -258,9 +260,7 @@ async def click_xy(x: float, y: float) -> None:
     move.type = INPUT_MOUSE
     move.union.mi.dx = ax
     move.union.mi.dy = ay
-    move.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     down = input_cls()
     down.type = INPUT_MOUSE
     down.union.mi.dwFlags = MOUSEEVENTF_LEFTDOWN
@@ -291,9 +291,7 @@ async def right_click_xy(x: float, y: float) -> None:
     move.type = INPUT_MOUSE
     move.union.mi.dx = ax
     move.union.mi.dy = ay
-    move.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     down = input_cls()
     down.type = INPUT_MOUSE
     down.union.mi.dwFlags = MOUSEEVENTF_RIGHTDOWN
@@ -311,9 +309,7 @@ async def hover_xy(x: float, y: float) -> None:
     move.type = INPUT_MOUSE
     move.union.mi.dx = ax
     move.union.mi.dy = ay
-    move.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     _send([move])
 
 
@@ -326,9 +322,7 @@ async def drag_xy(x1: float, y1: float, x2: float, y2: float) -> None:
     move1.type = INPUT_MOUSE
     move1.union.mi.dx = ax1
     move1.union.mi.dy = ay1
-    move1.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move1.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     down = input_cls()
     down.type = INPUT_MOUSE
     down.union.mi.dwFlags = MOUSEEVENTF_LEFTDOWN
@@ -340,16 +334,12 @@ async def drag_xy(x1: float, y1: float, x2: float, y2: float) -> None:
     move_mid.type = INPUT_MOUSE
     move_mid.union.mi.dx = mid_x
     move_mid.union.mi.dy = mid_y
-    move_mid.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move_mid.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     move2 = input_cls()
     move2.type = INPUT_MOUSE
     move2.union.mi.dx = ax2
     move2.union.mi.dy = ay2
-    move2.union.mi.dwFlags = (
-        MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
-    )
+    move2.union.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
     up = input_cls()
     up.type = INPUT_MOUSE
     up.union.mi.dwFlags = MOUSEEVENTF_LEFTUP

@@ -269,6 +269,34 @@ def scale_from_ask(user_text: str = "") -> int | None:
     return None
 
 
+_FORMAT_FROM_ASK = re.compile(
+    r"(?i)\b(?:to|as)\s+(?:a\s+)?(?P<fmt>jpe?g|png|webp|tiff?|bmp)\b"
+)
+_WIDTH_FROM_ASK = re.compile(r"(?i)\b(?P<w>\d{2,4})\s*(?:px|pixels?)\s+wide\b")
+
+
+def format_from_ask(user_text: str = "") -> str:
+    """Normalized image output format from 'convert ... to JPG', or ''."""
+    hit = _FORMAT_FROM_ASK.search(user_text or "")
+    if not hit:
+        return ""
+    fmt = (hit.group("fmt") or "").lower()
+    if fmt == "jpeg":
+        return "jpg"
+    if fmt == "tif":
+        return "tiff"
+    return fmt
+
+
+def width_from_ask(user_text: str = "") -> int | None:
+    """Pixel width from '256 pixels wide' / '400px wide', or None."""
+    hit = _WIDTH_FROM_ASK.search(user_text or "")
+    if not hit:
+        return None
+    w = int(hit.group("w"))
+    return w if 1 <= w <= 8192 else None
+
+
 def _fill_existing_image_path(
     out: dict[str, Any],
     ask: str,
@@ -389,6 +417,18 @@ def fill_image_edit_args(
         scale = scale_from_ask(ask)
         if scale:
             out["scale"] = scale
+    if not str(out.get("format") or "").strip():
+        fmt = format_from_ask(ask)
+        if fmt:
+            out["format"] = fmt
+    if (
+        out.get("width") is None
+        and out.get("height") is None
+        and not str(out.get("preset") or "").strip()
+    ):
+        w = width_from_ask(ask)
+        if w is not None:
+            out["width"] = w
     if not str(out.get("text") or "").strip():
         overlay = overlay_text_from_ask(ask)
         if overlay:

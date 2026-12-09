@@ -1,0 +1,7 @@
+VARYING vec4 vColor;
+
+void MAIN()
+{
+    vColor = COLOR;
+    POSITION = MODELVIEWPROJECTION_MATRIX * vec4(VERTEX, 1.0);
+}

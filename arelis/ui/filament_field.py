@@ -11,7 +11,7 @@ Invariants the next sitting will break if they "clean up":
   Three desks is the intended test layout; sodium stays the shipped face.
 - Remask / chrome reshape on span and resize only. Not every atmosphere tick.
 - dirty_rect must cover the idle ellipse apex, not just the unwrapped wave.
-- CPU / RAM only. The GPU is Reality (Cesium, solar GL).
+- CPU / RAM only. The GPU is reserved for Reality (Qt Quick 3D).
 - Confirm on this face is voice. Sodium stays card.
 """
 

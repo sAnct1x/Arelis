@@ -11,6 +11,15 @@ _THINK_CLOSE = re.compile(r"</think>", re.IGNORECASE)
 _TEXT_TOOL_CALL = re.compile(
     r"<tool_call>\s*(\{[\s\S]*?\})\s*</tool_call>", re.IGNORECASE
 )
+_XML_TOOL_CALL = re.compile(
+    r"<tool_call>\s*<function=([a-zA-Z0-9_.-]+)>\s*([\s\S]*?)\s*</function>\s*</tool_call>",
+    re.IGNORECASE,
+)
+_XML_PARAM = re.compile(
+    r"<parameter=([a-zA-Z0-9_.-]+)>\s*([\s\S]*?)\s*</parameter>",
+    re.IGNORECASE,
+)
+_ANY_TOOL_CALL = re.compile(r"<tool_call>[\s\S]*?</tool_call>", re.IGNORECASE)
 
 
 def strip_thinking_text(text: str) -> str:
@@ -336,27 +345,50 @@ def parse_text_tool_call(
     if not text or not text.strip():
         return None
     
-    # Look for text-form tool calls
-    matches = list(_TEXT_TOOL_CALL.finditer(text))
-    if not matches:
+    # Look for JSON or Qwen3 XML text-form tool calls
+    json_matches = list(_TEXT_TOOL_CALL.finditer(text))
+    xml_matches = list(_XML_TOOL_CALL.finditer(text))
+    if not json_matches and not xml_matches:
         return None
-    
+
+    last_json = json_matches[-1] if json_matches else None
+    last_xml = xml_matches[-1] if xml_matches else None
+    use_xml = last_xml is not None and (last_json is None or last_xml.end() > last_json.end())
+    last_match = last_xml if use_xml else last_json
+    assert last_match is not None
+
     # Only accept if the last match ends the message (nothing but whitespace after)
-    last_match = matches[-1]
     after_call = text[last_match.end():]
     if after_call.strip():
         # Text after the tool call means it's an example/explanation, not a real call
         return None
-    
-    json_str = last_match.group(1).strip()
-    
-    try:
-        data = json.loads(json_str)
-    except json.JSONDecodeError:
-        return None
-    
-    if not isinstance(data, dict):
-        return None
+
+    if use_xml:
+        fn_name = last_match.group(1).strip()
+        body = last_match.group(2)
+        args: dict[str, Any] = {}
+        for pm in _XML_PARAM.finditer(body):
+            pk = pm.group(1).strip()
+            pv_raw = pm.group(2)
+            pv: Any = pv_raw
+            stripped = pv_raw.strip()
+            if stripped in {"true", "false", "null"} or (
+                stripped and stripped[0] in "{[-0123456789" and "\n" not in stripped
+            ):
+                try:
+                    pv = json.loads(stripped)
+                except json.JSONDecodeError:
+                    pv = pv_raw
+            args[pk] = pv
+        data: dict[str, Any] = {"name": fn_name, "arguments": args}
+    else:
+        json_str = last_match.group(1).strip()
+        try:
+            data = json.loads(json_str)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(data, dict):
+            return None
     
     normalized = _normalize_tool_dict(data)
     if not normalized or normalized.get("kind") != "tool":

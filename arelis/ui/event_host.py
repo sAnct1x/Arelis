@@ -8,6 +8,7 @@ world_host.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import math
 from pathlib import Path
@@ -32,6 +33,23 @@ from arelis.ui.world_host import should_offer_world
 SPEECH_WATCHDOG_MS = 45000
 
 log = logging.getLogger(__name__)
+
+
+def _publish_speak(window, text: str) -> None:
+    """Publish VOICE_SPEAK safely from the Qt thread without leaving a dangling coroutine."""
+    import inspect
+
+    event = Event(EventType.VOICE_SPEAK, {"text": text})
+    loop = getattr(window, "loop", None)
+    if loop is not None:
+        asyncio.run_coroutine_threadsafe(window.bus.publish(event), loop)
+        return
+    if hasattr(window.bus, "publish_nowait"):
+        window.bus.publish_nowait(event)
+        return
+    pub = getattr(window.bus, "publish", None)
+    if callable(pub) and not inspect.iscoroutinefunction(pub):
+        pub(event)
 
 
 def record_artifact(
@@ -291,7 +309,7 @@ def dispatch_event(window: Any, event: Event) -> None:
         from arelis.core.desk_guide import desk_guide_text, match_desk_guide
 
         if match_desk_guide(said):
-            window.bus.publish(Event(EventType.VOICE_SPEAK, {"text": desk_guide_text()}))
+            _publish_speak(window, desk_guide_text())
     elif t == EventType.PHYSICS_VERB:
         # Closed verbs never publish USER_MESSAGE, so conversation would
         # wait for a turn that does not exist. Drop the awaiting latch
@@ -601,7 +619,7 @@ def dispatch_event(window: Any, event: Event) -> None:
                 spoken = f"{headline}. say yes or no."
             else:
                 spoken = headline
-            window.bus.publish(Event(EventType.VOICE_SPEAK, {"text": spoken}))
+            _publish_speak(window, spoken)
         window.thinking.append(
             str(p.get("headline") or p.get("summary") or "waiting for you"),
             kind="tool",
@@ -768,6 +786,10 @@ def dispatch_event(window: Any, event: Event) -> None:
         if path:
             shown = display_path(str(path))
             window.chat.add_system(f"Image ready: {shown}")
+            local = Path(str(path))
+            if local.is_file():
+                window.chat.add_file_card(local.stem, str(path))
+                window.chat.add_chart_image(local.stem, str(path))
             record_artifact(
                 window,
                 str(path),

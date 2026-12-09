@@ -77,11 +77,18 @@ def is_sandbox_call(args: dict[str, Any]) -> bool:
 
 def call_key(args: dict[str, Any]) -> str:
     """Same code and argv, same key. A card approves these bytes only."""
+    raw_code = str(args.get("code") or "").strip()
+    if raw_code.startswith("```"):
+        nl = raw_code.find("\n")
+        if nl > 0 and raw_code.rstrip().endswith("```"):
+            end_fence = raw_code.rfind("```")
+            if end_fence > nl:
+                raw_code = raw_code[nl + 1 : end_fence].strip()
     raw = args.get("args")
     argv = [str(item) for item in raw] if isinstance(raw, (list, tuple)) else (
         [str(raw)] if raw not in (None, "") else []
     )
-    blob = json.dumps({"code": str(args.get("code") or ""), "argv": argv})
+    blob = json.dumps({"code": raw_code, "argv": argv})
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 

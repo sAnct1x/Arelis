@@ -67,26 +67,38 @@ def _workspace_payload(workspace: Any) -> list[dict[str, Any]]:
 
     A writable root also gets a results folder so a science_io cell can
     write there by absolute path. Relative writes use the work folder.
+    Session external_read grants are appended strictly read-only.
     """
-    roots = getattr(workspace, "roots", None)
-    if not roots:
-        return []
     payload: list[dict[str, Any]] = []
-    for entry in roots:
-        raw = getattr(entry, "path", None)
-        if raw is None:
-            continue
+    seen: set[Path] = set()
+    roots = getattr(workspace, "roots", None)
+    if roots:
+        for entry in roots:
+            raw = getattr(entry, "path", None)
+            if raw is None:
+                continue
+            try:
+                path = Path(raw).resolve()
+            except OSError:
+                continue
+            writable = not bool(getattr(entry, "read_only", False))
+            if writable:
+                try:
+                    (path / "results").mkdir(parents=True, exist_ok=True)
+                except OSError:
+                    writable = False
+            seen.add(path)
+            payload.append({"path": str(path), "write": writable})
+    external_reads = getattr(workspace, "_external_reads", None) or ()
+    for raw in external_reads:
         try:
             path = Path(raw).resolve()
         except OSError:
             continue
-        writable = not bool(getattr(entry, "read_only", False))
-        if writable:
-            try:
-                (path / "results").mkdir(parents=True, exist_ok=True)
-            except OSError:
-                writable = False
-        payload.append({"path": str(path), "write": writable})
+        if path in seen:
+            continue
+        seen.add(path)
+        payload.append({"path": str(path), "write": False})
     return payload
 
 
@@ -102,10 +114,12 @@ class PythonTool:
     name = "python"
     # Subclasses that skip __init__ keep an empty list. No workspace, no writes.
     # science_io stays off unless the caller or the registry turns it on.
+    _workspace: Any = None
     _root_payload: list[dict[str, Any]] = []
     _science_io: bool = False
 
     def __init__(self, workspace: Any = None, *, science_io: bool = False) -> None:
+        self._workspace = workspace
         self._root_payload = _workspace_payload(workspace)
         self._science_io = bool(science_io)
     description = (
@@ -120,7 +134,9 @@ class PythonTool:
         "use this when you need a script (projectile range, quadratic time of "
         "flight, systems of equations). matplotlib.pyplot is allowed; "
         "plt.savefig('name.png') saves a chart into the work folder and "
-        "displays it in chat."
+        "displays it in chat. For network access, editing files outside the "
+        "work folder, or packages not in this cell (urllib, PIL, astropy, "
+        "h5py), use run_script(code=...) instead."
     )
     risk = "read"
     parameters_schema: dict[str, Any] = {
@@ -164,7 +180,12 @@ class PythonTool:
                 ok=False,
                 output=f"Code is longer than {_MAX_CHARS} characters.",
             )
-        return await _run_in_child(code, self._root_payload, self._science_io)
+        roots = (
+            _workspace_payload(self._workspace)
+            if self._workspace is not None
+            else self._root_payload
+        )
+        return await _run_in_child(code, roots, self._science_io)
 
 
 def _strip_code_fences(raw: str) -> str:

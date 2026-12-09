@@ -533,12 +533,24 @@ class ImageTool:
             return ToolResult(ok=False, output=f"[fail:image] {exc}")
         if self._cancelled():
             return ToolResult(ok=False, output=f"[fail:image] {STOPPED}")
-        try:
-            files = ensure_files(self._config, cancelled=self._cancelled)
-        except ModelError as exc:
-            return ToolResult(ok=False, output=f"[fail:image] {exc}")
         set_status(self._note)
         _bind_progress_loop()
+        import inspect
+
+        ensure_kwargs: dict[str, Any] = {"cancelled": self._cancelled}
+        try:
+            if "progress" in inspect.signature(ensure_files).parameters:
+                ensure_kwargs["progress"] = self._note
+        except (TypeError, ValueError):
+            pass
+        try:
+            files = await asyncio.to_thread(
+                ensure_files,
+                self._config,
+                **ensure_kwargs,
+            )
+        except ModelError as exc:
+            return ToolResult(ok=False, output=f"[fail:image] {exc}")
         acquired = False
         success = False
         prompt_path: Path | None = None

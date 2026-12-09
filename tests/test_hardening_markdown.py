@@ -96,22 +96,18 @@ def test_long_transcript_load_keeps_markdown_stable(qt_app) -> None:
     panel.add_user("one more")
     panel.begin_assistant()
     qt_app.processEvents()
-    assert "▍" in panel.view.toPlainText()
     assert _reply_cells(panel, panel._anchor) == []
+    assert panel._caret_timer.isActive() is False
     panel.append_delta("   ")
     panel._stream_paint.stop()
     panel._repaint_stream()
     assert _reply_cells(panel, panel._anchor) == []
-    assert "▍" in panel.view.toPlainText()
     panel.append_delta("partial **bold**")
     panel.append_delta(" more")
-    panel._caret_timer.stop()
-    panel._caret_on = True
     QTest.qWaitFor(lambda: len(_reply_cells(panel, panel._anchor)) == 1, 3000)
     cells = _reply_cells(panel, panel._anchor)
     assert len(cells) == 1
     assert "partial" in cells[0] and "bold" in cells[0] and "more" in cells[0]
-    assert "▍" in cells[0]
     panel.finish_assistant("final **bold** and `x`\n\n- ok")
     live = panel.view.toPlainText()
     assert "one more" in live

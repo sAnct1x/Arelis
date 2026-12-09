@@ -49,7 +49,7 @@ def julian_unix(unix: float) -> float:
 
 
 def subsolar_lla(*, unix: float | None = None) -> tuple[float, float]:
-    """Wall-clock subsolar pin. Cesium lighting is now, not sim epoch 2000.
+    """Wall-clock subsolar pin. Earth lighting uses real UTC now, not sim epoch 2000.
 
     Mean solar: noon UTC sits near 0°E. Equation of time is ignored —
     we need a daylight limb, not a survey. Polar summer is clamped so

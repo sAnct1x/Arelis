@@ -357,6 +357,14 @@ class SettingsDialog(QDialog):
         self.away_rest_min.setEnabled(self.away_rest.isChecked())
         self.away_rest.toggled.connect(self.away_rest_min.setEnabled)
 
+        self.expand_thinking = QCheckBox("Show thinking automatically")
+        self.expand_thinking.setChecked(
+            bool((config.get("ui") or {}).get("expand_thinking", False))
+        )
+        self.expand_thinking.setToolTip(
+            "Keep each turn's Thinking block expanded while she reasons."
+        )
+
         self.ui_scale = _PageCombo()
         self.ui_scale.setObjectName("SettingsField")
         polish_combo_popup(self.ui_scale, compact=True)
@@ -419,6 +427,7 @@ class SettingsDialog(QDialog):
         win_form.addRow(self.avatar_headroom)
         win_form.addRow(self.away_rest)
         win_form.addRow("After", self.away_rest_min)
+        win_form.addRow(self.expand_thinking)
         win_form.addRow("Interface scale", self.ui_scale)
         win_form.addRow("Chat text size", font_row)
         win_form.addRow(self.reset_layout_btn)
@@ -464,7 +473,19 @@ class SettingsDialog(QDialog):
         win_form.addRow(pictures_h)
         win_form.addRow("Pictures", self.image_backend)
         win_form.addRow(self._image_backend_note)
-        tabs.addTab(window, "window")
+        window_scroll = QScrollArea()
+        window_scroll.setObjectName("SettingsWindowScroll")
+        window_scroll.setWidgetResizable(True)
+        window_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        window_scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        window_scroll.setWidget(window)
+        win_viewport = window_scroll.viewport()
+        win_viewport.setObjectName("SettingsWindowViewport")
+        win_viewport.setAutoFillBackground(False)
+        self.window_scroll = window_scroll
+        tabs.addTab(window_scroll, "window")
 
         # --- Allow ---
         allow_tab = QWidget()
@@ -1544,6 +1565,7 @@ class SettingsDialog(QDialog):
             "ui": {
                 "language": str(self.language_combo.currentData() or "en"),
                 "scale": float(self.ui_scale.currentData() or 1.0),
+                "expand_thinking": self.expand_thinking.isChecked(),
                 "notifications": {
                     "channels": {
                         key: str(combo.currentData() or "visual")

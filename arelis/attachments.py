@@ -171,7 +171,9 @@ _IMAGE_EDIT_ASK = re.compile(
     r"(?:in\s+the\s+(?:middle|center|centre)|on\s+(?:to\s+)?"
     r"(?:the\s+)?(?:image|picture|photo|png)|that\s+says|onto)|"
     r"(?:add|put)\s+(?:a\s+)?(?:caption|title|watermark)\s+on|"
-    r"text\s+(?:right\s+)?in\s+the\s+(?:middle|center|centre)"
+    r"text\s+(?:right\s+)?in\s+the\s+(?:middle|center|centre)|"
+    r"(?:convert|save|export)\b.{0,160}\b(?:to|as)\s+(?:a\s+)?(?:jpg|jpeg|png|webp|tiff?|bmp)|"
+    r"\d{2,4}\s*(?:px|pixels?)\s+wide"
     r")\b"
 )
 
