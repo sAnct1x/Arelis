@@ -33,7 +33,7 @@
 2 arelis/earth/land.py
 1 arelis/earth/wx.py
 1 arelis/eval/board_cleanup.py
-3 arelis/guard/watch.py
+2 arelis/guard/watch.py
 2 arelis/housekeep.py
 1 arelis/jobs/schedule.py
 1 arelis/lan_announce.py

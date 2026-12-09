@@ -134,18 +134,28 @@ class WindowBuild:
         restore_session_id: str | None = None,
         indexer=None,
         router=None,
+        on_step=None,
     ) -> None:
         """Build chrome, docks, timers, and hosts on this HWND."""
+        pump = on_step if callable(on_step) else lambda: None
         self._build_core_state(
             config, bridge, loop, bus, voice, store, restore_session_id, indexer, router
         )
+        pump()
         self._build_chrome()
+        pump()
         self._build_stage_and_chat()
+        pump()
         self._build_instruments()
+        pump()
         self._build_docks()
+        pump()
         self._build_timers_and_state()
+        pump()
         self._build_secondary_windows()
+        pump()
         self._connect_signals_and_bind()
+        pump()
 
     def _build_core_state(
         self,

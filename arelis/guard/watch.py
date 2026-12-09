@@ -284,16 +284,33 @@ class Watch:
                 return True
             return now >= self._mute_until
 
-    def _egress_burst_now(self) -> int:
-        """Earth Zone V2 hits multiple published hosts; allow higher burst while active."""
+    _EARTH_TILE_HOSTS = frozenset(
+        {
+            "server.arcgisonline.com",
+            "tilecache.rainviewer.com",
+            "data.osmbuildings.org",
+        }
+    )
+
+    def _earth_v2_active(self) -> bool:
         try:
             from arelis.ui.reality_earth_bridge import get_active_earth_v2
 
-            if get_active_earth_v2() is not None:
-                return max(int(self.egress_burst), 240)
-        except Exception:
-            pass
+            return get_active_earth_v2() is not None
+        except Exception:  # fail-soft when UI bridge is unavailable
+            return False
+
+    def _egress_burst_now(self) -> int:
+        """Earth Zone V2 streams map tiles + live feeds; allow higher burst while active."""
+        if self._earth_v2_active():
+            return max(int(self.egress_burst), 720)
         return int(self.egress_burst)
+
+    def _per_host_burst_now(self, host: str) -> int:
+        """A single 7x5 map tile patch is 35 requests to the tile CDN; don't mute on zoom/pan."""
+        if host.lower() in self._EARTH_TILE_HOSTS and self._earth_v2_active():
+            return max(int(self.per_host_burst), 600)
+        return int(self.per_host_burst)
 
     def allow_egress(self, host: str) -> bool:
         """Record a non-house HTTP call. False means the caller should stop."""
@@ -315,16 +332,17 @@ class Watch:
             _prune(self._egress_day, 86400.0, now)
             bucket = self._egress_host[host]
             _prune(bucket, self.egress_window_s, now)
+            per_host_cap = self._per_host_burst_now(host)
             over = (
                 len(self._egress) >= self._egress_burst_now()
                 or len(self._egress_day) >= self.egress_daily
-                or len(bucket) >= self.per_host_burst
+                or len(bucket) >= per_host_cap
             )
             if over:
                 self._mute_until = now + self.egress_window_s
                 why = (
                     f"{len(bucket)} to {host}"
-                    if len(bucket) >= self.per_host_burst
+                    if len(bucket) >= per_host_cap
                     else (
                         f"{len(self._egress_day)} today"
                         if len(self._egress_day) >= self.egress_daily

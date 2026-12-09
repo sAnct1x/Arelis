@@ -809,6 +809,7 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
             restore_session_id=None,
             indexer=indexer,
             router=router,
+            on_step=splash.pump if splash is not None else None,
         )
     except Exception:
         logging.getLogger(__name__).exception("Arelis window failed to start")
@@ -905,6 +906,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     _start_activation_listener(window, bus, loop, presence_cfg)
 
     window.setup_tray(app)
+    if splash is not None:
+        splash.pump()
     parked = window._pending_store.list()
     if parked:
         window.queue_pending_confirms(parked)
@@ -928,12 +931,15 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
 
     apply_language(window, session_code(config))
     if splash is not None:
-        # The splash stays until the model, Arelis, the tree and a full frame
-        # are ready, then hands off in one step: no half-drawn window shows.
+        # The splash stays strictly on top while the window maps at opacity 0
+        # behind it so the model, Arelis, the tree, and a full frame render
+        # before the choreographed orbital cross-dissolve reveals the app.
         from arelis.ui.startup_gate import hold_until_ready
 
+        splash.pump()
         window.setWindowOpacity(0.0)
         _present_at_startup(window)
+        splash.raise_()
         hold_until_ready(window, splash, splash.started_at)
     else:
         _present_at_startup(window)

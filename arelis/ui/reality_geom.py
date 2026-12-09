@@ -31,6 +31,7 @@ def register_reality_qml_types() -> None:
     qmlRegisterType(SaturnRingGeometry, "Arelis.Reality", 1, 0, "SaturnRingGeometry")
     qmlRegisterType(EclipticGridGeometry, "Arelis.Reality", 1, 0, "EclipticGridGeometry")
     qmlRegisterType(EarthBuildingsGeometry, "Arelis.Reality", 1, 0, "EarthBuildingsGeometry")
+    qmlRegisterType(EarthSphereGeometry, "Arelis.Reality", 1, 0, "EarthSphereGeometry")
     _REGISTERED = True
 
 
@@ -230,6 +231,67 @@ class EclipticGridGeometry(QQuick3DGeometry):
         self.setBounds(
             QVector3D(float(mins[0]), float(mins[1]) - 1.0, float(mins[2])),
             QVector3D(float(maxs[0]), float(maxs[1]) + 1.0, float(maxs[2])),
+        )
+        self.update()
+
+
+class EarthSphereGeometry(QQuick3DGeometry):
+    """High-precision 256x128 UV sphere (R=500) for Earth Zone V2.
+
+    Qt Quick 3D's built-in #Sphere has only 32 segments, giving a 30.7 km chord
+    sagitta on an Earth-scale sphere so street-level zooms (<15 km) hover far
+    above the flat triangle faces. A 256x128 indexed sphere cuts sagitta 64x
+    to ~0.48 km while rendering in a single <0.1 ms draw call.
+
+    Vertex format: Position(3) + Normal(3) + TexCoord0(2) = 8 float32 = 32 bytes.
+    """
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self._build(radius=500.0, lon_segs=256, lat_segs=128)
+
+    def _build(self, *, radius: float, lon_segs: int, lat_segs: int) -> None:
+        self.clear()
+        self.setPrimitiveType(QQuick3DGeometry.PrimitiveType.Triangles)
+        self.setStride(8 * 4)
+        self.addAttribute(_A.PositionSemantic, 0, _A.F32Type)
+        self.addAttribute(_A.NormalSemantic, 3 * 4, _A.F32Type)
+        self.addAttribute(_A.TexCoord0Semantic, 6 * 4, _A.F32Type)
+        self.addAttribute(_A.IndexSemantic, 0, _A.U32Type)
+
+        # lat in [-pi/2, +pi/2], lon in [-pi, +pi] matching earth_globe.frag
+        lats = np.linspace(-0.5 * math.pi, 0.5 * math.pi, lat_segs + 1, dtype=np.float32)
+        lons = np.linspace(-math.pi, math.pi, lon_segs + 1, dtype=np.float32)
+        lon_g, lat_g = np.meshgrid(lons, lats)
+        cl = np.cos(lat_g)
+        nx = cl * np.sin(lon_g)
+        ny = np.sin(lat_g)
+        nz = cl * np.cos(lon_g)
+
+        u = (lon_g / (2.0 * math.pi)) + 0.5
+        v = (lat_g / math.pi) + 0.5
+
+        verts = np.stack(
+            [nx * radius, ny * radius, nz * radius, nx, ny, nz, u, v], axis=-1
+        ).reshape(-1, 8)
+        verts = np.ascontiguousarray(verts, dtype=np.float32)
+
+        cols = lon_segs + 1
+        r = np.arange(lat_segs, dtype=np.uint32)
+        c = np.arange(lon_segs, dtype=np.uint32)
+        cc, rr = np.meshgrid(c, r)
+        i00 = rr * cols + cc
+        i10 = i00 + 1
+        i01 = i00 + cols
+        i11 = i01 + 1
+        indices = np.stack([i00, i10, i11, i00, i11, i01], axis=-1).reshape(-1)
+        indices = np.ascontiguousarray(indices, dtype=np.uint32)
+
+        self.setVertexData(QByteArray(verts.tobytes()))
+        self.setIndexData(QByteArray(indices.tobytes()))
+        self.setBounds(
+            QVector3D(-radius, -radius, -radius),
+            QVector3D(radius, radius, radius),
         )
         self.update()
 

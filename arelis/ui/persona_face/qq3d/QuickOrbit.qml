@@ -27,7 +27,7 @@ Item {
     property real words: 0
     property real dustClock: 0
     property real flow: 0
-    readonly property real flowRate: 0.4
+    readonly property real flowRate: 0.26
     // The packets' clock: the calm 15 s loop, and a 4 s loop while she thinks or speaks, so
     // every tile (all six crown tiles and reality) gets a packet within a few seconds of a
     // reply starting, not only the two or three whose turn falls in it.
@@ -87,7 +87,7 @@ Item {
         const fix = clockErr * Math.min(1, dt * 3);
         clockErr -= fix;
         time += dt * speed * 1.7 + fix;
-        dustClock += dt * (0.012 + speed * 0.028);
+        dustClock += dt * (0.007 + speed * 0.016);
         // flow runs at FLOW_RATE of real time: a 15 s packet loop and a slow wind, calm water.
         flow = (flow + dt * flowRate) % 600.0;  // a whole number of loops, so the wrap is seamless
         const gen = st.weather === "think" || st.weather === "speak";
@@ -197,12 +197,14 @@ Item {
 
     Layer {
         objectName: "orbitPool"
+        opacity: 0.70
         vertexShader: orbit.sh("pool.vert.qsb")
         fragmentShader: orbit.sh("pool.frag.qsb")
     }
 
     Layer {
         objectName: "orbitTreeGlow"
+        opacity: 0.55
         mesh: GridMesh { resolution: Qt.size(24 * 64 - 1, 1) }
         vertexShader: orbit.sh("glow.vert.qsb")
         fragmentShader: orbit.sh("glow.frag.qsb")
@@ -215,6 +217,7 @@ Item {
     Layer {
         id: fibers0
         objectName: "orbitTree"
+        opacity: 0.65
         strand: 0
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -222,6 +225,7 @@ Item {
     Layer {
         id: fibers1
         objectName: "orbitTree1"
+        opacity: 0.65
         strand: 1
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -229,6 +233,7 @@ Item {
     Layer {
         id: fibers2
         objectName: "orbitTree2"
+        opacity: 0.65
         strand: 2
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -236,12 +241,14 @@ Item {
     Layer {
         id: fibers3
         objectName: "orbitTree3"
+        opacity: 0.65
         strand: 3
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
     }
     Layer {
         objectName: "orbitDust"
+        opacity: 0.28
         mesh: GridMesh { resolution: Qt.size(4 * 1100 - 1, 1) }
         vertexShader: orbit.sh("dust.vert.qsb")
         fragmentShader: orbit.sh("dust.frag.qsb")

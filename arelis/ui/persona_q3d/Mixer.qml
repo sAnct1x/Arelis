@@ -43,6 +43,13 @@ QtObject {
     property real restYawDeg: -3
     property real _hipYaw: 0
     property int _hip: -1         // index in _bones of the Hip rotation
+    property int _hipPos: -1      // index in _bones of the Hip position
+    property real _idleAmt: 1.0   // smooth 0..1 weight for graceful idle posture
+    property real _graceTime: 0   // continuous clock for organic finger/breath micro-motion
+    property var _fingers: []     // [{idx, sign, baseDeg, ampDeg, phase}]
+    property var _posture: []     // [{idx, rx, ry, rz}] figure-space feminine stance & arm/leg poise
+    property var _lowerIdx: []    // lower-body bone indices planted to a fixed stance in idle (zero foot slide)
+    property var _plantedLower: null
     readonly property var uprightBones: ["CC_Base_Waist", "CC_Base_Spine01", "CC_Base_Spine02"]
     property var _spine: []       // indices in _bones of the uprightBones rotations, base first
     property var _proxies: []
@@ -80,6 +87,87 @@ QtObject {
                 if (keepBase.test(node.objectName)) keep.push(b); else bones.push(b)
             }
         }
+        // Ensure every finger bone is in _bones even if balsam dropped its constant track
+        var fingerSpecs = [
+            ["Index1", 12, 2.0, 0.0], ["Index2", 16, 2.5, 0.15], ["Index3", 10, 1.8, 0.25],
+            ["Mid1",   17, 2.2, 0.35], ["Mid2",   22, 2.8, 0.50], ["Mid3",   14, 2.0, 0.60],
+            ["Ring1",  22, 2.5, 0.70], ["Ring2",  28, 3.2, 0.85], ["Ring3",  17, 2.2, 0.95],
+            ["Pinky1", 28, 2.8, 1.05], ["Pinky2", 34, 3.6, 1.20], ["Pinky3", 20, 2.4, 1.30],
+            ["Thumb1",  7, 1.2, 0.20], ["Thumb2", 12, 1.8, 0.40], ["Thumb3", 14, 2.0, 0.55]
+        ]
+        function findNodeByName(n, name) {
+            if (!n) return null
+            if (n.objectName === name) return n
+            var ch = n.children || []
+            for (var c = 0; c < ch.length; c++) { var r = findNodeByName(ch[c], name); if (r) return r }
+            return null
+        }
+        var fingers = []
+        var sides = [["L", -1], ["R", 1]]
+        for (var si = 0; si < sides.length; si++) {
+            var side = sides[si][0], sign = sides[si][1]
+            for (var fi = 0; fi < fingerSpecs.length; fi++) {
+                var fs = fingerSpecs[fi]
+                var bname = "CC_Base_" + side + "_" + fs[0]
+                var idx = -1
+                for (i = 0; i < bones.length; i++) {
+                    if (bones[i].node.objectName === bname && bones[i].prop === "rotation") { idx = i; break }
+                }
+                if (idx < 0) {
+                    var fnode = findNodeByName(model, bname)
+                    if (fnode) {
+                        var fp = proxies.get(fnode)
+                        if (!fp) { fp = proxyType.createObject(null); proxies.set(fnode, fp); held.push(fp) }
+                        fp.rotation = copy(fnode.rotation)
+                        idx = bones.length
+                        bones.push({ node: fnode, prop: "rotation", rest: copy(fnode.rotation), proxy: fp })
+                    }
+                }
+                if (idx >= 0) {
+                    fingers.push({ idx: idx, sign: sign, baseDeg: fs[1], ampDeg: fs[2], phase: fs[3] + (si ? 0.55 : 0) })
+                }
+            }
+        }
+        _fingers = fingers
+        // Figure-space feminine stance & relaxed arm/leg poise (+X=left, +Y=up, +Z=forward)
+        // Feet stay planted on the ground; arms hang naturally at her sides beside her hips.
+        var posture = []
+        var postureSpecs = [
+            // Subtle narrower feminine stance (keep both feet planted squarely on the floor)
+            ["CC_Base_R_Thigh",     0.0,  -1.5,   1.2],
+            ["CC_Base_L_Thigh",     0.0,   1.8,  -1.2],
+            // Softly relaxed shoulders; arms hang naturally at her sides (never pulled in front of hips)
+            ["CC_Base_L_Clavicle",  0.0,   0.0,  -1.8],
+            ["CC_Base_R_Clavicle",  0.0,   0.0,   1.8],
+            ["CC_Base_L_Upperarm",  0.0,   0.0,   1.5],
+            ["CC_Base_R_Upperarm",  0.0,   0.0,  -1.5],
+            ["CC_Base_L_Forearm",   3.0,   0.0,   0.0],
+            ["CC_Base_R_Forearm",   3.0,   0.0,   0.0],
+            ["CC_Base_L_Hand",      0.0,   0.0,   0.0],
+            ["CC_Base_R_Hand",      0.0,   0.0,   0.0]
+        ]
+        for (var pi = 0; pi < postureSpecs.length; pi++) {
+            var ps = postureSpecs[pi]
+            for (i = 0; i < bones.length; i++) {
+                if (bones[i].node.objectName === ps[0] && bones[i].prop === "rotation") {
+                    posture.push({ idx: i, rx: ps[1], ry: ps[2], rz: ps[3] }); break
+                }
+            }
+        }
+        _posture = posture
+        var lowerNames = {
+            "CC_Base_Hip": 1, "CC_Base_Pelvis": 1,
+            "CC_Base_L_Thigh": 1, "CC_Base_R_Thigh": 1,
+            "CC_Base_L_Calf": 1, "CC_Base_R_Calf": 1,
+            "CC_Base_L_Foot": 1, "CC_Base_R_Foot": 1,
+            "CC_Base_L_ToeBase": 1, "CC_Base_R_ToeBase": 1
+        }
+        var lowerIdx = []
+        for (i = 0; i < bones.length; i++) {
+            if (lowerNames[bones[i].node.objectName]) lowerIdx.push(i)
+        }
+        _lowerIdx = lowerIdx
+        _plantedLower = null
         _tl = tl; _bones = bones; _keep = keep; _proxies = held   // held here so the JS heap keeps every proxy
         _poseA = new Array(bones.length)
         _poseB = new Array(bones.length)
@@ -105,7 +193,10 @@ QtObject {
         for (var u = 0; u < uprightBones.length; u++)
             for (i = 0; i < bones.length; i++) if (bones[i].node.objectName === uprightBones[u] && bones[i].prop === "rotation") spine.push(i)
         _spine = spine
-        for (i = 0; i < bones.length; i++) if (bones[i].node.objectName === "CC_Base_Hip" && bones[i].prop === "rotation") _hip = i
+        for (i = 0; i < bones.length; i++) {
+            if (bones[i].node.objectName === "CC_Base_Hip" && bones[i].prop === "rotation") _hip = i
+            if (bones[i].node.objectName === "CC_Base_Hip" && bones[i].prop === "position") _hipPos = i
+        }
         // dropped constant tracks: the bone still has to be reset, and it is not in any group of most clips, but it
         // is in Talking's, so the union above already holds it. Every Timeline stays enabled and idle; a sample is
         // a currentFrame write.
@@ -171,7 +262,7 @@ QtObject {
         }
     }
 
-    function settle(dt, pose) {   // hip local = parent^-1 * F Ry(restYawDeg - slow yaw) F^-1 * parent * hip
+    function settle(dt, pose) {   // hip local = parent^-1 * F Ry(restYawDeg - yaw) F^-1 * parent * hip
         if (_hip < 0) return
         var hip = _bones[_hip].node
         var f = model && model.sceneRotation ? model.sceneRotation : Qt.quaternion(1, 0, 0, 0), fq = Qt.quaternion(f.scalar, f.x, f.y, f.z)
@@ -179,9 +270,86 @@ QtObject {
         var z = hq.times(Qt.quaternion(0, 0, 0, 1)).times(hq.conjugated())   // her forward, in her own frame
         var yaw = Math.atan2(z.x, z.z) * 180 / Math.PI
         _hipYaw += (yaw - _hipYaw) * Math.min(1, dt / 3)
-        var a = (restYawDeg - _hipYaw) * Math.PI / 360, pq = sceneRot(hip.parent, pose)
+        // In idle, lock Hip yaw firmly to restYawDeg so her whole body & feet never twist like a turntable;
+        // during speaking, only remove the 3 s drift so expressive torso turns stay natural.
+        var mode = _logic ? _logic.state().mode : "idle"
+        var refYaw = (mode === "idle" || mode === "done") ? yaw : _hipYaw
+        var a = (restYawDeg - refYaw) * Math.PI / 360, pq = sceneRot(hip.parent, pose)
         var ry = fq.times(Qt.quaternion(Math.cos(a), 0, Math.sin(a), 0)).times(fq.inverted())
         pose[_hip] = pq.inverted().times(ry).times(pq).times(pose[_hip])
+    }
+
+    function _applyFigRot(pose, idx, fq, rxDeg, ryDeg, rzDeg) {
+        var ax = rxDeg * Math.PI / 360, ay = ryDeg * Math.PI / 360, az = rzDeg * Math.PI / 360
+        var qx = Qt.quaternion(Math.cos(ax), Math.sin(ax), 0, 0)
+        var qy = Qt.quaternion(Math.cos(ay), 0, Math.sin(ay), 0)
+        var qz = Qt.quaternion(Math.cos(az), 0, 0, Math.sin(az))
+        var qf = fq.times(qy.times(qz.times(qx))).times(fq.inverted())
+        var pq = sceneRot(_bones[idx].node.parent, pose)
+        pose[idx] = pq.inverted().times(qf).times(pq).times(pose[idx]).normalized()
+    }
+
+    function graceIdle(dt, pose) {
+        _graceTime += dt
+        var mode = _logic ? _logic.state().mode : "idle"
+        var wantIdle = (mode === "idle" || mode === "done") ? 1.0 : (mode === "speaking" ? 0.15 : 0.55)
+        _idleAmt += (wantIdle - _idleAmt) * Math.min(1, dt * 2.5)
+        var w = _idleAmt
+
+        // 1. Plant the entire lower body (Hip, Pelvis, Thighs, Calves, Feet) to a single fixed
+        // frame in idle so her feet stay 100% glued to the floor (zero foot sliding/skating),
+        // while her upper body (waist, spine, shoulders, arms, hands, fingers, head) breathes freely.
+        if (_lowerIdx.length > 0 && w > 0.01) {
+            if (!_plantedLower) {
+                var snap = new Array(_lowerIdx.length)
+                for (var li = 0; li < _lowerIdx.length; li++) snap[li] = copy(pose[_lowerIdx[li]])
+                _plantedLower = snap
+            }
+            for (var lj = 0; lj < _lowerIdx.length; lj++) {
+                var bi = _lowerIdx[lj]
+                pose[bi] = (w >= 0.99) ? copy(_plantedLower[lj]) : mixValue(pose[bi], _plantedLower[lj], w)
+            }
+        }
+
+        // 2. Grounded feminine poise: keep Hip level (0 deg roll so feet never swing off the floor!),
+        // subtle 3/4 hip yaw (3.5 deg), and gentle S-curve in Waist -> Spine02 above the hips
+        var f = model && model.sceneRotation ? model.sceneRotation : Qt.quaternion(1, 0, 0, 0)
+        var fq = Qt.quaternion(f.scalar, f.x, f.y, f.z)
+        if (_hip >= 0 && _spine.length >= 2 && w > 0.01) {
+            _applyFigRot(pose, _hip, fq, 0, 3.5 * w, 0)
+            // Gentle feminine S-curve in the waist/ribcage while feet stay planted flat
+            _applyFigRot(pose, _spine[0], fq, -0.5 * w, -1.5 * w, 2.4 * w)
+            for (var si = 1; si < _spine.length; si++) {
+                _applyFigRot(
+                    pose,
+                    _spine[si],
+                    fq,
+                    -0.3 * w,
+                    -1.0 * w / (_spine.length - 1),
+                    -2.4 * w / (_spine.length - 1)
+                )
+            }
+        }
+
+        // 3. Feminine legs (narrower contrapposto stance, soft knee) & relaxed shoulders/arms/wrists
+        if (w > 0.01) {
+            for (var pi = 0; pi < _posture.length; pi++) {
+                var po = _posture[pi]
+                _applyFigRot(pose, po.idx, fq, po.rx * w, po.ry * w, po.rz * w)
+            }
+        }
+
+        // 4. Natural anatomical finger cascade curl + slow organic breathing micro-motion
+        // Active in all states (100% in idle, 55% in speaking so hands never revert to stiff paddles)
+        var handW = 0.55 + 0.45 * w
+        for (var fi = 0; fi < _fingers.length; fi++) {
+            var fn = _fingers[fi]
+            var wave = Math.sin(_graceTime * 0.72 + fn.phase) * 0.65 + Math.sin(_graceTime * 0.41 + fn.phase * 1.4) * 0.35
+            var deg = fn.sign * (fn.baseDeg + fn.ampDeg * wave) * handW
+            var fa = deg * Math.PI / 360
+            var qf = Qt.quaternion(Math.cos(fa), 0, 0, Math.sin(fa))
+            pose[fn.idx] = pose[fn.idx].times(qf).normalized()
+        }
     }
 
     function tick(dt) {
@@ -196,6 +364,7 @@ QtObject {
             _clip = bl.cur.name; _w = bl.w
             settle(dt, pose)
             upright(pose)
+            graceIdle(dt, pose)
             for (i = 0; i < _bones.length; i++) {
                 if (!_last[i] || !sameVal(_last[i], pose[i])) {
                     _bones[i].node[_bones[i].prop] = pose[i]   // each changed bone once, final

@@ -44,15 +44,15 @@ Item {
     }
 
     function updateCamera() {
-        var rCam = globeR * (1.0 + Math.max(2.0, camAltKm) / earthKm)
+        var rCam = globeR * (1.0 + Math.max(0.25, camAltKm) / earthKm)
         var pos = llaToVec(camLat, camLon, rCam)
         var target = Qt.vector3d(0, 0, 0)
 
-        // Optional oblique horizon tilt when zoomed in (keeps target city dead-center)
+        // Oblique horizon tilt when zoomed in (keeps target city dead-center)
         if (camTiltDeg > 0.5) {
             var surf = llaToVec(camLat, camLon, globeR)
             var rad = camTiltDeg * Math.PI / 180.0
-            var northLat = Math.min(89.0, camLat + Math.sin(rad) * (camAltKm / earthKm) * 14.0)
+            var northLat = Math.min(89.0, camLat + Math.sin(rad) * (camAltKm / earthKm) * 28.0)
             target = llaToVec(northLat, camLon, globeR)
             target = Qt.vector3d(
                 surf.x * 0.55 + target.x * 0.45,
@@ -91,7 +91,7 @@ Item {
 
         camera.position = pos
         camera.lookAt(target)
-        camera.clipNear = Math.max(0.2, (rCam - globeR) * 0.08)
+        camera.clipNear = Math.max(0.004, (rCam - globeR) * 0.12)
         camera.clipFar = Math.max(50000.0, rCam * 8.0)
     }
 
@@ -125,7 +125,9 @@ Item {
         function onFlyToRequested(lat, lon, altKm) {
             root.targetLat = Math.max(-85.0, Math.min(85.0, lat))
             root.targetLon = lon
-            root.targetAltKm = Math.max(5.0, Math.min(24000.0, altKm))
+            root.targetAltKm = Math.max(0.35, Math.min(24000.0, altKm))
+            // Pre-warm destination tiles immediately so they are ready on arrival
+            earthCtrl.updateCameraView(root.targetLat, root.targetLon, root.targetAltKm)
         }
     }
 
@@ -141,14 +143,15 @@ Item {
             var dlon = ((root.targetLon - root.camLon + 540.0) % 360.0) - 180.0
             root.camLon = ((root.camLon + dlon * k + 540.0) % 360.0) - 180.0
             // Smooth logarithmic altitude easing (no sudden drop or crawl)
-            var logCur = Math.log(Math.max(2.0, root.camAltKm))
-            var logTgt = Math.log(Math.max(2.0, root.targetAltKm))
+            var logCur = Math.log(Math.max(0.25, root.camAltKm))
+            var logTgt = Math.log(Math.max(0.25, root.targetAltKm))
             root.camAltKm = Math.exp(logCur + (logTgt - logCur) * k)
             root.camTiltDeg += (root.targetTiltDeg - root.camTiltDeg) * k
             root.updateCamera()
 
-            // Avoid spamming intermediate tile zooms while mid-flight
-            var inFlight = Math.abs(logCur - logTgt) > 0.35 || Math.abs(root.targetLat - root.camLat) > 2.5
+            // Scale arrival tolerance to altitude so street-level tiles only fetch at destination
+            var tolDeg = Math.max(0.002, (root.camAltKm / 6371.0) * 12.0)
+            var inFlight = Math.abs(logCur - logTgt) > 0.28 || Math.abs(root.targetLat - root.camLat) > tolDeg || Math.abs(dlon) > tolDeg
             var nowMs = Date.now()
             if (!inFlight && nowMs - root._lastReportedMs > 260) {
                 root._lastReportedMs = nowMs
@@ -196,11 +199,10 @@ Item {
             }
         }
 
-        // Earth Globe (2K Day/Night/Clouds + streamed Web-Mercator high-res tile patch)
+        // High-precision 256x128 Earth Globe (R=500, eliminates 30.7 km #Sphere sagitta)
         Model {
             id: earthGlobe
-            source: "#Sphere"
-            scale: Qt.vector3d(10.0, 10.0, 10.0)
+            geometry: EarthSphereGeometry {}
             materials: CustomMaterial {
                 vertexShader: "shaders/earth_globe.vert"
                 fragmentShader: "shaders/earth_globe.frag"
@@ -338,15 +340,21 @@ Item {
             if (root.tilting) {
                 root.targetTiltDeg = Math.max(0.0, Math.min(60.0, root.targetTiltDeg - dy * 0.25))
             } else {
-                // Altitude-scaled pan speed so city zoom feels silky & precise
-                var degPerPx = Math.max(0.00045, (root.camAltKm / 14000.0) * 0.24)
+                // Altitude-scaled pan speed so street-level zoom feels silky & precise
+                var degPerPx = Math.max(0.000025, (root.camAltKm / 14000.0) * 0.24)
                 root.targetLon = ((root.targetLon - dx * degPerPx + 540.0) % 360.0) - 180.0
                 root.targetLat = Math.max(-85.0, Math.min(85.0, root.targetLat + dy * degPerPx))
             }
         }
         onWheel: function(wheel) {
-            var factor = wheel.angleDelta.y > 0 ? 0.78 : 1.28
-            root.targetAltKm = Math.max(5.0, Math.min(24000.0, root.targetAltKm * factor))
+            var factor = wheel.angleDelta.y > 0 ? 0.76 : 1.32
+            root.targetAltKm = Math.max(0.35, Math.min(24000.0, root.targetAltKm * factor))
+            // Auto-tilt gently into 3D perspective when zooming to street level (<2.5 km)
+            if (wheel.angleDelta.y > 0 && root.targetAltKm < 2.5 && root.targetTiltDeg < 35.0) {
+                root.targetTiltDeg = Math.min(42.0, (2.5 - root.targetAltKm) / 2.15 * 42.0)
+            } else if (wheel.angleDelta.y < 0 && root.targetAltKm > 8.0 && root.targetTiltDeg > 0.0) {
+                root.targetTiltDeg = Math.max(0.0, root.targetTiltDeg - 8.0)
+            }
         }
         onClicked: function(mouse) {
             if (mouse.button === Qt.LeftButton) {

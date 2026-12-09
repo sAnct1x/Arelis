@@ -31,8 +31,8 @@ TILE_STYLES: dict[str, dict[str, str]] = {
     },
     "streets": {
         "label": "Streets",
-        "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        "credit": "© OpenStreetMap",
+        "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        "credit": "Esri World Street Map",
     },
 }
 
@@ -79,9 +79,17 @@ def altitude_to_zoom(alt_km: float, style: str) -> int:
         return 10
     if alt_km > 12.0:
         return 11
-    if alt_km > 5.0:
+    if alt_km > 6.0:
         return 12
-    return 13
+    if alt_km > 3.0:
+        return 13
+    if alt_km > 1.5:
+        return 14
+    if alt_km > 0.75:
+        return 15
+    if alt_km > 0.42:
+        return 16
+    return 17
 
 
 @dataclass(frozen=True)
@@ -146,9 +154,9 @@ class EarthTileManager:
         if z <= 0:
             return False
         queued = False
-        # Seamless two-ring LOD: wide backdrop ring eliminates visible patch borders when zoomed in!
-        if z >= 6:
-            z_bg = max(3, z - 3)
+        # Seamless two-ring LOD: wide backdrop ring (z-2) fills the whole 16:9 viewport cleanly
+        if z >= 5:
+            z_bg = max(3, z - 2)
             n_bg = 1 << z_bg
             cx_bg = math.floor(lon_to_merc_x(lon_deg) * n_bg) % n_bg
             cy_bg = max(0, min(n_bg - 1, math.floor(lat_to_merc_y(lat_deg) * n_bg)))
@@ -170,7 +178,7 @@ class EarthTileManager:
         return True
 
     def _tile_path(self, style: str, z: int, x: int, y: int) -> Path:
-        folder = "dark_v2" if style == "dark" else style
+        folder = "dark_v2" if style == "dark" else ("streets_v2" if style == "streets" else style)
         return self.cache_dir / folder / str(z) / str(x) / f"{y}.img"
 
     @staticmethod
@@ -239,12 +247,13 @@ class EarthTileManager:
     def _build_patch(self, key: tuple[str, int, int, int], is_backdrop: bool = False) -> None:
         style, z, cx, cy = key
         n = 1 << z
-        # For low zoom (z <= 3), cover more of the globe; at higher zoom, 5x5 around center
-        half = 2 if z >= 4 else min(2, n // 2)
-        tx_start = cx - half
-        tx_end = cx + half
-        ty_start = max(0, cy - half)
-        ty_end = min(n - 1, cy + half)
+        # Widescreen 7x5 coverage (half_x=3, half_y=2) so 16:9 viewports stay filled edge-to-edge
+        half_x = 3 if z >= 4 else min(2, n // 2)
+        half_y = 2 if z >= 4 else min(2, n // 2)
+        tx_start = cx - half_x
+        tx_end = cx + half_x
+        ty_start = max(0, cy - half_y)
+        ty_end = min(n - 1, cy + half_y)
 
         # Avoid antimeridian wrap complications in shader UV by clamping x to [0, n-1]
         if tx_start < 0:

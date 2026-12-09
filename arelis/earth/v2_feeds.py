@@ -1231,19 +1231,32 @@ class EarthFeedManager:
         )
         if isinstance(data, list):
             out: list[dict[str, Any]] = []
-            for row in data[:5]:
+            seen_names: set[str] = set()
+            for row in data[:10]:
                 try:
+                    raw_disp = str(row.get("display_name") or q)
+                    parts = [p.strip() for p in raw_disp.split(",") if p.strip()]
+                    if len(parts) >= 2 and parts[0].isdigit():
+                        name = f"{parts[0]} {parts[1]}"
+                        region = ", ".join(parts[2:4]).strip()
+                    else:
+                        name = parts[0] if parts else q
+                        region = ", ".join(parts[1:3]).strip()
+                    dkey = f"{name.lower()}|{region.lower()}"
+                    if dkey in seen_names:
+                        continue
+                    seen_names.add(dkey)
                     out.append(
                         {
-                            "name": str(row.get("display_name") or q).split(",")[0],
-                            "region": ", ".join(
-                                str(row.get("display_name") or "").split(",")[1:3]
-                            ).strip(),
+                            "name": name[:34],
+                            "region": region,
                             "lat": float(row["lat"]),
                             "lon": float(row["lon"]),
-                            "alt_km": 50.0,
+                            "alt_km": 2.5 if (parts and parts[0].isdigit()) else 12.0,
                         }
                     )
+                    if len(out) >= 5:
+                        break
                 except Exception:  # fail-soft on external feed/cache I/O or malformed record
                     continue
             return out

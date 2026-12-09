@@ -721,9 +721,7 @@ class RealityEarthController(QObject):
             self._tile_info = "2K Base Globe"
             self.tilePatchChanged.emit()
         else:
-            self._patch_enabled = False
-            self._bg_patch_enabled = False
-            self.tilePatchChanged.emit()
+            # Keep previous basemap tiles visible until the new basemap finishes stitching
             self._tiles.request_patch(self._basemap, self._cam_lat, self._cam_lon, self._cam_alt_km)
         if self._show_radar:
             self._radar.request_radar(self._cam_lat, self._cam_lon, self._cam_alt_km)

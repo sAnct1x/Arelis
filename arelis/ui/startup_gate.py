@@ -125,6 +125,17 @@ class StartupGate(QObject):
         self._timer.stop()
         self._window.removeEventFilter(self)
         self._mark("first frame painted")
+        handoff = getattr(self._splash, "handoff", None)
+        if callable(handoff):
+
+            def _complete() -> None:
+                _pass_input_through(self._window, False)
+                self._window.raise_()
+                self._window.activateWindow()
+                self._mark("open")
+
+            handoff(self._window, on_done=_complete)
+            return
         _pass_input_through(self._window, False)
         self._window.setWindowOpacity(1.0)
         if self._splash is not None:

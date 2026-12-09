@@ -63,9 +63,9 @@ def build_extruded_mesh(footprints: list[tuple[list[tuple[float, float]], float]
         pts = ring[:-1] if (len(ring) > 3 and ring[0] == ring[-1]) else ring
         if len(pts) < 3:
             continue
-        # Exaggerate slightly so 3D skylines pop cleanly from 4-16 km altitude
-        h_vis = max(12.0, height_m * 1.5)
-        base_v = [_lla_vec(la, lo, 0.0) for la, lo in pts]
+        # Anchor base slightly below sphere chord (-15m) so buildings never float on curved mesh
+        h_vis = max(18.0, height_m * 1.6)
+        base_v = [_lla_vec(la, lo, -15.0) for la, lo in pts]
         top_v = [_lla_vec(la, lo, h_vis) for la, lo in pts]
 
         tall = min(1.0, height_m / 200.0)

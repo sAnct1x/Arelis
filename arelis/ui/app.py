@@ -96,6 +96,7 @@ class ArelisWindow(
         restore_session_id: str | None = None,
         indexer: MemoryIndexer | None = None,
         router: ModelRouter | None = None,
+        on_step: Any | None = None,
     ) -> None:
         super().__init__()
         self._construct_shell(
@@ -108,4 +109,5 @@ class ArelisWindow(
             restore_session_id=restore_session_id,
             indexer=indexer,
             router=router,
+            on_step=on_step,
         )

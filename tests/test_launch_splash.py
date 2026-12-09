@@ -101,3 +101,25 @@ def test_run_off_ui_handles_instant_work_without_deadlock() -> None:
             assert run_off_ui(splash, "Starting", lambda v=i: v) == i
     finally:
         splash.finish()
+
+
+def test_handoff_cross_dissolves_window_and_closes_splash() -> None:
+    from PySide6.QtWidgets import QWidget
+
+    app = QApplication.instance() or QApplication([])
+    win = QWidget()
+    win.setWindowOpacity(0.0)
+    win.show()
+    splash = LaunchSplash()
+    splash.start()
+    done = {"called": 0}
+    splash.handoff(win, on_done=lambda: done.__setitem__("called", done["called"] + 1))
+    deadline = time.monotonic() + 2.0
+    while done["called"] == 0 and time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.015)
+    assert done["called"] == 1
+    assert win.windowOpacity() == 1.0
+    assert splash.status() == "Ready"
+    win.close()
+    win.deleteLater()
