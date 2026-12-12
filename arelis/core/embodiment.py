@@ -7,7 +7,7 @@ Provides:
   arbitrary token/chunk boundaries while guaranteeing zero raw cue leakage into chat
   bubbles, session history, or TTS speech.
 - ``strip_somatic_cues``: one-shot sanitizer for final text / archive / TTS safety.
-- ``embodiment_prompt_line``: concise volatile proprioception note appended after the
+- ``embodiment_prompt_line``: concise stable proprioception note placed in the
   KV-cached system prefix so Arelis knows her 3D form and can guide her own expression.
 """
 
@@ -247,7 +247,7 @@ def strip_somatic_cues(text: str) -> tuple[str, list[SomaticCue]]:
 
 
 def embodiment_prompt_line(config: dict[str, Any] | None = None) -> str:
-    """Concise volatile proprioception prompt (placed after the static KV prefix)."""
+    """Concise proprioception prompt (placed in the stable KV-cached prefix)."""
     cfg = config or {}
     agent_cfg = cfg.get("agent") if isinstance(cfg, dict) else None
     if isinstance(agent_cfg, dict) and agent_cfg.get("embodiment_cues") is False:

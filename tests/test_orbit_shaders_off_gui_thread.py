@@ -1,5 +1,5 @@
 """ARELIS_SURFACE=quick on D3D11: the orbit's shaders reach the surface with DXBC in them,
-compiled on a worker thread. The .qsb files carry only HLSL, so Qt compiled all 15 with
+compiled on a worker thread. The .qsb files carry only HLSL, so Qt compiled all 17 with
 D3DCompile on the GUI thread on the surface's first full-size frames (the QQuickWidget
 renders there): Atria's GUI thread stalled 1.1 to 1.2 s two to three seconds into her load."""
 
@@ -41,7 +41,7 @@ def test_the_surface_gets_orbit_bytecode_built_off_the_gui_thread(
     assert root.property("orbitShaders") not in ("", orbit_shaders.PACKAGE), "no bytecode folder"
     folder = QUrl(root.property("orbitShaders")).toLocalFile()
     names = sorted(p.name for p in orbit_shaders._sources())
-    assert len(threads) == len(names) == 15
+    assert len(threads) == len(names) == 17
     assert threading.main_thread().ident not in threads
     dxbc = QShaderKey(QShader.Source.DxbcShader, QShaderVersion(50))
     for name in names:
@@ -50,7 +50,7 @@ def test_the_surface_gets_orbit_bytecode_built_off_the_gui_thread(
         assert bytes(shader.shader(dxbc).shader()).startswith(b"DXBC"), name
     # The next start finds the cache: served at once, nothing compiled.
     assert orbit_shaders.shader_root(lambda _f: None) == root.property("orbitShaders")
-    assert len(threads) == 15
+    assert len(threads) == 17
     import shiboken6
 
     shiboken6.delete(surface)

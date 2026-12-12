@@ -61,16 +61,17 @@ def test_operating_and_delivery_sections_keep_the_volatile_tail_last(monkeypatch
     prefix_contents = [message["content"] for message in prefix]
     tail_contents = [message["content"] for message in tail]
     assert prefix_contents[:2] == ["PERSONA", "POLICY"]
-    assert prefix_contents[2:7] == [
+    assert prefix_contents[2:8] == [
         "ROOM",
         "LOCATION",
         "PROFILE",
         "CONTACTS",
         "EPISODES",
+        "EMBODIMENT",
     ]
-    assert "conversation mode" in prefix_contents[7]
-    assert prefix_contents[8:] == ["LANGUAGE", "THEME"]
-    assert tail_contents == ["WORKSPACE", "WORLD", "EMBODIMENT", "NOW"]
+    assert "conversation mode" in prefix_contents[8]
+    assert prefix_contents[9:] == ["LANGUAGE", "THEME"]
+    assert tail_contents == ["WORKSPACE", "WORLD", "NOW"]
 
 
 @pytest.mark.asyncio

@@ -154,6 +154,9 @@ def append_stable_operating_context(
         episode_line = episodes_prompt_line(store, limit=3)
         if episode_line:
             messages.append({"role": "system", "content": episode_line})
+    presence_line = embodiment_prompt_line(loop.config)
+    if presence_line:
+        messages.append({"role": "system", "content": presence_line})
 
 
 def append_volatile_operating_context(
@@ -184,9 +187,6 @@ def append_volatile_operating_context(
     )
     if world_line:
         messages.append({"role": "system", "content": world_line})
-    presence_line = embodiment_prompt_line(loop.config)
-    if presence_line:
-        messages.append({"role": "system", "content": presence_line})
 
 
 def append_operating_context(
