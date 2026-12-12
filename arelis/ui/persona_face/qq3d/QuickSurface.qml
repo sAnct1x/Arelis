@@ -27,6 +27,8 @@ Rectangle {
     // 1 while the Sentinels window is closed; 0.2 while it is open (Iris fade).
     property real presenceOpacity: 1.0
     property real presenceTick: 1.0
+    property real fluidAuraBoost: 0.0
+    Behavior on fluidAuraBoost { NumberAnimation { duration: 700; easing.type: Easing.InOutSine } }
     color: voidColor
 
     Image {
@@ -61,7 +63,7 @@ Rectangle {
         property variant dyeTex: fluidImage
         fragmentShader: surface.orbitShaders === "" ? "" : surface.orbitShaders + "fluid_display.frag.qsb"
         property real uTime: orbitGpu.flow
-        property real uEnergy: Math.max(0.25, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45))
+        property real uEnergy: Math.max(0.22, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45 + surface.fluidAuraBoost))
         property real uAspect: width / Math.max(1, height)
         property size uDyeTexel: Qt.size(1.0 / 640.0, 1.0 / 360.0)
         property point uHer: Qt.point(
@@ -172,7 +174,7 @@ Rectangle {
         property variant dyeTex: fluidImage
         fragmentShader: surface.orbitShaders === "" ? "" : surface.orbitShaders + "fluid_wrap.frag.qsb"
         property real uTime: orbitGpu.flow
-        property real uEnergy: Math.max(0.25, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45))
+        property real uEnergy: Math.max(0.22, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45 + surface.fluidAuraBoost))
         property real uAspect: width / Math.max(1, height)
         property size uDyeTexel: Qt.size(1.0 / 640.0, 1.0 / 360.0)
         property point uHer: Qt.point(

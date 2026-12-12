@@ -201,6 +201,12 @@ def _quick_widget_class():
             self.rootContext().setContextProperty("orbitState", self.orbit_state)
             from arelis.ui.persona_face.aether_fluid import AetherFluidWorker
 
+            self._fluid_aura_boost = 0.0
+            self._aura_decay_timer = QTimer(self)
+            self._aura_decay_timer.setSingleShot(True)
+            self._aura_decay_timer.setInterval(12_000)
+            self._aura_decay_timer.timeout.connect(lambda: self.set_fluid_aura(None))
+
             self._fluid = AetherFluidWorker(self)
             self._fluid.frame_ready.connect(
                 self._on_fluid_frame, Qt.ConnectionType.QueuedConnection
@@ -292,7 +298,13 @@ def _quick_widget_class():
             pulse = float(target[2]) if len(target) > 2 else 0.0
             energy = max(
                 0.22,
-                min(1.35, 0.36 + form * 0.55 + (0.28 if weather == "speak" else 0.0)),
+                min(
+                    1.45,
+                    0.36
+                    + form * 0.55
+                    + (0.28 if weather == "speak" else 0.0)
+                    + self._fluid_aura_boost,
+                ),
             )
             anchors = FluidAnchors(
                 her_x=(
@@ -330,6 +342,23 @@ def _quick_widget_class():
                 self._fluid.stop()
                 if not bool(self.orbit_state.active):
                     self.set_fluid(None)
+
+        def set_fluid_aura(self, aura: float | None) -> None:
+            """Apply an embodied presence aura boost (0.0..1.5) to the fluid shaders and solver."""
+            boost = (
+                0.0
+                if aura is None
+                else max(-0.35, min(0.75, (float(aura) - 0.55) * 0.72))
+            )
+            self._fluid_aura_boost = boost
+            root = self.rootObject()
+            if root is not None:
+                root.setProperty("fluidAuraBoost", boost)
+            if boost != 0.0:
+                self._aura_decay_timer.start()
+            else:
+                self._aura_decay_timer.stop()
+            self._sync_fluid_anchors()
 
         def set_fluid(self, image: QImage | None) -> None:
             """Live float32 Navier-Stokes rolling-smoke texture; None clears it."""
@@ -749,6 +778,19 @@ class QuickSurfaceAvatar(QQ3DAvatar):
             return
         sx, sy = float(slot.x()), float(slot.y())
         send([((sx + x) / w, (sy + y) / h) for x, y in zip(pts[0::2], pts[1::2], strict=False)])
+
+    def set_presence(
+        self,
+        *,
+        mood: str | None = None,
+        gaze: str | None = None,
+        aura: float | None = None,
+    ) -> None:
+        """Apply embodied presence cues to her 3D face/gaze/aura and rolling-smoke fluid."""
+        super().set_presence(mood=mood, gaze=gaze, aura=aura)
+        set_aura = getattr(self.surface, "set_fluid_aura", None)
+        if aura is not None and callable(set_aura):
+            set_aura(aura)
 
     def _fail(self, reason: str) -> None:
         if not self._dead:

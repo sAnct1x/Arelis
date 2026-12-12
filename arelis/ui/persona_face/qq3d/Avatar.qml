@@ -28,16 +28,13 @@ Item {
     property color text: "#e6e0f5"
     property color backdrop: "transparent"
     property real figureX: 0.5   // where her centre stands across the view, 0..1 (Filament: right of centre)
-    Behavior on figureX { NumberAnimation { duration: 650; easing.type: Easing.InOutCubic } }
     // Her height as a share of head to toe (persona_stage.FIGURE_SCALE; Filament 0.85, else 1).
     // The camera backs off by 1 / figureScale and stays lifted to her soles, so they stay planted.
     property real figureScale: 1
-    Behavior on figureScale { NumberAnimation { duration: 650; easing.type: Easing.InOutCubic } }
     property string mood: "calm"
     property string gazeTarget: "user"
     property real veilEnergyBoost: 0.0
     Behavior on veilEnergyBoost { NumberAnimation { duration: 700; easing.type: Easing.InOutSine } }
-    property real _camClock: 0.0
     property url modelSource
     readonly property alias figure: loader.item
     // The camera slides sideways, so she keeps her full height and only moves across the view.
@@ -101,10 +98,8 @@ Item {
             readonly property real tilt: 0.02   // v14k: the camera sits 2 cm above the point it looks at
             readonly property real camZ: 3.95 * root.fitScale / root.figureScale
             readonly property real lookY: root.soleY + Math.tan(fieldOfView * Math.PI / 360) * camZ
-            readonly property real driftX: Math.sin(root._camClock * 0.31) * 0.014
-            readonly property real driftY: Math.cos(root._camClock * 0.23) * 0.009
-            position: Qt.vector3d(root.camShift + driftX, lookY + tilt + driftY, camZ)
-            eulerRotation.x: -Math.atan2(tilt + driftY * 0.5, camZ) * 180 / Math.PI
+            position: Qt.vector3d(root.camShift, lookY + tilt, camZ)
+            eulerRotation.x: -Math.atan2(tilt, camZ) * 180 / Math.PI
             clipNear: 0.05; clipFar: 200; fieldOfView: 30; fieldOfViewOrientation: PerspectiveCamera.Vertical }
         // Track A slot: look (materials, rim, bloom, particles) replaces these lights.
         DirectionalLight { eulerRotation.x: -30; eulerRotation.y: 20; brightness: 1.2 }
@@ -177,7 +172,6 @@ Item {
     Connections {
         target: mixer
         function onTicked(dt) {
-            root._camClock += dt
             if (!root.posed && loader.status === Loader3D.Ready) { root.posed = true; root.sceneStatus = "ready" }
             if (root.posed && root.chestBone) {
                 var c = view.mapFrom3DScene(root.chestBone.scenePosition)
@@ -198,7 +192,8 @@ Item {
             if (!root.face) return
             root.face.update(dt)
             var fig = loader.item
-            if (fig && fig.speakingLevel !== undefined) fig.speakingLevel = root.face.level   // the look's uAnim/uFX
+            if (fig && fig.speakingLevel !== undefined)
+                fig.speakingLevel = Math.max(0, Math.min(1, root.face.level + Math.max(0, root.veilEnergyBoost) * 0.45))   // the look's uAnim/uFX
         }
     }
 

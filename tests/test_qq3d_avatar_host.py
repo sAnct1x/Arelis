@@ -682,3 +682,18 @@ def test_her_control_is_invalidated_on_the_gui_thread_never_her_render_thread(
         QTest.qWait(20)
     host.close()
     assert seen and set(seen) == {gui}
+
+
+def test_pipeline_cache_key_changes_when_aether_shader_changes(tmp_path, monkeypatch) -> None:
+    d = _model(tmp_path, monkeypatch)
+    shaders = d / "aether_shaders"
+    shaders.mkdir()
+    frag = shaders / "L8.frag"
+    frag.write_text("void MAIN() { FRAGCOLOR = vec4(0.1); }\n", encoding="utf-8")
+
+    from arelis.ui.persona_face import qq3d_avatar
+
+    k1 = qq3d_avatar.pipeline_cache_key()
+    frag.write_text("void MAIN() { FRAGCOLOR = vec4(0.2); }\n", encoding="utf-8")
+    k2 = qq3d_avatar.pipeline_cache_key()
+    assert k1 != k2

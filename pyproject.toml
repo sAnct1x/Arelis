@@ -321,6 +321,9 @@ ignore = [
   "RUF003",
 ]
 
+[tool.ruff.lint.isort]
+known-first-party = ["arelis"]
+
 [tool.ruff.lint.per-file-ignores]
 # Tests name the defect they pin, which runs longer than a code identifier.
 "tests/*" = ["E501"]

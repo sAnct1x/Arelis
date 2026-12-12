@@ -5,18 +5,15 @@
 
 var ALIAS = { talking: 'speaking', rest: 'idle' };   // same names anim.js accepts
 var POOLS = {   // repeats = weight
-    // calm idle (POSES.md): the breathing clip only. Idle swings her chest ~17 deg in yaw, WeightShift and HappyIdle
-    // shift her weight every few seconds; together they read as antsy.
-    idle: ['v2_BreathingIdle'],
+    // Full living idle cycle: gentle breathing, weight shifts, and expressive idle variations.
+    idle: ['v2_BreathingIdle', 'v2_BreathingIdle', 'WeightShift', 'Idle', 'v2_HappyIdle'],
     listening: ['Listening', 'Listening', 'v2_ThoughtfulHeadNod', 'Agreeing'],   // no idle clip: entering listening always fades away from idle
     thinking: ['v2_BreathingIdle', 'Idle', 'v2_ThoughtfulHeadNod'],
     speaking: ['Talking', 'Talking', 'Agreeing'],
-    done: ['v2_BreathingIdle'] };
+    done: ['v2_BreathingIdle', 'v2_HappyIdle'] };
 var FADE = 0.8;
-// Playback rate per clip (clip seconds per wall second). Talking's Mixamo gesture cycle at 1x reads rushed against her
-// voice; 0.7 puts a beat at roughly every 1.2 s. Slowing v2_BreathingIdle to 0.52 calms the restless Mixamo weight shift
-// into a composed, graceful breathing cadence.
-var RATE = { Talking: 0.7, v2_BreathingIdle: 0.52 };
+// Playback rate per clip (clip seconds per wall second). Softly paced for calm, natural fluid motion.
+var RATE = { Talking: 0.78, v2_BreathingIdle: 0.72, WeightShift: 0.78, Idle: 0.78, v2_HappyIdle: 0.78, Listening: 0.85 };
 
 // durations: { clipName: seconds }. Returns { setState(name), step(dt) -> blend, play(name), state() }.
 // blend = { cur: {name, t}, prev: {name, t} or null, w: weight of cur in [0, 1] } (prev weight is 1 - w).

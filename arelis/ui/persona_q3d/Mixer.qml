@@ -48,9 +48,7 @@ QtObject {
     property real _idleAmt: 1.0   // smooth 0..1 weight for graceful idle posture
     property real _graceTime: 0   // continuous clock for organic finger/breath micro-motion
     property var _fingers: []     // [{idx, sign, baseDeg, ampDeg, phase}]
-    property var _posture: []     // [{idx, rx, ry, rz}] figure-space feminine stance & arm/leg poise
-    property var _lowerIdx: []    // lower-body bone indices planted to a fixed stance in idle (zero foot slide)
-    property var _plantedLower: null
+    property var _posture: []     // [{idx, rx, ry, rz}] figure-space relaxed shoulder/arm poise
     readonly property var uprightBones: ["CC_Base_Waist", "CC_Base_Spine01", "CC_Base_Spine02"]
     property var _spine: []       // indices in _bones of the uprightBones rotations, base first
     property var _proxies: []
@@ -130,13 +128,9 @@ QtObject {
             }
         }
         _fingers = fingers
-        // Figure-space feminine stance & relaxed arm/leg poise (+X=left, +Y=up, +Z=forward)
-        // Feet stay planted on the ground; arms hang naturally at her sides beside her hips.
+        // Figure-space relaxed shoulder & arm poise (+X=left, +Y=up, +Z=forward); legs stay clip-driven
         var posture = []
         var postureSpecs = [
-            // Subtle narrower feminine stance (keep both feet planted squarely on the floor)
-            ["CC_Base_R_Thigh",     0.0,  -1.5,   1.2],
-            ["CC_Base_L_Thigh",     0.0,   1.8,  -1.2],
             // Softly relaxed shoulders; arms hang naturally at her sides (never pulled in front of hips)
             ["CC_Base_L_Clavicle",  0.0,   0.0,  -1.8],
             ["CC_Base_R_Clavicle",  0.0,   0.0,   1.8],
@@ -156,19 +150,6 @@ QtObject {
             }
         }
         _posture = posture
-        var lowerNames = {
-            "CC_Base_Hip": 1, "CC_Base_Pelvis": 1,
-            "CC_Base_L_Thigh": 1, "CC_Base_R_Thigh": 1,
-            "CC_Base_L_Calf": 1, "CC_Base_R_Calf": 1,
-            "CC_Base_L_Foot": 1, "CC_Base_R_Foot": 1,
-            "CC_Base_L_ToeBase": 1, "CC_Base_R_ToeBase": 1
-        }
-        var lowerIdx = []
-        for (i = 0; i < bones.length; i++) {
-            if (lowerNames[bones[i].node.objectName]) lowerIdx.push(i)
-        }
-        _lowerIdx = lowerIdx
-        _plantedLower = null
         _tl = tl; _bones = bones; _keep = keep; _proxies = held   // held here so the JS heap keeps every proxy
         _poseA = new Array(bones.length)
         _poseB = new Array(bones.length)
@@ -271,11 +252,8 @@ QtObject {
         var z = hq.times(Qt.quaternion(0, 0, 0, 1)).times(hq.conjugated())   // her forward, in her own frame
         var yaw = Math.atan2(z.x, z.z) * 180 / Math.PI
         _hipYaw += (yaw - _hipYaw) * Math.min(1, dt / 3)
-        // In idle, lock Hip yaw firmly to restYawDeg so her whole body & feet never twist like a turntable;
-        // during speaking, only remove the 3 s drift so expressive torso turns stay natural.
-        var mode = _logic ? _logic.state().mode : "idle"
-        var refYaw = (graceIdleEnabled && (mode === "idle" || mode === "done")) ? yaw : _hipYaw
-        var a = (restYawDeg - refYaw) * Math.PI / 360, pq = sceneRot(hip.parent, pose)
+        // Remove the slow ~3 s drift toward viewer's right while preserving organic hip/weight-shift sways.
+        var a = (restYawDeg - _hipYaw) * Math.PI / 360, pq = sceneRot(hip.parent, pose)
         var ry = fq.times(Qt.quaternion(Math.cos(a), 0, Math.sin(a), 0)).times(fq.inverted())
         pose[_hip] = pq.inverted().times(ry).times(pq).times(pose[_hip])
     }
@@ -299,42 +277,9 @@ QtObject {
         // Smooth cubic Hermite ease so state transitions feel weightless and fluid
         var w = _idleAmt * _idleAmt * (3.0 - 2.0 * _idleAmt)
 
-        // 1. Plant the entire lower body (Hip, Pelvis, Thighs, Calves, Feet) to a single fixed
-        // frame in idle so her feet stay 100% glued to the floor (zero foot sliding/skating),
-        // while her upper body (waist, spine, shoulders, arms, hands, fingers, head) breathes freely.
-        if (_lowerIdx.length > 0 && w > 0.01) {
-            if (!_plantedLower) {
-                var snap = new Array(_lowerIdx.length)
-                for (var li = 0; li < _lowerIdx.length; li++) snap[li] = copy(pose[_lowerIdx[li]])
-                _plantedLower = snap
-            }
-            for (var lj = 0; lj < _lowerIdx.length; lj++) {
-                var bi = _lowerIdx[lj]
-                pose[bi] = (w >= 0.99) ? copy(_plantedLower[lj]) : mixValue(pose[bi], _plantedLower[lj], w)
-            }
-        }
-
-        // 2. Grounded feminine poise: keep Hip yaw owned by settle() (restYawDeg),
-        // and apply only a gentle lateral S-curve in Waist -> Spine02 without adding
-        // extra backward X-pitch on top of upright().
+        // 1. Relaxed shoulder/arm poise + slow 0.22 Hz breathing lift on clavicles/arms (lower body moves freely)
         var f = model && model.sceneRotation ? model.sceneRotation : Qt.quaternion(1, 0, 0, 0)
         var fq = Qt.quaternion(f.scalar, f.x, f.y, f.z)
-        if (_hip >= 0 && _spine.length >= 2 && w > 0.01) {
-            _applyFigRot(pose, _spine[0], fq, 0.0, -0.4 * w, 0.8 * w)
-            for (var si = 1; si < _spine.length; si++) {
-                _applyFigRot(
-                    pose,
-                    _spine[si],
-                    fq,
-                    0.0,
-                    -0.4 * w / (_spine.length - 1),
-                    -0.8 * w / (_spine.length - 1)
-                )
-            }
-        }
-
-        // 3. Feminine legs (narrower contrapposto stance, soft knee) & relaxed shoulders/arms/wrists
-        //    plus a slow, natural 0.22 Hz breathing lift on the clavicles/arms
         if (w > 0.01) {
             var breath = Math.sin(_graceTime * 1.38) * 0.5 + 0.5
             for (var pi = 0; pi < _posture.length; pi++) {
@@ -349,7 +294,7 @@ QtObject {
             }
         }
 
-        // 4. Natural anatomical finger cascade curl + slow organic breathing micro-motion
+        // 2. Natural anatomical finger cascade curl + slow organic breathing micro-motion
         // Active in all states (100% in idle, 55% in speaking so hands never revert to stiff paddles)
         var handW = 0.55 + 0.45 * w
         for (var fi = 0; fi < _fingers.length; fi++) {

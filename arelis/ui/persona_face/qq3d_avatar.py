@@ -13,6 +13,7 @@ Chosen with ``ARELIS_AVATAR_ENGINE=qq3d`` or ``--avatar-engine qq3d``, in the ro
 from __future__ import annotations
 
 import atexit
+import hashlib
 import logging
 import os
 import re
@@ -60,11 +61,31 @@ def pipeline_cache_path() -> Path:
     return user_data_dir() / "avatar" / "qq3d" / "pipeline.cache"
 
 
+def _shader_fingerprint() -> str:
+    """Short content digest of avatar & bloom shaders so edits invalidate stale pipeline caches."""
+    h = hashlib.sha256()
+    roots = (model_dir() / "aether_shaders", PACKAGE_ROOT / "ui" / "persona_q3d" / "bloom")
+    for root in roots:
+        if not root.is_dir():
+            continue
+        files = sorted(p for p in root.iterdir() if p.is_file() and p.suffix in (".vert", ".frag"))
+        for p in files:
+            h.update(p.name.encode("utf-8"))
+            try:
+                h.update(p.read_bytes())
+            except OSError:
+                continue
+    return h.hexdigest()[:12]
+
+
 def pipeline_cache_key() -> str:
     from PySide6.QtCore import qVersion
 
     backend = os.environ.get("ARELIS_QT_RHI") or os.environ.get("QSG_RHI_BACKEND") or "default"
-    return f"{_PIPELINE_CACHE_FORMAT}|qt{qVersion()}|{sys.platform}|{backend}"
+    return (
+        f"{_PIPELINE_CACHE_FORMAT}|qt{qVersion()}|{sys.platform}"
+        f"|{backend}|{_shader_fingerprint()}"
+    )
 
 
 def _use_pipeline_cache(view) -> None:

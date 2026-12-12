@@ -918,6 +918,7 @@ class AgentLoop:
         # What is currently painted in the chat bubble, so a hard cancel can
         # keep it instead of replacing a half-written answer with "Stopped."
         self._painted = ""
+        self._somatic_emitted = False
         # The next publish of a later round inserts a blank line when this
         # is set. A tool round that keeps the draft sets it. A retract clears it.
         self._round_gap = False
@@ -2176,6 +2177,7 @@ class AgentLoop:
             self._somatic = parser
         text, cues = parser.feed(text)
         for cue in cues:
+            self._somatic_emitted = True
             await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
         if not text:
             return
@@ -2193,9 +2195,11 @@ class AgentLoop:
 
         self._round_gap = False
         self._somatic = SomaticCueParser()
+        self._somatic_emitted = False
         if not self._painted:
             return
         self._painted = ""
+        self._somatic_emitted = False
         archive = getattr(self, "_archive_open_assistant", None)
         if callable(archive):
             archive(clear=True)
@@ -2405,6 +2409,7 @@ class AgentLoop:
         if parser is not None:
             rem_text, rem_cues = parser.flush()
             for cue in rem_cues:
+                self._somatic_emitted = True
                 await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
             if rem_text:
                 self._painted += rem_text
@@ -2412,8 +2417,10 @@ class AgentLoop:
             self._somatic = SomaticCueParser()
         final, final_cues = strip_somatic_cues(final)
         streamed, _ = strip_somatic_cues(streamed)
-        for cue in final_cues:
-            await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
+        if not getattr(self, "_somatic_emitted", False):
+            for cue in final_cues:
+                await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
+        self._somatic_emitted = False
 
         # Catch up the bubble before writing the finished row. memory.add
         # updates the open assistant row and clears its id, so a remainder
@@ -2438,6 +2445,7 @@ class AgentLoop:
 
         self.terminal_sent = True
         self._painted = ""
+        self._somatic_emitted = False
         if self._timer is not None:
             blurb = self._timer.finish("ok")
             await self.bus.publish(Event(EventType.THINKING, {"text": blurb}))
@@ -2532,6 +2540,7 @@ class AgentLoop:
         self.terminal_sent = True
         partial = self._painted.strip()
         self._painted = ""
+        self._somatic_emitted = False
         from arelis.i18n import tr
 
         word = tr("Stopped.")
@@ -2552,6 +2561,7 @@ class AgentLoop:
         if callable(archive) and self._painted.strip():
             archive(self._painted, seal=True)
         self._painted = ""
+        self._somatic_emitted = False
         if detail:
             await self.bus.publish(Event(EventType.THINKING, {"text": detail}))
         if self._timer is not None:

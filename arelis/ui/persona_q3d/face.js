@@ -201,10 +201,6 @@ function create(root, opts) {
     d.next -= dtNow; if (d.next <= 0) { d.from = d.v; d.to = (rnd() * 2 - 1) * (rnd() < 0.3 ? 1 : 0.55); d.u = 0; d.dur = dmin + rnd() * (dmax - dmin); d.next = d.dur + gmin + rnd() * (gmax - gmin); }
     if (d.u < 1) { d.u = Math.min(1, d.u + dtNow / d.dur); const u = d.u; d.v = d.from + (d.to - d.from) * u * u * u * (10 - 15 * u + 6 * u * u); }
     return d.v; };
-  // v8: continuous gesture track: real time segments of CMU 18_08 (arms per-frame retargeted + fitted, spine/head high-passed rotations), 30 fps
-  let mseed = 9173; const mrnd = () => ((mseed = (mseed * 1664525 + 1013904223) >>> 0) / 4294967296);   // v8b: own RNG so the face timeline matches v7
-  const HDK = 0.02;   // v8b: mocap head damped (was 0.4)   // v8b: mocap head damped (was 0.4)
-  const MHD = [0, 0, 0];   // v8: mocap head (high-passed), additive on the head
   const pulse = (x, a, r) => x < 0 ? 0 : x < a ? ease(x / a) : Math.exp(-(x - a) / r);   // attack then exp release
   const morphs = {};   // name -> value, written to every face mesh that has it
   const FACE_NAMES = new Set([...VIS, 'Eye_Squint_L', 'Eye_Squint_R', 'Eye_Wide_L', 'Eye_Wide_R', 'Cheek_Raise_L', 'Cheek_Raise_R', 'Eye_Blink_L', 'Eye_Blink_R', 'Eye_L_Look_Down', 'Eye_R_Look_Down', ...flatMap(MICRO, (u) => Object.keys(u.m)),
@@ -318,7 +314,7 @@ function create(root, opts) {
       gz.att = gz.att || { x: 0, y: 0, t: 0 }; gz.att.t -= 1;
       if (gz.att.t <= 0 || rnd() < 0.12) { const far = rnd() < 0.35;
         gz.att = { x: base.x + (rnd() * 2 - 1) * (far ? 0.12 : 0.05) * range, y: base.y + (rnd() * 2 - 1) * (far ? 0.3 : 0.1) * range, t: 2 + Math.floor(rnd() * 4) };
-        if (w.listening > 0.5 || w.idle > 0.5 && rnd() < 0.4) { gz.att.x *= 0.3; gz.att.y *= 0.3; } }   // back to the viewer
+        if (gazeBias < 0.1 && (w.listening > 0.5 || (w.idle > 0.5 && rnd() < 0.4))) { gz.att.x *= 0.3; gz.att.y *= 0.3; } }   // back to the viewer unless a directed gaze target holds
       let ny = gz.att.y + (rnd() * 2 - 1) * 0.035, nx = gz.att.x + (rnd() * 2 - 1) * 0.025;
       if (w.speaking > 0.5 && rnd() < 0.18) ny += (rnd() < 0.5 ? -1 : 1) * 0.18;   // glance away mid-sentence
       const amp = Math.hypot(ny - gz.ty, nx - gz.tx);
@@ -351,7 +347,7 @@ function create(root, opts) {
     const hz = hs.z + p.tilt + emb.cur.tilt + 0.012 * D('hz', 5, 12) + 0.005 * N(t * 0.21, 'hz') + 0.07 * ph.tiltK * nodE * w.speaking + stR;
     const hyL = hy, hxL = hx;   // m1 mixer: no scripted spine carries part of the turn any more
     rot('NeckTwist01', hxL * 0.3 - 0.008 * b, hyL * 0.35, hz * 0.35, 0.5);
-    rot('Head', hxL * 0.7 - (p.lean + emb.cur.lean) * 0.6 + 0.02 * b + HDK * MHD[0], hyL * 0.65 + HDK * MHD[1], hz * 0.65 + HDK * MHD[2], 1);   // v8: + mocap head (high-passed, additive)
+    rot('Head', hxL * 0.7 - (p.lean + emb.cur.lean) * 0.6 + 0.02 * b, hyL * 0.65, hz * 0.65, 1);
     // eyes = gaze minus what the head already did
     const eyY = Math.max(-0.4, Math.min(0.4, gy - gz.hy)) + gz.my, eyX = Math.max(-0.25, Math.min(0.25, gx - gz.hx)) + gz.mx;
     rot('L_Eye', eyX, eyY, 0); rot('R_Eye', eyX, eyY * 0.97, 0);
