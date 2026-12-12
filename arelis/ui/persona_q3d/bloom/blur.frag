@@ -9,7 +9,8 @@ void MAIN() {
     for (int i = 1; i < 11; i++) {
         if (float(i) >= kr) break;
         float x = float(i);
-        float w = 0.39894 * exp(-0.5 * x * x / (kr * kr)) / kr;
+        float t = 1.0 - x / kr;
+        float w = 0.39894 * exp(-0.5 * x * x / (kr * kr)) / kr * (t * t * (3.0 - 2.0 * t));
         vec2 o = dir * inv * x;
         s += (texture(INPUT, INPUT_UV + o).rgb + texture(INPUT, INPUT_UV - o).rgb) * w;
         ws += 2.0 * w;

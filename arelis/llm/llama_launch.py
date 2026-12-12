@@ -98,6 +98,43 @@ def mmproj_for(model: Path) -> Path:
     return model.parent / MMPROJ_FILENAME
 
 
+def _config_str(section: dict[str, Any], key: str, default: str = "") -> str:
+    raw = section.get(key)
+    if raw is None or isinstance(raw, bool):
+        return default
+    text = str(raw).strip()
+    return text if text else default
+
+
+def _config_override_tensors(lc: dict[str, Any]) -> list[str]:
+    raw = lc.get("override_tensor")
+    if raw is None or isinstance(raw, bool):
+        return []
+    if isinstance(raw, str):
+        text = raw.strip()
+        return [text] if text else []
+    if isinstance(raw, (list, tuple)):
+        out: list[str] = []
+        for item in raw:
+            text = str(item or "").strip()
+            if text:
+                out.append(text)
+        return out
+    return []
+
+
+def locate_mmproj(config: dict[str, Any], model: Path) -> Path:
+    """Configured mmproj path, or the shipped Q8 projector beside the model."""
+    lc = config.get("llamacpp") if isinstance(config, dict) else None
+    explicit = _config_str(lc, "mmproj") if isinstance(lc, dict) else ""
+    if explicit:
+        path = Path(explicit).expanduser()
+        if not path.is_absolute():
+            path = model.parent / path
+        return path.resolve()
+    return mmproj_for(model).resolve()
+
+
 def _config_int(section: dict[str, Any], key: str, default: int) -> int:
     raw = section.get(key)
     if raw is None:
@@ -303,6 +340,17 @@ def llama_server_args(
     ctx = _config_int(lc, "default_cap", 32768)
     n_cpu_moe = _config_int(lc, "n_cpu_moe", 32)
     ubatch = _config_int(lc, "ubatch", 512)
+    raw_fa = lc.get("flash_attn")
+    if raw_fa is True:
+        flash_attn = "on"
+    elif raw_fa is False or raw_fa is None:
+        flash_attn = "off"
+    else:
+        flash_attn = str(raw_fa).strip().lower()
+        if flash_attn not in {"on", "off", "auto"}:
+            flash_attn = "off"
+    cache_k = _config_str(lc, "cache_type_k", "f16")
+    cache_v = _config_str(lc, "cache_type_v", "f16")
     args = [
         binary,
         "-m",
@@ -312,7 +360,7 @@ def llama_server_args(
         "-ngl",
         "99",
         "-fa",
-        "off",
+        flash_attn,
         "-c",
         str(ctx),
         "-np",
@@ -328,13 +376,24 @@ def llama_server_args(
         "-b",
         "4096",
         "--cache-type-k",
-        "f16",
+        cache_k,
         "--cache-type-v",
-        "f16",
+        cache_v,
         "--image-max-tokens",
         "1024",
         "--jinja",
     ]
+    for ot in _config_override_tensors(lc):
+        args.extend(["-ot", ot])
+    spec_type = _config_str(lc, "spec_type")
+    if spec_type:
+        args.extend(["--spec-type", spec_type])
+    spec_n_max = _config_int(lc, "spec_draft_n_max", 0)
+    if spec_n_max > 0:
+        args.extend(["--spec-draft-n-max", str(spec_n_max)])
+    moe_cache_mib = _config_int(lc, "moe_cache_mib", 0)
+    if moe_cache_mib > 0:
+        args.extend(["--moe-cache-mib", str(moe_cache_mib)])
     if template:
         # --jinja has to come first or llama-server ignores the file.
         args.extend(["--chat-template-file", template])
@@ -465,7 +524,9 @@ def ensure_server(
             return
         mmproj = _flag_value(args, "--mmproj")
         if mmproj:
-            _ensure_mmproj(Path(mmproj))
+            mmproj_path = Path(mmproj)
+            if mmproj_path.name == MMPROJ_FILENAME or not mmproj_path.is_file():
+                _ensure_mmproj(mmproj_path)
         global _proc
         if _proc is not None and _proc.poll() is None:
             proc = _proc
@@ -627,7 +688,7 @@ def _launch_args_for(config: dict[str, Any]) -> list[str] | None:
     return llama_server_args(
         binary=_binary(config),
         model=str(model),
-        mmproj=str(mmproj_for(model).resolve()),
+        mmproj=str(locate_mmproj(config, model)),
         template=str(template_path.resolve()) if template_path else None,
         host=host,
         port=port,
@@ -749,7 +810,12 @@ def mmproj_beside_running_server(config: dict[str, Any]) -> bool:
 def locate_template(config: dict[str, Any], model: Path) -> Path | None:
     """Patched jinja beside the weights, or the path already set in config."""
     lc = config.get("llamacpp") or {}
-    explicit = str(lc.get("template") or "").strip()
+    raw = lc.get("template")
+    if raw is False:
+        return None
+    explicit = str(raw or "").strip()
+    if explicit.lower() in {"none", "off"}:
+        return None
     if explicit:
         path = Path(explicit).expanduser()
         if path.is_file():

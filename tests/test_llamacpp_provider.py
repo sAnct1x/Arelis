@@ -1066,3 +1066,43 @@ async def test_llamacpp_loopback_embed_probe_uses_fast_connect_timeout() -> None
     connect, read = seen_timeouts[0]
     assert connect is not None and connect <= 0.5
     assert read == _PROBE_TIMEOUT_S
+
+
+def test_launch_args_supports_qwen4_overrides(tmp_path: Path) -> None:
+    """Explicit mmproj, Engram CPU override, MTP draft, and template=none."""
+    model = tmp_path / "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+    model.write_bytes(b"gguf")
+    mmproj = tmp_path / "mmproj-BF16.gguf"
+    mmproj.write_bytes(b"mmproj")
+    (tmp_path / "qwen36_35b_insys.jinja").write_text("{# ignored #}", encoding="utf-8")
+
+    args = launch_args_for(
+        {
+            "llamacpp": {
+                "model": str(model),
+                "mmproj": str(mmproj),
+                "binary": "llama-server",
+                "base_url": "http://127.0.0.1:8080",
+                "template": "none",
+                "default_cap": 65536,
+                "n_cpu_moe": 36,
+                "flash_attn": "on",
+                "cache_type_k": "q8_0",
+                "cache_type_v": "q8_0",
+                "override_tensor": "per_layer_token_embd=CPU",
+                "spec_type": "draft-mtp",
+                "spec_draft_n_max": 3,
+            }
+        }
+    )
+    assert args is not None
+    assert args[args.index("--mmproj") + 1] == str(mmproj.resolve())
+    assert "--chat-template-file" not in args
+    assert args[args.index("-fa") + 1] == "on"
+    assert args[args.index("--cache-type-k") + 1] == "q8_0"
+    assert args[args.index("--cache-type-v") + 1] == "q8_0"
+    assert args[args.index("-c") + 1] == "65536"
+    assert args[args.index("--n-cpu-moe") + 1] == "36"
+    assert args[args.index("-ot") + 1] == "per_layer_token_embd=CPU"
+    assert args[args.index("--spec-type") + 1] == "draft-mtp"
+    assert args[args.index("--spec-draft-n-max") + 1] == "3"

@@ -40,6 +40,9 @@ void main() {
         halo = max(2.0, floor((j < 6 ? 16.0 : 12.0) * sz * max(k * 1.6, 0.7) + 0.5));
         core = max(1.0, floor((j < 6 ? 4.5 : 3.5) * sz * max(k * 1.6, 0.7) + 0.5));
         pin = q < 2.0 ? 0.85 : 0.0;
+        float floorMix = smoothstep(0.0, lf / max(tot, 1.0), r);
+        glow *= 0.55 + 0.45 * floorMix;
+        pin *= 0.30 + 0.70 * floorMix;
         lock = j < 6 && r > limbFrom + (1.0 - limbFrom) * 0.86;
         glow *= 1.0 + 1.2 * form;   // thinking, speaking: brighter packets up to the tiles
     } else {

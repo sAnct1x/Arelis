@@ -32,6 +32,7 @@ STAGES = (
     "pool.vert",
     "pool.frag",
 )
+FLUID_STAGES = ("fluid_display.frag", "fluid_wrap.frag")
 TARGETS = ["--glsl", "100es,120,150", "--hlsl", "50", "--msl", "12"]
 
 
@@ -44,11 +45,19 @@ def qsb_tool() -> str:
 
 def main() -> int:
     common = (ORBIT / "common.glsl").read_text(encoding="utf-8")
+    fluid_common = (ORBIT / "common_fluid.glsl").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
         for name in STAGES:
             src = Path(tmp) / name
             body = (ORBIT / name).read_text(encoding="utf-8")
             src.write_text("#version 440\n" + common + "\n" + body)
+            out = ORBIT / f"{name}.qsb"
+            subprocess.run([qsb_tool(), *TARGETS, "-o", str(out), str(src)], check=True)
+            print(f"{out.name}: {out.stat().st_size} bytes")
+        for name in FLUID_STAGES:
+            src = Path(tmp) / name
+            body = (ORBIT / name).read_text(encoding="utf-8")
+            src.write_text("#version 440\n" + fluid_common + "\n" + body)
             out = ORBIT / f"{name}.qsb"
             subprocess.run([qsb_tool(), *TARGETS, "-o", str(out), str(src)], check=True)
             print(f"{out.name}: {out.stat().st_size} bytes")

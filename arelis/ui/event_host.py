@@ -523,6 +523,14 @@ def dispatch_event(window: Any, event: Event) -> None:
     elif t == EventType.JOBS_CHANGED:
         if not window.calendar_window.isHidden():
             window.calendar.reload_jobs(select_id=str(p.get("id") or ""))
+    elif t == EventType.AVATAR_PRESENCE:
+        panel = getattr(window, "persona_panel", None)
+        if panel is not None and hasattr(panel, "set_presence"):
+            panel.set_presence(
+                mood=p.get("mood"),
+                gaze=p.get("gaze"),
+                aura=p.get("aura"),
+            )
     elif t == EventType.THINKING:
         text = str(p.get("text") or "")
         if not text:

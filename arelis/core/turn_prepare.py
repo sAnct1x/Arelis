@@ -138,6 +138,9 @@ async def _begin_turn(
     loop._agenda_create_where = ""
     loop._image_ready_ok = False
     loop._painted = ""
+    from arelis.core.embodiment import SomaticCueParser
+
+    loop._somatic = SomaticCueParser()
     loop._round_gap = False
     loop.model_started = False
     loop._cut_short_noted = False

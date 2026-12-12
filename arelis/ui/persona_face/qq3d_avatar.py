@@ -1426,6 +1426,22 @@ class QQ3DAvatar(QWidget):
             self._level = v
             self._set("level", v)
 
+    def set_presence(
+        self,
+        *,
+        mood: str | None = None,
+        gaze: str | None = None,
+        aura: float | None = None,
+    ) -> None:
+        """Apply embodied presence cues from Qwen4 directly to her 3D face, gaze & silk aura."""
+        if mood:
+            self._set("mood", str(mood))
+        if gaze:
+            self._set("gazeTarget", str(gaze))
+        if aura is not None:
+            boost = max(-0.35, min(0.75, (float(aura) - 0.55) * 0.72))
+            self._set("veilEnergyBoost", boost)
+
     def refit(self) -> None:
         """The layout settled: Quick 3D follows the size; the scene redraws."""
         if not self._dead and getattr(self, "root", None) is not None:

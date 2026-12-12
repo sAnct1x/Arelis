@@ -2162,11 +2162,21 @@ class AgentLoop:
         await self._publish_delta(text)
 
     async def _publish_delta(self, text: str) -> None:
+        from arelis.core.embodiment import SomaticCueParser
         from arelis.talk_language import keeps_cjk
         from arelis.voice.speech_text import scrub_cjk_runs
 
         if text and not keeps_cjk(self.config):
             text = scrub_cjk_runs(text, strip=False)
+        if not text:
+            return
+        parser = getattr(self, "_somatic", None)
+        if parser is None:
+            parser = SomaticCueParser()
+            self._somatic = parser
+        text, cues = parser.feed(text)
+        for cue in cues:
+            await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
         if not text:
             return
         self._painted += text
@@ -2179,7 +2189,10 @@ class AgentLoop:
 
     async def _retract(self) -> None:
         """Withdraw everything painted since the last terminal event."""
+        from arelis.core.embodiment import SomaticCueParser
+
         self._round_gap = False
+        self._somatic = SomaticCueParser()
         if not self._painted:
             return
         self._painted = ""
@@ -2385,6 +2398,22 @@ class AgentLoop:
             passthrough = tool_passthrough_note(passthrough_tool)
             note = f"{note}\n{passthrough}" if note else passthrough
         self._remember_sent_follow()
+
+        from arelis.core.embodiment import SomaticCueParser, strip_somatic_cues
+
+        parser = getattr(self, "_somatic", None)
+        if parser is not None:
+            rem_text, rem_cues = parser.flush()
+            for cue in rem_cues:
+                await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
+            if rem_text:
+                self._painted += rem_text
+                await self.bus.publish(Event(EventType.ASSISTANT_DELTA, {"text": rem_text}))
+            self._somatic = SomaticCueParser()
+        final, final_cues = strip_somatic_cues(final)
+        streamed, _ = strip_somatic_cues(streamed)
+        for cue in final_cues:
+            await self.bus.publish(Event(EventType.AVATAR_PRESENCE, cue.to_payload()))
 
         # Catch up the bubble before writing the finished row. memory.add
         # updates the open assistant row and clears its id, so a remainder

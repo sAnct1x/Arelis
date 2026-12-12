@@ -19,6 +19,7 @@ def test_operating_and_delivery_sections_keep_the_volatile_tail_last(monkeypatch
     monkeypatch.setattr(sections, "MemoryStore", Store)
     monkeypatch.setattr(sections, "episodes_prompt_line", lambda *_a, **_k: "EPISODES")
     monkeypatch.setattr(sections, "world_state_prompt_line", lambda *_a, **_k: "WORLD")
+    monkeypatch.setattr(sections, "embodiment_prompt_line", lambda _config=None: "EMBODIMENT")
     monkeypatch.setattr(sections, "now_line", lambda _config=None: "NOW")
     monkeypatch.setattr(sections, "theme_line", lambda: "THEME")
 
@@ -69,7 +70,7 @@ def test_operating_and_delivery_sections_keep_the_volatile_tail_last(monkeypatch
     ]
     assert "conversation mode" in prefix_contents[7]
     assert prefix_contents[8:] == ["LANGUAGE", "THEME"]
-    assert tail_contents == ["WORKSPACE", "WORLD", "NOW"]
+    assert tail_contents == ["WORKSPACE", "WORLD", "EMBODIMENT", "NOW"]
 
 
 @pytest.mark.asyncio

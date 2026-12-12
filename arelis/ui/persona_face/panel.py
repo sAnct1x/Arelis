@@ -183,6 +183,18 @@ class PersonaPanel(QWidget):
         if text and text.strip():
             self._text_at = self._now()
 
+    def set_presence(
+        self,
+        *,
+        mood: str | None = None,
+        gaze: str | None = None,
+        aura: float | None = None,
+    ) -> None:
+        """Forward embodied presence cues (mood, gaze, silk aura) to the active 3D avatar."""
+        fn = getattr(self.web, "set_presence", None)
+        if callable(fn):
+            fn(mood=mood, gaze=gaze, aura=aura)
+
     def _text_level(self) -> float | None:
         if self._text_at is None:
             return None

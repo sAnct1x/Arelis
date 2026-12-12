@@ -4,6 +4,7 @@ from typing import Any
 
 from arelis.contacts import contacts_prompt_line
 from arelis.core.agent_loop import _wants_project_context, now_line, theme_line
+from arelis.core.embodiment import embodiment_prompt_line
 from arelis.core.episodes import episodes_prompt_line
 from arelis.core.lessons import format_lessons, select_lessons
 from arelis.core.world_state import world_state_prompt_line
@@ -183,6 +184,9 @@ def append_volatile_operating_context(
     )
     if world_line:
         messages.append({"role": "system", "content": world_line})
+    presence_line = embodiment_prompt_line(loop.config)
+    if presence_line:
+        messages.append({"role": "system", "content": presence_line})
 
 
 def append_operating_context(

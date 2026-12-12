@@ -13,6 +13,8 @@ Rectangle {
     property rect orbitRect: Qt.rect(0, 0, width, height)
     // Night and Sodium: the room's atmosphere (the window's own paint would be punched out).
     property string backdropSource: ""
+    // Live float32 Navier-Stokes rolling-smoke dye texture (aether_fluid.py)
+    property string fluidSource: ""
     // Her latest frame (quick_surface.py set_figure): her scene renders on its own thread, so
     // her load and pipeline compile never block the window's GUI thread.
     property string figureSource: ""
@@ -37,7 +39,50 @@ Rectangle {
         fillMode: Image.Stretch
     }
 
+    Image {
+        id: fluidImage
+        objectName: "fluidImage"
+        anchors.fill: parent
+        source: surface.fluidSource
+        visible: false
+        cache: false
+        smooth: true
+        fillMode: Image.Stretch
+    }
+
+    // Real-time GPU-shaded Navier-Stokes rolling smoke flowing across the whole sanctuary
+    // behind the Filament tree and Arelis.
+    ShaderEffect {
+        objectName: "fluidBack"
+        anchors.fill: parent
+        opacity: surface.presenceOpacity
+        visible: surface.fluidSource !== "" && fluidImage.status === Image.Ready
+                 && surface.orbitShaders !== "" && !!orbitState && orbitState.active
+        property variant dyeTex: fluidImage
+        fragmentShader: surface.orbitShaders === "" ? "" : surface.orbitShaders + "fluid_display.frag.qsb"
+        property real uTime: orbitGpu.flow
+        property real uEnergy: Math.max(0.25, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45))
+        property real uAspect: width / Math.max(1, height)
+        property size uDyeTexel: Qt.size(1.0 / 640.0, 1.0 / 360.0)
+        property point uHer: Qt.point(
+            orbitState && orbitState.hasHub && width > 0 ? orbitState.hub.x / width : 0.82,
+            orbitState && orbitState.hasHub && height > 0 ? orbitState.hub.y / height : 0.56
+        )
+        property point uTreeBase: Qt.point(
+            orbitState && width > 0 ? orbitState.tree.x / width : 0.34,
+            orbitState && height > 0 ? orbitState.tree.y / height : 0.94
+        )
+        property point uTreeCrown: Qt.point(
+            orbitState && width > 0 ? orbitState.tree.z / width : 0.34,
+            orbitState && height > 0 ? orbitState.tree.w / height : 0.48
+        )
+        property color uIce: orbitState ? orbitState.ice : "#cbbaff"
+        property color uGold: orbitState ? orbitState.gold : "#6a3ce8"
+        property color uCore: orbitState ? orbitState.core : "#ffffff"
+    }
+
     QuickOrbit {
+        id: orbitGpu
         objectName: "orbitGpu"
         anchors.fill: parent
         st: orbitState
@@ -113,6 +158,38 @@ Rectangle {
             smooth: true
             fillMode: Image.Stretch
         }
+    }
+
+    // Delicate foreground pass of the exact same live Navier-Stokes rolling smoke wrapping
+    // right across her hips, thighs, and shoulders (never over her face!).
+    ShaderEffect {
+        objectName: "fluidFront"
+        anchors.fill: parent
+        opacity: surface.presenceOpacity
+        visible: surface.fluidSource !== "" && fluidImage.status === Image.Ready
+                 && surface.orbitShaders !== "" && !!orbitState && orbitState.active
+                 && slot.visible
+        property variant dyeTex: fluidImage
+        fragmentShader: surface.orbitShaders === "" ? "" : surface.orbitShaders + "fluid_wrap.frag.qsb"
+        property real uTime: orbitGpu.flow
+        property real uEnergy: Math.max(0.25, Math.min(1.5, 0.38 + orbitGpu.form * 0.65 + orbitGpu.pulseT * 0.45))
+        property real uAspect: width / Math.max(1, height)
+        property size uDyeTexel: Qt.size(1.0 / 640.0, 1.0 / 360.0)
+        property point uHer: Qt.point(
+            orbitState && orbitState.hasHub && width > 0 ? orbitState.hub.x / width : 0.82,
+            orbitState && orbitState.hasHub && height > 0 ? orbitState.hub.y / height : 0.56
+        )
+        property point uTreeBase: Qt.point(
+            orbitState && width > 0 ? orbitState.tree.x / width : 0.34,
+            orbitState && height > 0 ? orbitState.tree.y / height : 0.94
+        )
+        property point uTreeCrown: Qt.point(
+            orbitState && width > 0 ? orbitState.tree.z / width : 0.34,
+            orbitState && height > 0 ? orbitState.tree.w / height : 0.48
+        )
+        property color uIce: orbitState ? orbitState.ice : "#cbbaff"
+        property color uGold: orbitState ? orbitState.gold : "#6a3ce8"
+        property color uCore: orbitState ? orbitState.core : "#ffffff"
     }
 
     Item {

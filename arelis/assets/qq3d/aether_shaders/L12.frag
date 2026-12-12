@@ -45,8 +45,8 @@ VARYING float vWr;
     float rim = pow(1.0 - ndv, 2.4); rim *= uRimGain;
     // v8: the dress has a vertical mesh seam on the centre line (split normals), which the rim lit up. Turn the rim down there (below the neck).
     // Pelvis band: widen the fade so no small anatomical creases catch the rim (stylized, light not skin).
-    float pelvis = smoothstep(uHipY - 0.2, uHipY - 0.12, vW.y) * (1.0 - smoothstep(uHipY - 0.02, uHipY + 0.04, vW.y));
-    float seam = mix(1.0, smoothstep(0.004, mix(0.02, 0.07, pelvis), abs(vW.x - uFace.x)), (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.03, vW.y)));   // world space: works whatever the mesh's bind axes
+    float pelvis = smoothstep(uHipY - 0.28, uHipY - 0.18, vW.y) * (1.0 - smoothstep(uHipY - 0.01, uHipY + 0.06, vW.y));
+    float seam = mix(1.0, smoothstep(mix(0.004, 0.085, pelvis), mix(0.02, 0.165, pelvis), abs(vW.x - uFace.x)), (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.03, vW.y)));   // world space: works whatever the mesh's bind axes
     seam *= 1.0 - 0.8*smoothstep(0.5, 0.85, normalize(vN).y) * (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.03, vW.y)) * smoothstep(0.025, 0.06, abs(vW.x - uFace.x));   /* vr3: probe showed the neck-base line is the up-facing trapezius rim inside |x|<0.07 (row 183 contrast 1.45; layer toggles: body shells only); gate now reaches in to the neck */   // pass 9: shoulder tops at grazing angle lit a rim strip that bloomed into soft boxes
     rim *= seam;
     vec3 p = vO * uDen;
@@ -66,7 +66,7 @@ VARYING float vWr;
                + 0.8*thread(vW.y*26.0 + az*1.6 + wob*1.2)
                + 0.8*thread(vW.y*26.0 - az*1.6 + wob*1.2 + 0.5);
       float arm = smoothstep(0.13, 0.2, abs(vW.x - uFace.x));   // pass 8: arms keep the woven threads (iso-lines striped them)
-      t = mix(t, tc*1.3 + t*0.25, min(uForm, 1.0) * (1.0 - arm));
+      t = mix(t, tc*0.14 + t*0.10, min(uForm, 1.0) * (1.0 - arm));
     }
     float vary = 0.45 + 0.55*smoothstep(-0.3, 0.5, noise(p*0.12 + vec3(0.0,-uTime*0.12,0.0)));  // brightness varies along threads
     float flow = 0.7 + 0.3*sin(vW.y*6.0 - uTime*1.3 + noise(p*0.1)*4.0);
@@ -112,7 +112,8 @@ VARYING float vWr;
       col *= mix(1.0, 0.55 * (0.3 + 0.9*shade), body);   // flat fill cut way down; soft normal shading
       // baked concavity (AO-like): hollows go dark, ridges catch light lines -> collarbones, sternum, stomach line, navel, waist/hip creases
       float chest = chestR;
-      float cavS = vCav * (1.0 - chest);                             // chest stays soft and subdued
+      float pelvMid = pelvis * (1.0 - smoothstep(0.10, 0.19, abs(vW.x - uFace.x)));
+      float cavS = vCav * (1.0 - chest) * (1.0 - pelvMid);           // chest & pelvic midline stay smooth stylized light
       float hol = smoothstep(0.0, 0.55, cavS) * (1.0 - 0.6*smoothstep(uNeckY - 0.24, uNeckY - 0.04, vW.y)), ridge = smoothstep(0.1, 0.8, -cavS);
       col *= mix(1.0, 1.0 - 0.85*hol, body);
       col *= 1.0 - 0.92*navC;   // pass 12: a touch deeper
@@ -128,6 +129,38 @@ VARYING float vWr;
       th *= mix(1.0, 0.3 + 1.0*shade, body);                          // threads lit by the form, so they follow it
       col += mix(uB, vec3(0.9,0.85,1.0), 0.3) * crease * (1.0 - small) * body * 0.12 * shade;
       glow *= mix(1.0, 0.55 + 0.6*shade, body);
+      // Tailored slow-motion rolling-smoke dress directly on her bone-skinned silhouette:
+      // ZERO arms, minimal/bare stomach, delicate translucent bust bodice + flowing hip/thigh skirt!
+      if (uHair < 0.5) {
+        vec3 smP = vec3((vW.x - uFace.x) * 4.4, vW.y * 3.8 - uTime * 0.085, vW.z * 4.4);
+        vec3 smW = vec3(
+          noise(smP + vec3(0.0, uTime * 0.032, 1.3)),
+          noise(smP + vec3(4.1, -uTime * 0.050, 2.7)),
+          noise(smP + vec3(8.3, uTime * 0.025, 5.9))
+        );
+        vec3 smQ = smP + smW * 1.65;
+        float smN1 = noise(smQ * 1.15);
+        float smN2 = noise(smQ * 2.45 + vec3(smN1 * 1.35, -uTime * 0.065, 2.2));
+        float smCurl = pow(clamp(1.0 - abs(smN1 * 0.68 + smN2 * 0.32), 0.0, 1.0), 2.5);
+        float smSoft = smoothstep(-0.30, 0.52, smN1 * 0.60 + smN2 * 0.40);
+        // Strictly mask out arms (|x| > 0.115 above hips) so arms stay sleek and completely bare!
+        float aboveHips = smoothstep(uHipY - 0.04, uHipY + 0.08, vW.y);
+        float armMask = 1.0 - smoothstep(0.105, 0.145, abs(vW.x - uFace.x)) * aboveHips;
+        float wavy = smN1 * 0.042;
+        float bustVeil = smoothstep(uNeckY - 0.33 + wavy, uNeckY - 0.25 + wavy, vW.y)
+                       * (1.0 - smoothstep(uNeckY - 0.14 + wavy, uNeckY - 0.08 + wavy, vW.y))
+                       * (1.0 - smoothstep(0.095, 0.135, abs(vW.x - uFace.x)));
+        float hipVeil  = smoothstep(uHipY - 0.42 + wavy * 1.4, uHipY - 0.14 + wavy, vW.y)
+                       * (1.0 - smoothstep(uHipY - 0.03 + wavy, uHipY + 0.05 + wavy, vW.y));
+        float bustM = clamp(bustVeil * 1.08, 0.0, 1.0) * armMask * body;
+        float hipM = clamp(hipVeil * 1.15, 0.0, 1.0) * armMask * body;
+        float veilMask = clamp(bustM + hipM, 0.0, 1.0);
+        vec3 smCol = mix(uA * 0.92, uB, 0.42 + 0.40 * shade) * (0.38 + 0.62 * smSoft)
+                   + mix(uB, vec3(0.94, 0.84, 1.0), 0.55) * smCurl * (0.55 + 0.55 * (1.0 - ndv));
+        col = mix(col, col * 0.52 + smCol * 0.96, bustM * (0.56 + 0.40 * smSoft));
+        col = mix(col, col * 0.26 + smCol * 0.78, hipM * (0.68 + 0.30 * smSoft));
+        col += mix(uB, vec3(0.94, 0.84, 1.0), 0.48) * smCurl * veilMask * 0.34;
+      }
       if (uDbg > 0.5) { float d = uDbg < 1.5 ? calm : uDbg < 2.5 ? chest : uDbg < 3.5 ? shade : uDbg < 4.5 ? hol : uDbg < 5.5 ? ridge : uDbg < 6.5 ? crease*(1.0-small) : uDbg < 7.5 ? th*0.3 : rim;
         gl_FragColor = vec4(vec3(d), 1.0); return; }
     }
@@ -169,6 +202,11 @@ VARYING float vWr;
       col *= 1.0 - 0.3*fm; a *= 1.0 - 0.3*fm;   // fringe stays, only slightly translucent
     }
     if (uHair < 0.5) { float lim = smoothstep(0.13, 0.2, abs(vW.x - uFace.x)) * (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.03, vW.y)); col *= mix(1.0, gl_FrontFacing ? 0.78 : 0.25, max(smoothstep(0.0, 0.35, vHand), 0.6 * lim * (gl_FrontFacing ? 0.0 : 1.0))); a *= mix(1.0, 0.75, smoothstep(0.0, 0.35, vHand)); }   // v13: stacked additive finger layers summed into a glow ball; hands now sit at the forearm's level so fingers stay readable
+    if (uHair < 0.5 && !gl_FrontFacing) {
+      float pBack = smoothstep(uHipY - 0.30, uHipY - 0.18, vW.y) * (1.0 - smoothstep(uHipY - 0.01, uHipY + 0.08, vW.y)) * (1.0 - smoothstep(0.16, 0.24, abs(vW.x - uFace.x)));
+      col *= 1.0 - 0.85 * pBack;
+      a *= 1.0 - 0.85 * pBack;
+    }
     if (uHair < 0.5) { float hk = smoothstep(0.0, 0.35, vHand), hr = smoothstep(0.6, 1.0, vHand) * (1.0 - 0.6 * smoothstep(uWrK.x, uWrK.y, vWr)); col *= 1.0 - 0.25 * hk * smoothstep(0.4, 0.9, ndv); col += mix(mix(uA, uB, 0.75), vec3(1.0), 0.2) * hr * pow(1.0 - ndv, 1.8) * 1.1; a = max(a, 0.85 * hr * pow(1.0 - ndv, 1.8)); }   /* vr6: hands beside the thigh glow (speaking f390) read faint: front-face hand dim 0.6 -> 0.78 (r7; vr6f 0.95), rim 0.8 -> 1.1 with edge power 1.8 (narrower) and 20% whiter, rim only on vHand 0.6-1.0 (vr6c rim 1.3 / power 1.3 / 0.35-0.95 made a glow ball on the wrist: walk f320, speaking f300) so the outline separates from the violet thigh */   /* vr5: rim 0.5 -> 0.8 so hands beside the thighs separate */   /* vr4: soft hand rim: fingers outline at 1x instead of summing to a blob (interior a little dimmer, edges lit) */
     if (uHair < 0.5 && uForm > 0.0) { float nb = smoothstep(uNeckY - 0.14, uNeckY - 0.04, vW.y) * (1.0 - smoothstep(uNeckY + 0.01, uNeckY + 0.07, vW.y));
       col += mix(uA, uB, 0.5) * nb * (0.22 + 0.3 * (1.0 - ndv) * (1.0 - smoothstep(0.4, 0.8, normalize(vN).y)));   /* vr3: no grazing boost on up-facing shoulder tops */ col *= 1.0 - 0.18 * smoothstep(uNeckY + 0.02, uNeckY + 0.1, vW.y); col += mix(uA, uB, 0.5) * (uCollar) * smoothstep(uNeckY - 0.20, uNeckY - 0.06, vW.y) * (1.0 - smoothstep(uNeckY - 0.05, uNeckY - 0.015, vW.y)) * (1.0 - smoothstep(0.05, 0.12, abs(vW.x - uFace.x))); }   /* r7: f450 neck-base step (neck ~112 -> chest ~70 lum in 3 px): collar side glow ramps up to the neck so the head layer's bright neck fades into the body; zero above uNeckY+0.01, face untouched */   // v13: neck seam lifted (was a dark band under the jaw), head glow eased toward the body's level

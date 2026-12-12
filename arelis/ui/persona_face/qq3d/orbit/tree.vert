@@ -44,7 +44,7 @@ float pkt(int j, float rv, float tot) {  // packet j's glow on a fiber at route 
 vec2 rootAt(vec2 end, float side, float L, float a, float b, float s) {
     float k = treeK();
     vec2 p0 = trunkAt(0.075);
-    return bez3(end, end + vec2(-side * L * 0.5, a * k), p0 + vec2(side * b * k, 90.0 * k), p0, s);
+    return bez3(end, end + vec2(-side * L * 0.48, a * k), p0 + vec2(side * b * k, 52.0 * k), p0, s);
 }
 
 void main() {
@@ -148,72 +148,77 @@ void main() {
         gpos = 0.6 + 0.4 * s;
     } else if (f < F_WISP) {
         // The roots: thin ones flowing far to the left across the floor (Vela's note 2), and
-        // the rest spread round the foot in all three directions: right, toward the viewer
-        // (lower on the floor) and away (higher, fainter). s 0 is the root's far end.
+        // the rest spread round the foot (right-reaching roots weaving into the incoming floor
+        // link, plus front & back splays kept safely above the bottom edge of the frame).
         bool left = f < F_RROOT;
         float i = left ? floor((f - F_LROOT) / 3.0) : floor((f - F_RROOT) / 3.0) + 40.0;
-        float dir = left ? -1.0 : mod(i, 3.0);   // 0 right, 1 front, 2 back
-        float sd = left ? -1.0 : (dir < 0.5 || th(i, 8.0) > 0.5 ? 1.0 : -1.0);
+        float dir = left ? -1.0 : mod(i, 4.0);   // 0,1 right, 2 front, 3 back
+        bool right = !left && dir < 1.5;
+        float sd = left ? -1.0 : (right || th(i, 8.0) > 0.5 ? 1.0 : -1.0);
         float L = (left ? 300.0 + th(i, 2.0) * 760.0
-                 : dir < 0.5 ? (180.0 + th(i, 2.0) * 340.0) * 1.35
-                 : 70.0 + th(i, 2.0) * (dir < 1.5 ? 200.0 : 260.0)) * k;
-        float ey = left ? -30.0 + th(i, 3.0) * 72.0
-                 : dir < 0.5 ? -40.0 + th(i, 3.0) * 80.0
-                 : dir < 1.5 ? 22.0 + th(i, 3.0) * 26.0
-                 : -24.0 - th(i, 3.0) * 30.0;
+                 : right ? (260.0 + th(i, 2.0) * 520.0)
+                 : 80.0 + th(i, 2.0) * (dir < 2.5 ? 190.0 : 240.0)) * k;
+        float ey = left ? -26.0 + th(i, 3.0) * 50.0
+                 : right ? -24.0 + th(i, 3.0) * 46.0
+                 : dir < 2.5 ? 8.0 + th(i, 3.0) * 16.0
+                 : -22.0 - th(i, 3.0) * 24.0;
         // the left roots fan: the longer, the lower and the more they lift off the floor between
         vec2 end = tree.xy + vec2(sd * L, ey * k);
-        float ca = left ? -10.0 - th(i, 4.0) * 70.0 : -30.0 + th(i, 4.0) * 55.0;
-        float cb = 30.0 + th(i, 5.0) * 30.0;
+        float ca = left ? -10.0 - th(i, 4.0) * 55.0 : -18.0 + th(i, 4.0) * 36.0;
+        float cb = 36.0 + th(i, 5.0) * 38.0;
         P = rootAt(end, sd, L, ca, cb, s);
         P2 = rootAt(end, sd, L, ca, cb, min(1.0, s + 0.01));
-        float wv = left ? (2.0 + th(f, 6.0) * 6.0) : (2.0 + th(f, 6.0) * 7.0);
+        float wv = left ? (2.0 + th(f, 6.0) * 6.0) : (2.2 + th(f, 6.0) * 7.0);
         off = ((1.0 + 6.0 * s) * (th(f, 7.0) * 2.0 - 1.0) * 1.3 + wob(f, s * 4.0, 8.0) * wv * (1.0 - smoothstep(0.75, 1.0, s))) * k;
         // a sheen that flows out along the root, away from the trunk
         float sheen = 0.7 + 0.3 * sin(TAU * (2.0 * s + ph) + th(i, 9.0) * TAU);
         float brk = clamp(wob(f, s * 3.0, 10.0) * 0.7 + 0.75, 0.0, 1.0);
         // Every root fades in from its far end and runs on into the trunk's foot.
-        float fade = (left ? 1.7 : dir < 0.5 ? 1.8 : dir < 1.5 ? 1.6 : 1.1)
-            * pow(smoothstep(0.0, left ? 0.2 : 0.35, s), 1.2) * (1.0 - 0.6 * smoothstep(0.85, 1.0, s)) * brk;
+        float fade = (left ? 1.65 : right ? 1.55 : dir < 2.5 ? 1.35 : 1.05)
+            * pow(smoothstep(0.0, left ? 0.28 : 0.42, s), 1.35)
+            * (1.0 - 0.65 * smoothstep(0.84, 1.0, s)) * brk;
+        // Soft floor safety fade so no root tendril ever clips harshly at the bottom frame edge.
+        fade *= smoothstep(view.y - 2.0, view.y - 24.0 * k, P.y);
         a = (0.4 + th(f, 11.0) * 0.8) * fade * sheen * (left ? 0.16 : 0.14);
-        halfW *= left ? 0.75 : 0.85;
+        halfW *= left ? 0.75 : 0.82;
         gpos = 1.0 - s;
         gpos *= 0.4;
     } else if (f < F_FLARE) {
-        // The floor link: soft broken wisps from her feet to the root, drifting.
+        // The floor link: soft broken wisps from her feet sweeping into the trunk, never a laser line.
         float i = floor((f - F_WISP) / 2.0);
         P = floorAt(s);
         P2 = floorAt(min(1.0, s + 0.01));
-        off = ((th(i, 2.0) * 2.0 - 1.0) * 14.0 * sin(PI * s) + wob(f, s * 5.0, 4.0) * (3.0 + th(f, 5.0) * 7.0) * sin(PI * s)) * k;
-        float brk = clamp(wob(f, s * 2.5, 20.0) * 0.9 + 0.3, 0.0, 1.0);
+        float spread = smoothstep(0.0, 0.22, s) * (1.0 - 0.45 * smoothstep(0.78, 1.0, s));
+        off = ((th(i, 2.0) * 2.0 - 1.0) * 22.0 * spread + wob(f, s * 4.5, 4.0) * (4.0 + th(f, 5.0) * 8.0) * spread) * k;
+        float brk = clamp(wob(f, s * 2.5, 20.0) * 0.9 + 0.35, 0.0, 1.0);
         float pl = 0.0;
         float lf = length(tree.xy - feet) * 1.05;
         for (int j = 0; j < 6; ++j) {
             float tot = routeTot(j);
             pl += pkt(j, s * lf / tot, tot);
         }
-        // They fade in softly beside her (s 0), never a hot point under her, and run on into
-        // the trunk's foot, a sheen running away from her.
+        // They fade in softly beside her (s 0), sweep smoothly up into the trunk, and dissolve.
         float sheen = 0.7 + 0.3 * sin(TAU * (ph - 2.0 * s) + th(i, 9.0) * TAU);
-        a = (0.4 + th(f, 6.0) * 0.6) * brk * smoothstep(0.0, 0.3, s) * (1.2 - 0.3 * s) * sheen * 0.09
-          * (1.0 + 1.5 * pl);
+        a = (0.4 + th(f, 6.0) * 0.6) * brk * smoothstep(0.0, 0.28, s)
+          * (1.0 - smoothstep(0.78, 1.0, s)) * sheen * 0.09 * (1.0 + 1.2 * pl);
         gpos = 0.0;
     } else if (f < F_WRAP) {
         // The flare at the trunk's foot: buttress strands from low on the trunk, swept out
-        // and down onto the floor on both sides (Vela's note 1).
+        // and grounded along the floor on both sides (Vela's note 1).
         float i = f - F_FLARE;
         float sd = mod(i, 2.0) < 0.5 ? -1.0 : 1.0;
-        float u = 0.03 + th(i, 2.0) * 0.16;
+        float u = 0.04 + th(i, 2.0) * 0.20;
         vec2 top = trunkAt(u);
-        vec2 end = tree.xy + vec2(sd * (50.0 + th(i, 3.0) * 170.0), (-2.0 + th(i, 4.0) * 14.0)) * k;
-        vec2 c1 = top + vec2(sd * 8.0, 50.0) * k;
-        vec2 c2 = end + vec2(-sd * (30.0 + th(i, 5.0) * 40.0), -12.0) * k;
+        vec2 end = tree.xy + vec2(sd * (70.0 + th(i, 3.0) * 260.0), (-6.0 + th(i, 4.0) * 18.0)) * k;
+        vec2 c1 = top + vec2(sd * 14.0, 42.0) * k;
+        vec2 c2 = end + vec2(-sd * (55.0 + th(i, 5.0) * 65.0), -6.0) * k;
         P = bez3(top, c1, c2, end, s);
         P2 = bez3(top, c1, c2, end, min(1.0, s + 0.01));
-        off = wob(f, s * 4.0, 6.0) * 2.5 * k;
+        off = wob(f, s * 4.0, 6.0) * 2.8 * k;
         // out to nothing on the floor: a buttress thins away, it never stops short
-        a = (0.6 + th(f, 7.0) * 0.8) * (1.0 - smoothstep(0.45, 1.0, s)) * smoothstep(0.0, 0.1, s) * 0.26;
-        hot = 0.3 * (1.0 - s);
+        float bf = smoothstep(view.y - 2.0, view.y - 24.0 * k, P.y);
+        a = (0.6 + th(f, 7.0) * 0.8) * (1.0 - smoothstep(0.35, 1.0, s)) * smoothstep(0.0, 0.12, s) * bf * 0.19;
+        hot = 0.22 * (1.0 - s);
         gpos = 0.05;
     } else {
         // Loose strands wrapping the trunk's foot, turning slowly.

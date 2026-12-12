@@ -153,6 +153,7 @@ class EventType(str, Enum):
     CALENDAR_CHANGED = "calendar_changed"
     TASKS_CHANGED = "tasks_changed"
     JOBS_CHANGED = "jobs_changed"
+    AVATAR_PRESENCE = "avatar_presence"
 
 
 @dataclass(slots=True)

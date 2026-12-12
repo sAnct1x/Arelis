@@ -197,7 +197,7 @@ Item {
 
     Layer {
         objectName: "orbitPool"
-        opacity: 0.70
+        opacity: 0.42
         vertexShader: orbit.sh("pool.vert.qsb")
         fragmentShader: orbit.sh("pool.frag.qsb")
     }
@@ -248,7 +248,7 @@ Item {
     }
     Layer {
         objectName: "orbitDust"
-        opacity: 0.28
+        opacity: 0.08
         mesh: GridMesh { resolution: Qt.size(4 * 1100 - 1, 1) }
         vertexShader: orbit.sh("dust.vert.qsb")
         fragmentShader: orbit.sh("dust.frag.qsb")

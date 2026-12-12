@@ -41,6 +41,7 @@ QtObject {
     // viewer's right), so her resting body angle drifted right of the camera. settle() takes the slow part of the
     // Hip's turn (a ~3 s average) off every frame and rests her restYawDeg toward viewer's left; quick sways stay.
     property real restYawDeg: -3
+    property bool graceIdleEnabled: true
     property real _hipYaw: 0
     property int _hip: -1         // index in _bones of the Hip rotation
     property int _hipPos: -1      // index in _bones of the Hip position
@@ -273,7 +274,7 @@ QtObject {
         // In idle, lock Hip yaw firmly to restYawDeg so her whole body & feet never twist like a turntable;
         // during speaking, only remove the 3 s drift so expressive torso turns stay natural.
         var mode = _logic ? _logic.state().mode : "idle"
-        var refYaw = (mode === "idle" || mode === "done") ? yaw : _hipYaw
+        var refYaw = (graceIdleEnabled && (mode === "idle" || mode === "done")) ? yaw : _hipYaw
         var a = (restYawDeg - refYaw) * Math.PI / 360, pq = sceneRot(hip.parent, pose)
         var ry = fq.times(Qt.quaternion(Math.cos(a), 0, Math.sin(a), 0)).times(fq.inverted())
         pose[_hip] = pq.inverted().times(ry).times(pq).times(pose[_hip])
@@ -290,11 +291,13 @@ QtObject {
     }
 
     function graceIdle(dt, pose) {
+        if (!graceIdleEnabled) return
         _graceTime += dt
         var mode = _logic ? _logic.state().mode : "idle"
         var wantIdle = (mode === "idle" || mode === "done") ? 1.0 : (mode === "speaking" ? 0.15 : 0.55)
-        _idleAmt += (wantIdle - _idleAmt) * Math.min(1, dt * 2.5)
-        var w = _idleAmt
+        _idleAmt += (wantIdle - _idleAmt) * Math.min(1, dt * 2.2)
+        // Smooth cubic Hermite ease so state transitions feel weightless and fluid
+        var w = _idleAmt * _idleAmt * (3.0 - 2.0 * _idleAmt)
 
         // 1. Plant the entire lower body (Hip, Pelvis, Thighs, Calves, Feet) to a single fixed
         // frame in idle so her feet stay 100% glued to the floor (zero foot sliding/skating),
@@ -311,31 +314,38 @@ QtObject {
             }
         }
 
-        // 2. Grounded feminine poise: keep Hip level (0 deg roll so feet never swing off the floor!),
-        // subtle 3/4 hip yaw (3.5 deg), and gentle S-curve in Waist -> Spine02 above the hips
+        // 2. Grounded feminine poise: keep Hip yaw owned by settle() (restYawDeg),
+        // and apply only a gentle lateral S-curve in Waist -> Spine02 without adding
+        // extra backward X-pitch on top of upright().
         var f = model && model.sceneRotation ? model.sceneRotation : Qt.quaternion(1, 0, 0, 0)
         var fq = Qt.quaternion(f.scalar, f.x, f.y, f.z)
         if (_hip >= 0 && _spine.length >= 2 && w > 0.01) {
-            _applyFigRot(pose, _hip, fq, 0, 3.5 * w, 0)
-            // Gentle feminine S-curve in the waist/ribcage while feet stay planted flat
-            _applyFigRot(pose, _spine[0], fq, -0.5 * w, -1.5 * w, 2.4 * w)
+            _applyFigRot(pose, _spine[0], fq, 0.0, -0.4 * w, 0.8 * w)
             for (var si = 1; si < _spine.length; si++) {
                 _applyFigRot(
                     pose,
                     _spine[si],
                     fq,
-                    -0.3 * w,
-                    -1.0 * w / (_spine.length - 1),
-                    -2.4 * w / (_spine.length - 1)
+                    0.0,
+                    -0.4 * w / (_spine.length - 1),
+                    -0.8 * w / (_spine.length - 1)
                 )
             }
         }
 
         // 3. Feminine legs (narrower contrapposto stance, soft knee) & relaxed shoulders/arms/wrists
+        //    plus a slow, natural 0.22 Hz breathing lift on the clavicles/arms
         if (w > 0.01) {
+            var breath = Math.sin(_graceTime * 1.38) * 0.5 + 0.5
             for (var pi = 0; pi < _posture.length; pi++) {
                 var po = _posture[pi]
-                _applyFigRot(pose, po.idx, fq, po.rx * w, po.ry * w, po.rz * w)
+                var bLift = 0.0
+                var bname = _bones[po.idx].node.objectName
+                if (bname === "CC_Base_L_Clavicle") bLift = 0.95 * breath
+                else if (bname === "CC_Base_R_Clavicle") bLift = -0.95 * breath
+                else if (bname === "CC_Base_L_Upperarm") bLift = -0.55 * breath
+                else if (bname === "CC_Base_R_Upperarm") bLift = 0.55 * breath
+                _applyFigRot(pose, po.idx, fq, po.rx * w, po.ry * w, (po.rz + bLift) * w)
             }
         }
 
@@ -363,8 +373,8 @@ QtObject {
             }
             _clip = bl.cur.name; _w = bl.w
             settle(dt, pose)
-            upright(pose)
             graceIdle(dt, pose)
+            upright(pose)
             for (i = 0; i < _bones.length; i++) {
                 if (!_last[i] || !sameVal(_last[i], pose[i])) {
                     _bones[i].node[_bones[i].prop] = pose[i]   // each changed bone once, final

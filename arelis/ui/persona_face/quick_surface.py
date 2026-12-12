@@ -199,6 +199,22 @@ def _quick_widget_class():
 
             self.orbit_state = OrbitState(self)
             self.rootContext().setContextProperty("orbitState", self.orbit_state)
+            from arelis.ui.persona_face.aether_fluid import AetherFluidWorker
+
+            self._fluid = AetherFluidWorker(self)
+            self._fluid.frame_ready.connect(
+                self._on_fluid_frame, Qt.ConnectionType.QueuedConnection
+            )
+            self.orbit_state.activeChanged.connect(self._sync_fluid_state)
+            self.orbit_state.hubChanged.connect(self._sync_fluid_anchors)
+            self.orbit_state.treeChanged.connect(self._sync_fluid_anchors)
+            self.orbit_state.ringChanged.connect(self._sync_fluid_anchors)
+            self.orbit_state.feetChanged.connect(self._sync_fluid_anchors)
+            self.orbit_state.weatherChanged.connect(self._sync_fluid_anchors)
+            self.destroyed.connect(self._stop_fluid)
+            app = QCoreApplication.instance()
+            if app is not None:
+                app.aboutToQuit.connect(self._stop_fluid)
             # No pipeline cache here: a QQuickWidget renders with its top-level window's
             # backing-store QRhi, which Qt creates without EnablePipelineCacheDataSave. Her
             # figure is not rendered here for that reason (QuickSurfaceAvatar): only the void,
@@ -232,7 +248,96 @@ def _quick_widget_class():
             if obj is self._window and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
                 self.setGeometry(self._window.rect())
                 self.lower()
+                self._sync_fluid_state()
+            elif obj is self._window and event.type() in (QEvent.Type.Hide, QEvent.Type.Close):
+                self._stop_fluid()
             return False
+
+        def hideEvent(self, event) -> None:
+            self._stop_fluid()
+            super().hideEvent(event)
+
+        def showEvent(self, event) -> None:
+            super().showEvent(event)
+            self._sync_fluid_state()
+
+        def closeEvent(self, event) -> None:
+            self._stop_fluid()
+            super().closeEvent(event)
+
+        def _stop_fluid(self, *_args) -> None:
+            fluid = getattr(self, "_fluid", None)
+            if fluid is not None:
+                fluid.stop()
+
+        def _on_fluid_frame(self, image: QImage) -> None:
+            import shiboken6
+
+            if shiboken6.isValid(self):
+                self.set_fluid(image)
+
+        def _sync_fluid_anchors(self) -> None:
+            from arelis.ui.persona_face.aether_fluid import FluidAnchors
+
+            w = max(1.0, float(self.width()))
+            h = max(1.0, float(self.height()))
+            st = self.orbit_state
+            hub = st.hub
+            feet = st.feet
+            tree = st.tree
+            ring = st.ring
+            weather = str(st.weather or "idle")
+            target = st.target or [0.0, 0.08, 0.0, 0.0, 0.0]
+            form = float(target[0]) if len(target) > 0 else 0.0
+            pulse = float(target[2]) if len(target) > 2 else 0.0
+            energy = max(
+                0.22,
+                min(1.35, 0.36 + form * 0.55 + (0.28 if weather == "speak" else 0.0)),
+            )
+            anchors = FluidAnchors(
+                her_x=(
+                    max(0.08, min(0.95, float(hub.x()) / w))
+                    if st.hasHub and hub.x() > 0
+                    else 0.82
+                ),
+                her_y=(
+                    max(0.15, min(0.88, float(hub.y()) / h))
+                    if st.hasHub and hub.y() > 0
+                    else 0.56
+                ),
+                feet_x=max(0.08, min(0.95, float(feet.x()) / w)) if feet.x() > 0 else 0.78,
+                feet_y=max(0.55, min(0.98, float(feet.y()) / h)) if feet.y() > 0 else 0.93,
+                tree_base_x=max(0.08, min(0.92, float(tree.x()) / w)) if tree.x() > 0 else 0.34,
+                tree_base_y=max(0.55, min(0.98, float(tree.y()) / h)) if tree.y() > 0 else 0.94,
+                tree_crown_x=max(0.08, min(0.92, float(tree.z()) / w)) if tree.z() > 0 else 0.34,
+                tree_crown_y=max(0.12, min(0.75, float(tree.w()) / h)) if tree.w() > 0 else 0.48,
+                energy=energy,
+                pulse=pulse,
+                aspect=w / h,
+                view_h=h,
+                ring=(
+                    float(ring.x()) / w, float(ring.y()) / h,
+                    float(ring.z()) / w, float(ring.w()) / h,
+                ),
+            )
+            self._fluid.set_anchors(anchors)
+
+        def _sync_fluid_state(self) -> None:
+            self._sync_fluid_anchors()
+            if bool(self.orbit_state.active) and self.isVisible():
+                self._fluid.start()
+            else:
+                self._fluid.stop()
+                if not bool(self.orbit_state.active):
+                    self.set_fluid(None)
+
+        def set_fluid(self, image: QImage | None) -> None:
+            """Live float32 Navier-Stokes rolling-smoke texture; None clears it."""
+            self._set_image("fluid", "fluidSource", image)
+
+        def set_fluid_joints(self, joints: list[tuple[float, float]] | None) -> None:
+            """Her live skeleton (normalized window coords): the smoke wraps her pose."""
+            self._fluid.set_joints(joints)
 
         def _frame_began(self) -> None:
             self._frame_t0 = time.perf_counter()
@@ -407,6 +512,9 @@ class QuickSurfaceAvatar(QQ3DAvatar):
         connect sends no change signal, so the strand would wait for her next pose."""
         root.chestChanged.connect(self._on_chest)
         self._on_chest()
+        if hasattr(root, "jointsChanged"):
+            root.jointsChanged.connect(self._on_joints)
+            self._on_joints()
 
     # ---- attach and place ----
 
@@ -520,6 +628,12 @@ class QuickSurfaceAvatar(QQ3DAvatar):
                 root.chestChanged.disconnect(self._on_chest)
             except (RuntimeError, TypeError):
                 pass
+            try:
+                root.jointsChanged.disconnect(self._on_joints)
+            except (AttributeError, RuntimeError, TypeError):
+                pass
+        if self.surface is not None and hasattr(self.surface, "set_fluid_joints"):
+            self.surface.set_fluid_joints(None)
 
     def deleteLater(self) -> None:  # panel swaps hosts with hide() + deleteLater()
         self._drop()
@@ -614,6 +728,27 @@ class QuickSurfaceAvatar(QQ3DAvatar):
             field.set_heart(None)
             return
         field.set_heart(QPointF(slot.x() + c.x(), slot.y() + c.y()))
+
+    def _on_joints(self) -> None:
+        """Her skeleton, mapped to the window: the rolling smoke's silhouette follows it."""
+        root, slot, surface = getattr(self, "root", None), self._slot, self.surface
+        if root is None or slot is None or surface is None:
+            return
+        send = getattr(surface, "set_fluid_joints", None)
+        if send is None:
+            return
+        raw = root.property("joints")
+        vals = raw.toVariant() if hasattr(raw, "toVariant") else raw
+        w, h = max(1.0, float(surface.width())), max(1.0, float(surface.height()))
+        try:
+            pts = [float(v) for v in (vals or [])]
+        except (TypeError, ValueError):
+            pts = []
+        if len(pts) < 4 or any(v < 0.0 for v in pts):
+            send(None)
+            return
+        sx, sy = float(slot.x()), float(slot.y())
+        send([((sx + x) / w, (sy + y) / h) for x, y in zip(pts[0::2], pts[1::2], strict=False)])
 
     def _fail(self, reason: str) -> None:
         if not self._dead:

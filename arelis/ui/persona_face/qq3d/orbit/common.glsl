@@ -174,13 +174,16 @@ vec2 treeSway(vec2 x) {
     return x + vec2(dx, dy) * k;
 }
 
-// The floor link: her feet to the trunk base, a low wandering arc.
+// The floor link: her feet to the lower trunk, sweeping seamlessly up into the trunk's curve.
 vec2 floorAt(float s) {
     float k = treeK();
-    vec2 a = feet, b = tree.xy;
-    vec2 p = bez3(a, mix(a, b, 0.3) + vec2(0.0, -20.0 * k), mix(a, b, 0.75) + vec2(0.0, 14.0 * k),
-                  b, s);
-    p.y += 7.0 * k * sin(TAU * s * 2.3 + 0.7) * sin(PI * s);
+    vec2 a = feet;
+    vec2 b = trunkAt(0.08);
+    vec2 tn = trunkTan(0.08);
+    vec2 c1 = mix(a, tree.xy, 0.38) + vec2(0.0, -14.0 * k);
+    vec2 c2 = b - tn * (85.0 * k);
+    vec2 p = bez3(a, c1, c2, b, s);
+    p.y += 9.0 * k * sin(TAU * s * 1.6 + 0.5) * sin(PI * s);
     return p;
 }
 
@@ -239,7 +242,7 @@ vec2 routeAt(int j, float r, out float limbFrom) {
     float d = r * tot;
     limbFrom = (lf + lt) / tot;
     if (d < lf) return floorAt(d / max(lf, 1.0));
-    if (d < lf + lt) return trunkAt((d - lf) / max(lt, 1.0) * u);
+    if (d < lf + lt) return trunkAt(mix(0.08, u, (d - lf) / max(lt, 1.0)));
     return limbPoint(L, (d - lf - lt) / max(ll, 1.0));
 }
 

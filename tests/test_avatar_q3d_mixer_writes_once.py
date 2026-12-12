@@ -118,7 +118,7 @@ import "%(pkg)s/mixer.js" as Logic
 Node {
     property Node ref: %(ref)s
     property Node fig: %(fig)s
-    Mixer { id: mx; running: false; model: fig }
+    Mixer { id: mx; running: false; model: fig; graceIdleEnabled: false }
 
     // The reference: Mixer.tick as it was before the proxies, sampling on the bones themselves.
     property var r: ({})

@@ -107,7 +107,46 @@ function create(root, opts) {
     setState(m) { m = ALIAS[m] || m; if (!MODES.includes(m) || m === mode) return; prevMode = mode; mode = m;
       if (m === 'done') settleT = 0; if (m !== 'speaking') lvl.target = 0; },
     setLevel(v) { lvl.target = Math.max(0, Math.min(1, +v || 0)); },
+    setMood(m) {
+      const key = String(m || 'calm').trim().toLowerCase();
+      if (!MOOD_PROFILES[key]) return;
+      emb.mood = key;
+      emb.moodAge = 0;
+    },
+    setGazeTarget(g) {
+      const key = String(g || 'user').trim().toLowerCase();
+      if (!GAZE_TARGETS[key]) return;
+      emb.gaze = key;
+      emb.gazeAge = 0;
+      gz.next = Math.min(gz.next, 0.05);
+    },
     get state() { return mode; },
+    get mood() { return emb.mood; },
+    get gazeTarget() { return emb.gaze; },
+  };
+
+  // ---- embodied presence (Qwen4 -> face & gaze) ----
+  const MOOD_PROFILES = {
+    calm:    { smile: 0.0,  asym: 0.0,  bu: 0.0,  bi: 0.0,  bc: 0.0,  wide: 0.0,  sq: 0.0,  dimp: 0.0,  tilt: 0.0,   lean: 0.0 },
+    warm:    { smile: 0.24, asym: 0.02, bu: 0.04, bi: 0.06, bc: 0.0,  wide: 0.0,  sq: 0.14, dimp: 0.14, tilt: 0.04,  lean: 0.03 },
+    tender:  { smile: 0.18, asym: 0.02, bu: 0.02, bi: 0.12, bc: 0.0,  wide: 0.0,  sq: 0.10, dimp: 0.08, tilt: 0.07,  lean: 0.04 },
+    curious: { smile: 0.06, asym: 0.04, bu: 0.24, bi: 0.16, bc: 0.0,  wide: 0.10, sq: 0.0,  dimp: 0.0,  tilt: 0.09,  lean: 0.05 },
+    playful: { smile: 0.22, asym: 0.16, bu: 0.14, bi: 0.0,  bc: 0.0,  wide: 0.0,  sq: 0.12, dimp: 0.22, tilt: -0.06, lean: 0.02 },
+    amused:  { smile: 0.30, asym: 0.08, bu: 0.08, bi: 0.04, bc: 0.0,  wide: 0.0,  sq: 0.22, dimp: 0.20, tilt: 0.05,  lean: 0.0 },
+    focused: { smile: -0.04, asym: 0.0, bu: 0.0,  bi: 0.04, bc: 0.22, wide: 0.0,  sq: 0.10, dimp: 0.0,  tilt: -0.03, lean: 0.04 },
+    awe:     { smile: 0.10, asym: 0.0,  bu: 0.26, bi: 0.28, bc: 0.0,  wide: 0.22, sq: 0.0,  dimp: 0.0,  tilt: 0.03,  lean: -0.02 },
+  };
+  const GAZE_TARGETS = {
+    user: { x: 0.0,   y: 0.0 },
+    chat: { x: 0.04,  y: -0.22 },
+    tree: { x: -0.02, y: -0.34 },
+    up:   { x: -0.18, y: 0.04 },
+    down: { x: 0.16,  y: -0.06 },
+  };
+  const emb = {
+    mood: 'calm', moodAge: 99,
+    gaze: 'user', gazeAge: 99,
+    cur: { smile: 0, asym: 0, bu: 0, bi: 0, bc: 0, wide: 0, sq: 0, dimp: 0, tilt: 0, lean: 0 },
   };
 
   // ---- breathing ----
@@ -259,11 +298,23 @@ function create(root, opts) {
     const sg2 = sigh ? b : 0;   // v4: sigh lifts shoulders + head and drops them on the way out
     // speaking: breath catches between phrases (shallower, a bit irregular)
     b += 0.15 * w.speaking * N(t * 1.7, 'spb');
+    // ---- embodied mood & gaze smoothing (graceful organic decay) ----
+    emb.moodAge += dt;
+    emb.gazeAge += dt;
+    if (emb.mood !== 'calm' && emb.moodAge > 14.0 && w.speaking < 0.2) emb.mood = 'calm';
+    if (emb.gaze !== 'user' && emb.gazeAge > 6.5) emb.gaze = 'user';
+    const mp = MOOD_PROFILES[emb.mood] || MOOD_PROFILES.calm;
+    const mk = 1 - Math.exp(-dt / 0.45);
+    for (const mkKey in emb.cur) emb.cur[mkKey] += (mp[mkKey] - emb.cur[mkKey]) * mk;
+    const gt = GAZE_TARGETS[emb.gaze] || GAZE_TARGETS.user;
+    const gazeBias = emb.gaze === 'user' ? 0 : Math.max(0, Math.min(1, 1 - Math.max(0, emb.gazeAge - 4.5) / 2.0));
+
     // ---- gaze: eyes saccade (fast min-jerk), head follows with a lag, eyes counter-rotate (VOR) ----
     gz.next -= dt;
     if (gz.next <= 0) {
       // attention point: held for a while; most saccades are small re-fixations around it, some move it
-      const range = p.gr, base = { x: p.up * -0.9, y: w.thinking * 0.22 };
+      const range = p.gr * (1 - 0.55 * gazeBias);
+      const base = { x: p.up * -0.9 + gt.x * gazeBias, y: w.thinking * 0.22 + gt.y * gazeBias };
       gz.att = gz.att || { x: 0, y: 0, t: 0 }; gz.att.t -= 1;
       if (gz.att.t <= 0 || rnd() < 0.12) { const far = rnd() < 0.35;
         gz.att = { x: base.x + (rnd() * 2 - 1) * (far ? 0.12 : 0.05) * range, y: base.y + (rnd() * 2 - 1) * (far ? 0.3 : 0.1) * range, t: 2 + Math.floor(rnd() * 4) };
@@ -297,10 +348,10 @@ function create(root, opts) {
     const hy = HOME_YAW + hs.y + gz.hy + 0.02 * D('hy', 4, 10) + 0.006 * N(t * 0.37, 'hy') + 0.005 * N(t * 1.3, 'hy2');
     const hx = gz.hx + 0.01 * D('hx', 4, 10) + 0.005 * N(t * 0.29, 'hx') + 0.004 * N(t * 1.1, 'hx2') + 0.008 * b - p.up * 0.35 + 0.05 * settle
              + hs.s + hs.x + stP;   // beats on stress, nod at phrase end
-    const hz = hs.z + p.tilt + 0.012 * D('hz', 5, 12) + 0.005 * N(t * 0.21, 'hz') + 0.07 * ph.tiltK * nodE * w.speaking + stR;
+    const hz = hs.z + p.tilt + emb.cur.tilt + 0.012 * D('hz', 5, 12) + 0.005 * N(t * 0.21, 'hz') + 0.07 * ph.tiltK * nodE * w.speaking + stR;
     const hyL = hy, hxL = hx;   // m1 mixer: no scripted spine carries part of the turn any more
     rot('NeckTwist01', hxL * 0.3 - 0.008 * b, hyL * 0.35, hz * 0.35, 0.5);
-    rot('Head', hxL * 0.7 - p.lean * 0.6 + 0.02 * b + HDK * MHD[0], hyL * 0.65 + HDK * MHD[1], hz * 0.65 + HDK * MHD[2], 1);   // v8: + mocap head (high-passed, additive)
+    rot('Head', hxL * 0.7 - (p.lean + emb.cur.lean) * 0.6 + 0.02 * b + HDK * MHD[0], hyL * 0.65 + HDK * MHD[1], hz * 0.65 + HDK * MHD[2], 1);   // v8: + mocap head (high-passed, additive)
     // eyes = gaze minus what the head already did
     const eyY = Math.max(-0.4, Math.min(0.4, gy - gz.hy)) + gz.my, eyX = Math.max(-0.25, Math.min(0.25, gx - gz.hx)) + gz.mx;
     rot('L_Eye', eyX, eyY, 0); rot('R_Eye', eyX, eyY * 0.97, 0);
@@ -339,9 +390,22 @@ function create(root, opts) {
     morphs.Eye_Wide_L = 0.12 * stress; morphs.Eye_Wide_R = 0.1 * stress;
     // warm phrases: smile reaches the eyes (cheek raise + slight squint); small resting smile always
     const warm = ph.warmT + 0.25 * w.listening;
-    morphs.Mouth_Smile_L += 0.08 + 0.22 * warm; morphs.Mouth_Smile_R += 0.065 + 0.19 * warm;
-    morphs.Cheek_Raise_L += 0.03 + 0.3 * warm; morphs.Cheek_Raise_R += 0.025 + 0.26 * warm;
-    morphs.Eye_Squint_L = 0.04 + 0.22 * warm + 0.06 * w.thinking; morphs.Eye_Squint_R = 0.04 + 0.2 * warm + 0.08 * w.thinking;
+    morphs.Mouth_Smile_L += 0.08 + 0.22 * warm + Math.max(0, emb.cur.smile + emb.cur.asym * 0.5);
+    morphs.Mouth_Smile_R += 0.065 + 0.19 * warm + Math.max(0, emb.cur.smile - emb.cur.asym * 0.5);
+    morphs.Cheek_Raise_L += 0.03 + 0.3 * warm + Math.max(0, emb.cur.smile) * 0.45;
+    morphs.Cheek_Raise_R += 0.025 + 0.26 * warm + Math.max(0, emb.cur.smile) * 0.40;
+    morphs.Eye_Squint_L = 0.04 + 0.22 * warm + 0.06 * w.thinking + emb.cur.sq;
+    morphs.Eye_Squint_R = 0.04 + 0.2 * warm + 0.08 * w.thinking + emb.cur.sq;
+    morphs.Eye_Wide_L = (morphs.Eye_Wide_L || 0) + emb.cur.wide;
+    morphs.Eye_Wide_R = (morphs.Eye_Wide_R || 0) + emb.cur.wide;
+    morphs.Brow_Raise_Outer_L += emb.cur.bu;
+    morphs.Brow_Raise_Outer_R += emb.cur.bu * 0.90;
+    morphs.Brow_Raise_Inner_L += emb.cur.bi;
+    morphs.Brow_Raise_Inner_R += emb.cur.bi;
+    morphs.Brow_Compress_L = (morphs.Brow_Compress_L || 0) + emb.cur.bc;
+    morphs.Brow_Compress_R = (morphs.Brow_Compress_R || 0) + emb.cur.bc;
+    morphs.Mouth_Dimple_L = (morphs.Mouth_Dimple_L || 0) + emb.cur.dimp;
+    morphs.Mouth_Dimple_R = (morphs.Mouth_Dimple_R || 0) + emb.cur.dimp * 0.85;
 
     // ---- speech: consonant shape then vowel shape per syllable, from CC lip morphs; each morph smoothed on its own
     //      (coarticulation: the next vowel starts forming inside the consonant, shapes overlap). Jaw only assists.
