@@ -143,7 +143,7 @@ soon as Sherpa is up; Whisper can still be phoning HuggingFace.
 |---|---|
 | Idle wake (**Hey Arelis**) | faster-whisper until `models/wake/hey_arelis.onnx` exists, then openwakeword running on that ONNX. Whatever's left in the same audio clip becomes the first turn. |
 | Voice activity detection | Silero VAD |
-| End of turn | Smart Turn v3, after a short pause, with a 1400 ms silence ceiling (`voice.conversation.end_silence_ms`) even if it thinks you are still mid-thought. A fixed silence window if that ONNX file is missing. Raise the ceiling in config if you pause longer. |
+| End of turn | Smart Turn v3, after a short pause, with a `500 ms` default `wake_silence` window and a 1400 ms silence ceiling (`voice.conversation.end_silence_ms`) even if it thinks you are still mid-thought. A fixed silence window if that ONNX file is missing. Raise the ceiling in config if you pause longer. |
 | Conversation + dictation (Ctrl+M) | faster-whisper by default (`voice.stt.engine: whisper`). Set `engine: parakeet` to use NVIDIA Parakeet TDT 0.6B v3 (int8, CPU via sherpa-onnx) on the finished clip. `backend: sherpa` still selects the live Kroko Zipformer ear. |
 | Speech output | Kokoro-82M (`af_heart` voice): the first clause of a reply can start before the first sentence has finished generating. Later sentences stay whole, and neighboring ones can share a clip. A short leftover after the opening is held so she does not say four words and stall. Falls back to Piper Jenny if Kokoro can't run |
 

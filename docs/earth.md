@@ -33,7 +33,7 @@ Every layer is opt-in or toggleable from the Earth Telemetry panel. What appears
 | **Maritime Vessels** | AISStream / Digitraffic / BarentsWatch (`v2_maritime.py`) | Keyed feeds read from gitignored `data/secrets.yaml` |
 | **Internet & RF Infra** | Global IXPs, submarine cables, SatNOGS (`v2_internet.py`, `v2_intel.py`) | Core infrastructure hubs & ground stations |
 | **Clouds & Weather Radar** | RainViewer radar tiles (`tilecache.rainviewer.com`) | Toggleable overlay |
-| **Watch Zones & DVR** | `v2_intel.py`, `v2_dvr.py` | Custom geographic watch rings, timeline rewind/scrub, and MP4 capture |
+| **Watch Zones & DVR** | `v2_intel.py`, `v2_dvr.py` | Custom geographic watch rings, timeline rewind/scrub (scrubbing from Live mode auto-enters the latest DVR session cleanly), and MP4 capture |
 
 ## Legal & Freshness Principles
 

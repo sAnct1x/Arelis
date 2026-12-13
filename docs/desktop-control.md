@@ -16,7 +16,9 @@ is not a desktop drive.
 `read`, `click`, `type`, `press`, `hotkey`, `scroll`, `screenshot`,
 `wait`.
 
-- `open(target=notepad)` launches or focuses. Aliases: notepad,
+- `open(target=notepad)` launches or focuses (and opens a fresh blank tab
+  with `Ctrl+N` if focusing an existing named document window in Windows 11
+  Notepad). Aliases: notepad,
   calculator, explorer, paint, snipping tool, vs code, word, excel,
   powerpoint, onenote, outlook, acrobat, kindle, spotify, discord,
   steam, obs, vlc. Start Menu titles work too. A raw `.exe` path is
@@ -46,8 +48,9 @@ is not a desktop drive.
   and refreshes stale control refs automatically. `x,y` only after
   `screenshot` then `vision` this turn. The PNG is a look still:
   deleted after she reads it, unless you asked to save it.
-- `type` into the focused field. Password / PIN / OTP pause on the
-  **Arelis Desk** Drive strip (`your turn: sign in`) and wait for **Go**.
+- `type` into the focused field (with per-character UTF-16 surrogate-safe
+  pacing so Windows 11 Notepad does not drop characters). Password / PIN / OTP
+  pause on the **Arelis Desk** Drive strip (`your turn: sign in`) and wait for **Go**.
 - Checkout / Pay / Empty Recycle Bin / Uninstall / Format stop.
   UAC Yes is refused.
 

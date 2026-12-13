@@ -1,9 +1,14 @@
 # The 3D avatar
 
-Arelis shows her as a full-body 3D figure drawn with three.js inside the app. The
-scene runs from files that ship with Arelis. Nothing is loaded from the internet.
+Arelis renders by default as a bundled full-body Qt Quick 3D figure (`Ellah_aether.qml` in
+`arelis/assets/qq3d`, with skeleton-locked veil shaders, a grounded idle stance in
+`Mixer.qml`, and a precomputed pipeline cache so startup never stalls on shader linking).
+Nothing is loaded from the internet.
 
-## Where the model file goes
+When `ARELIS_AVATAR_ENGINE=web` is set as an explicit fallback, the legacy three.js scene
+loads `ellah.glb` and `ellah-anim.glb` from the folder below.
+
+## Where custom `.glb` model files go (legacy `web` engine)
 
 The model is not part of the download. Put it here:
 

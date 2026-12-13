@@ -10,6 +10,9 @@ Sentinel runs research and inspection jobs and displays their activity as a 3D M
 - Sanitizers inspect content, redact recognized credentials and quarantine detected hostile payloads. These checks are bounded heuristics, not a guarantee against all prompt injection.
 - Wardens inspect host sockets and provide application admission/egress checks. Stored peer bans apply where a caller actually uses the policy. Sentinel does not install host firewall rules.
 - Tripwires compare registered file baselines and report changes. Detection does not prevent writes. Runtime source rollback has been disabled.
+- Stalkers inspect local process trees and host resource telemetry for heuristic anomaly checks without killing external OS processes.
+- Cryptarchs verify artifact/receipt hashes and audit signed warrants across swarm operations.
+- Interceptors run bounded AST inspection (`ast:parse`, `ast:audit_syntax`, `ast:detect_banned_calls`) for code/script inspection missions.
 
 ## Overseer
 
@@ -19,4 +22,4 @@ The emergency stop cancels tracked asyncio tasks and closes registered network c
 
 Existing bridge command names remain for compatibility; retired demos and self-heal return explicit errors. The legacy threats_neutralized field is retained for old clients but is not used by the Overseer; security_events counts current-process observations/policy events, not kills. Existing historical receipts are preserved and may contain legacy demo output.
 
-Start with `python -m sentinel` or `scripts/run_sentinel.ps1`. Do not launch a host evaluation until the isolated evaluation plan permits it. This change does not establish or certify end-to-end Arelis integration.
+Start standalone with `python -m sentinel` or `scripts/run_sentinel.ps1`. When launched alongside Arelis from a source checkout, View -> Sentinels (`Ctrl+Alt+S` / the orbit mote) opens the Overseer window and Arelis exposes live status and control through `sentinel_status` and `sentinel_command` (see [docs/sentinels.md](../docs/sentinels.md)).

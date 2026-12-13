@@ -2,26 +2,13 @@
 
 ## Unreleased
 
-The first reply after Arelis starts is faster. The startup warm-up now really
-prefills the persona and tool list on the chat server. Before, the chat
-template rejected it, so the first question paid that whole cost (#368).
+Changes since `v0.3.4` (tracked for `0.3.5` under [docs/whats-new.md](docs/whats-new.md)):
 
-Filament is now the main theme and the default for new installs. Sodium and
-night are listed as Sodium (legacy) and Night (legacy) and still fully work.
-A saved choice is kept, and an install that never picked a theme stays on
-sodium. A missing or unknown theme name now opens filament. Filament now wears Arelis's own violet instead of white and gold:
-threads, stars, ring, labels and accents read her colours from the web
-scene's config.js, so she and the room match. The layout is unchanged. Arelis's 3D scene no longer shows a faint box behind her: its
-background dust and glow now fade out in a soft oval, so she blends into
-every room. In sodium and night Arelis's 3D figure is tinted to the room (amber
-on sodium, violet on night); only her colour changes, and the painted face
-still takes over when 3D cannot run. The legacy idle orbit wears her aether
-look in the same colour, with floor rings that ripple outward, and the orb in
-her panel matches it. Ctrl+1 closes her panel on the first press after
-launch. See [docs/idle-orbit.md](docs/idle-orbit.md).
+- **Reality V2 (source checkout)**: Retired the legacy Chromium/CesiumJS globe and offscreen `QOpenGLWidget` Solar lab in favor of a native Qt Quick 3D (Direct3D 11) stack with a `256×128` `EarthSphereGeometry`, Z17 street-level zoom (`0.35 km`), `7×5` parallel tile stitching (Esri Satellite / Dark / Streets), anchored 3D buildings, debounced async search, DVR scrub auto-entry from live mode, and active-Earth CDN Watch allowances ([docs/earth.md](docs/earth.md)).
+- **Launch splash & Quick 3D Avatar**: Added the 60 FPS Harmonic Astrolabe & Keplerian Orrery launch splash and cross-dissolve handoff, grounded lower-body idle stance (`Mixer.qml`), skeleton-locked rolling-smoke veil shaders, embodiment bridge, precomputed QQ3D pipeline cache (removing main-thread stalls), and frameless window top-border resize with bottom-right `WindowSizeGrip` ([docs/avatar.md](docs/avatar.md)).
+- **Built-in image generation**: Added built-in `stable-diffusion.cpp` (Vulkan) + FLUX.2 klein 4B support with non-blocking GPU chat pause/resume and slot save/restore; kept ComfyUI as an optional Settings choice ([docs/image.md](docs/image.md)).
+- **Code sandbox & file tools**: Added sandboxed Python execution via `run_script` (`python` cell) with OS-enforced single-process lockdown (Windows job objects, Linux seccomp-BPF, macOS `sandbox_init`), immediate Allow/Deny retry cards on blocked network or outside file writes, `doc_extract` support for Word/Excel/LaTeX/FITS/HDF5/NetCDF, and formula/chart-capable Excel workbooks via `openpyxl` ([docs/code-sandbox.md](docs/code-sandbox.md)).
+- **Sentinel Overseer**: Added the native Qt Quick 3D Overseer window on its own render thread, pipeline caching, Interpreter/Interceptor AST checks, per-unit Recall/Retask, mission modes (`multi`, `arxiv`, `horizons`, `wikipedia`, `security_audit`), HTTP/1.1 snapshot keep-alive, and clarified warrant receipts ([docs/sentinels.md](docs/sentinels.md)).
+- **Voice, memory, LLM, and desktop hardening**: Added optional `parakeet` TDT v3 STT, headset-only barge-in default, `1400 ms` Smart Turn end ceiling, `500 ms` `wake_silence` default, KV cache prefix preservation across multi-round turns and same-model rewarm, optional `agent.reasoning_effort` (omitted by default and when `think=False`), duplicate-fact consolidation (`MemoryStore.consolidate_duplicate_facts`) and Settings keyboard/screen-reader editing, Win11 Notepad per-character UTF-16 pacing and blank-tab opening, and idle timer/indexer guards ([docs/whats-new.md](docs/whats-new.md)).
 
-Christopher chose llama.cpp as the sole chat engine. The retired local
-server (Ollama) is gone: the provider, the installer, model pull, and the
-settings block. An old config that still sets `llm.provider` to `ollama`,
-or keeps an `ollama:` block, loads as llama.cpp. Those keys are dropped in
-memory. The file on disk is not rewritten.
+Previous release notes live in [docs/releases/v0.3.4.md](docs/releases/v0.3.4.md) and [docs/whats-new.md](docs/whats-new.md).

@@ -156,12 +156,23 @@ recipient should not read, and refuse to finish on a receipt that
 does not serve the goal (a captcha is not a research report). The
 regex layer still picks the first tool; the goal is the unlock.
 
-**Experiment:** `agent.native_tool_calling` (config flag, default `false`)
-disables the regex/intent routing layer for models with strong native
-tool calling. When enabled, skips `detect_intents()` and preflight
-nudges; the model selects tools through native function calling only.
-Safety gates (SMS/email bans, confirm-before-write) stay active. See
+**Native tool calling & prompt hints:** Tool selection comes from the
+model's own native tool calling against the full skinny tool schema array
+and prior tool receipts. `agent.native_tool_calling` (config flag, default
+`false`) toggles parameter hints and nudges when the ask names a tool that
+has not run yet. Safety gates (SMS/email send locks, Allow/Deny confirm
+cards, and exactness/honesty floors) remain active either way. See
 [models.md](models.md) for details.
+
+**KV cache prefix & optional reasoning effort:** Multi-round turns and
+same-model rewarm preserve the KV cache prefix (`arelis/llm/startup.py`),
+and every request keeps the tool schema surface aligned (optional
+embodiment cues sit in the stable prefix). Spoken replies set
+`enable_thinking: false` per request so TTS can start on the first clause.
+Optional `agent.reasoning_effort` (scalar or per-role map in
+`data/config.local.yaml`) forwards `reasoning_effort` to `llama-server`
+only when explicitly configured and `think is not False` (omitted by
+default).
 
 Every launch after the first pins the chat model, then seeds
 the model server's prefix cache (`arelis/llm/startup.py`) with the persona, the
@@ -202,6 +213,7 @@ started.
 | Spatial | `arelis/spatial/` | World engine, grants, hand-tracking takes. Pose input is not a chat turn |
 | Earth | `arelis/earth/` | Native Qt Quick 3D Earth Zone V2 inside Reality: Esri Satellite / Dark / Streets tiles up to Z17, 3D buildings, live orbital/flight/maritime/camera/event feeds, watch zones, and DVR. See [earth.md](earth.md) |
 | Physics | `arelis/physics/` | Reality's solar system: Horizons initial conditions, REBOUND, IAU attitude |
+| Sentinel | `sentinel/` + `arelis/ui/overseer_runtime.py` | Background research/integrity swarm + native Qt Quick 3D Overseer window (`sentinel_host.py`). See [sentinels.md](sentinels.md) |
 | Calendar | `arelis/calendar/` | Google / Outlook OAuth. See [calendar-oauth.md](calendar-oauth.md) |
 | Memory | `arelis/memory/` | SQLite archive plus recall |
 | Config | `arelis/config/default.yaml` | Shipped defaults; overrides live under `data/` |
@@ -247,7 +259,7 @@ you do, you land in the full workbench: chat, composer, and docks.
 | Piece | Job |
 |---|---|
 | Composer | Idle: a centered prompt box. Workbench: a bottom row plus Fast / Research toggle |
-| Title strip | Arelis branding, view menu, settings, window buttons |
+| Title strip | Arelis branding, view menu, settings, window buttons (delegates frameless top-border resize; paired with a bottom-right `WindowSizeGrip`) |
 | Readiness | the model server status and a house indicator. Mail / SMS / calendar only show up here once connected |
 | Chat stage | Empty-session view, the streaming answer, Sources, allow / deny cards. The last finished answer gets a **copy · again** option |
 | Drive strip | Stop / Pause / your-turn controls while her browser or the desk is actively driving |
@@ -307,8 +319,8 @@ connected. Until then, if you ask, she'll just tell you she can't.
 | `transcribe` | Local audio via the already-loaded voice engine. Will not load Whisper mid-turn | No |
 | `pdf` | Merge / split / rotate. Always a new file. No form fill | Yes |
 | `calculator` | Arithmetic | No |
-| `python` | Short numerics cell (math / sympy / numpy). No file or shell access | No |
-| `run_script` | A project `.py` under a workspace root. Not a shell. Not her own tests | Yes (card on sodium, spoken on filament) |
+| `python` | Short numerics cell (`outputs/work/<turn>/` only, openpyxl formatting allowed; OS single-process lockdown, no network or outside writes) | No |
+| `run_script` | Project `.py` under a workspace root (not her own tests), or sandboxed `code=` runs; blocked network/outside writes immediately raise an Allow/Deny retry card. See [code-sandbox.md](code-sandbox.md) | Yes (always for workspace scripts; on network/outside write for `code=`) |
 | `cas` / `units` | Closed forms, conversions, constants | No |
 | `diagnostics` | Her own pytest suite. Source checkout with `tests/` needed | No |
 | `watch` | House watch snapshot: listeners, inbound limits, outbound API volume. Not antivirus, and it does not scan the rest of the PC | No |
@@ -324,7 +336,8 @@ connected. Until then, if you ask, she'll just tell you she can't.
 | `send_sms` / `inbound_sms` | Texting out / listing what's come in | Sending: yes |
 | `agenda` | Calendar. `free` / `busy` answer "when am I free Thursday" | Writes: yes |
 | `weather` / `user_location` | Forecast / where she thinks you are | No |
-| `image` | New picture or img2img restyle, via a local ComfyUI instance | Yes |
+| `sentinel_status` / `sentinel_command` | Inspect Sentinel swarm status/events or deploy/stand down/recall/dispatch research & audit missions. See [sentinels.md](sentinels.md) | Read: no. Control: mutates swarm |
+| `image` | New picture (built-in `stable-diffusion.cpp` + FLUX.2 klein 4B by default on Windows, or optional local ComfyUI) or img2img restyle on ComfyUI | Yes |
 | `image_edit` | Resize, rotate, recolor, overlay an existing file (Pillow) | Yes |
 | `contacts` | People available for texting | Mutates: yes |
 
@@ -342,12 +355,14 @@ to the writes toggle: same Allow card as any other local artifact.
 `external_read` is a session-grant confirm token for a typed
 outside-root file, not a registered tool. The model never sees it.
 
-ComfyUI is a separate app entirely. Arelis never starts it
-automatically at launch. `tools.image.auto_start` ships set to false;
-if you set it to true and point `launch_cwd` at your ComfyUI install,
-the first image request may start it up for you. Until then, asking
-for a picture just reports that it's unavailable, rather than trying
-to launch something that isn't there.
+By default on Windows, `image` runs a built-in Vulkan build of
+`stable-diffusion.cpp` with FLUX.2 klein 4B (`arelis/tools/sdcpp.py`,
+managed through `arelis/tools/gpu_lease.py` so chat cleanly pauses, saves its
+slot, and restores when done). **ComfyUI** remains an optional backend in
+Settings (`tools.image.auto_start` ships set to `false`; if enabled with
+`launch_cwd` set, the first ComfyUI request starts it up). First-time model
+or binary downloads over 50 MB always show an Allow card. See
+[image.md](image.md).
 
 `scrape` reads a URL for her with no window opening at all.
 `browser` moves her own Chrome instance under
@@ -363,10 +378,14 @@ not the webcam. See [desktop-control.md](desktop-control.md).
 
 ## Reality
 
-Reality is a standalone plate in `arelis/spatial/`. The world button,
-filament Reality chip, and spatial grant open it. There is no room
-and no `room_id == physics` gate. Source checkout only. Dormant and
-unshipped: importable, cold-start safe, not a product to improve here.
+Reality is a standalone Qt Quick 3D (Direct3D 11) window built around
+`arelis/ui/reality_host.py`, `arelis/earth/`, `arelis/physics/`, and
+`arelis/spatial/`. The world button, Filament Reality chip, `Ctrl+8`, or
+spatial grant opens it. There is no room and no `room_id == physics` gate.
+Source checkout only (`world_stage_allowed`, omitted from packaged
+installers). Idle UI timers pause cleanly when minimized or hidden to the
+tray (`WindowChrome._tick_atmosphere`, `CaptionHover`) and background indexing
+(`_on_index_tick`) prevents overlapping batch runs.
 
 ## Memory and safety
 

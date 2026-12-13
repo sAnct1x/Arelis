@@ -12,8 +12,9 @@ folder. It cannot use the network, and it cannot change a file
 outside that work folder or a results folder. A write it only builds while
 running is still refused, and nothing is changed there. Programs that need
 the network or a file you named run through `run_script` in the same
-sandbox, so the first attempt is refused and the same code again shows the
-network or file card below.
+sandbox: when a run is stopped on a network or outside-write boundary, Arelis
+immediately raises the Allow/Deny card below and re-runs right away if you
+allow it (or clears the card and records the decline if you deny).
 
 ## What the sandbox is
 
@@ -25,11 +26,11 @@ network or file card below.
   refused; the same code should run through `run_script` so the file card
   can ask first. Writing, deleting, moving or renaming anything outside
   its folder is refused, and nothing is changed there.
-- **No network unless you allow it.** A first run that tries to reach the
-  internet or look up a host name is refused, and nothing is sent. When
-  Arelis tries the same code again, you see a card that names the hosts it
-  tried to reach, or says network access. If you allow it, that run may use
-  the network. If you don't, nothing changes.
+- **No network unless you allow it.** A `run_script` attempt that tries to
+  reach the internet or look up a host name is stopped before anything is sent,
+  and you immediately see an Allow/Deny card naming the hosts or network access
+  requested. If you allow it, the script re-runs right away with network access.
+  If you don't, nothing changes.
 - **No other programs.** It cannot start another program or a shell.
   That still holds if a library such as openpyxl or matplotlib hands the
   cell `os` or `sys`: starting a process, opening a network connection, or
@@ -39,11 +40,11 @@ network or file card below.
 
 ## When the code wants to change your files
 
-The first run is refused at that write and nothing outside the folder
-changes. When Arelis tries the same code again, you see a card titled **Let this code
-change your files**. It lists each path and what the code wants to do to it
-(write, delete or move), and shows the whole code. If you allow it, that run
-may change exactly those paths. Network stays off unless the same card also
+The run is stopped at that outside write before anything outside the folder
+changes, and you immediately see a card titled **Let this code change your files**.
+It lists each path and what the code wants to do to it (write, delete or move),
+and shows the whole code. If you allow it, that run re-executes right away and may
+change exactly those paths. Network stays off unless the same card also
 asked for it, and the caps stay on. If you don't, nothing changes.
 
 Running a script that is already in one of your projects is unchanged: it

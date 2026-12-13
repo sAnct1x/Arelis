@@ -15,11 +15,11 @@ deletes anything.
 - Drive her own browser window (separate from yours)
 - Work in folders you approve
 - Listen and speak (wake word, voice conversations, dictation)
-- Handle images (look at them, edit them, generate with local ComfyUI)
+- Handle images (look at them, edit them, or generate new ones locally with built-in stable-diffusion.cpp and FLUX.2 klein 4B, plus optional ComfyUI)
 - Manage email, texting through your Android phone, and calendar (all opt-in)
 - Run scheduled jobs, set reminders, track facts and tasks
-- Work with documents (PDF, Word, Excel, markdown)
-- Handle math, unit conversions, charts, and code snippets
+- Work with documents (read and convert PDF, Word, Excel, CSV, markdown, LaTeX, FITS, HDF5, and NetCDF, plus formatted Excel workbooks)
+- Handle math, unit conversions, charts, and sandboxed Python code (OS-enforced single-process lockdown, Allow cards for network or outside file writes)
 
 Mail, calendar, and texting stay off until you connect them. Everything
 that writes or sends shows you an approval card first.
@@ -142,6 +142,8 @@ arXiv, Horizons). To add optional features:
 pip install -e ".[voice]"      # talking and listening
 pip install -e ".[browser]"    # her own browser window
 playwright install chromium    # required after installing browser extra
+pip install -e ".[desktop]"    # Windows UI Automation controls
+pip install -e ".[sentinel]"   # Sentinel background swarm metrics
 pip install -e ".[spatial]"    # hand tracking in Reality (source only)
 pip install -e ".[astro]"      # 3D solar system (source only)
 ```
@@ -316,17 +318,26 @@ something behaves oddly on yours, open an issue. Current release is
 | Document | What's in it |
 |---|---|
 | [Overview video](https://youtu.be/TWZqnyHlh4M) | Demo and walkthrough on the [Arelis Lab channel](https://www.youtube.com/@ArelisLab) |
-| [whats-new.md](docs/whats-new.md) | 0.3.4 checkout and installer |
+| [whats-new.md](docs/whats-new.md) | 0.3.4 and upcoming 0.3.5 changes |
 | [jobs.md](docs/jobs.md) | Timed prompts, emailed |
 | [first-run.md](docs/first-run.md) | First open: folder, model download, dropped connection |
 | [models.md](docs/models.md) | Which models, and why |
+| [image.md](docs/image.md) | Built-in local image generation (sd.cpp + FLUX.2 klein 4B) and edits |
+| [code-sandbox.md](docs/code-sandbox.md) | Sandboxed Python code cells and Allow cards |
+| [read-and-convert-files.md](docs/read-and-convert-files.md) | Reading and converting Word, PDF, LaTeX, FITS, HDF5, and NetCDF |
+| [spreadsheets.md](docs/spreadsheets.md) | Live formulas, charts, and safe workbook edits |
+| [memory.md](docs/memory.md) | Durable facts, deduplication, and recall |
+| [chat-history.md](docs/chat-history.md) | Saved transcripts, full-text search, and pin-preserving folding |
 | [status-panel.md](docs/status-panel.md) | What the house status lines mean |
 | [location.md](docs/location.md) | Turning location off |
 | [voice-wake.md](docs/voice-wake.md) | Hey Arelis, talk, dictate |
 | [voice-replies.md](docs/voice-replies.md) | Hearing each spoken sentence once |
 | [voice-weather.md](docs/voice-weather.md) | Weather said out loud |
+| [avatar.md](docs/avatar.md) | Her 3D figure, Quick 3D pipeline, and Filament room |
 | [avatar-full-figure.md](docs/avatar-full-figure.md) | Her figure in Night and Sodium: head to toe, and speaking while a reply streams |
 | [browser-control.md](docs/browser-control.md) | Her browser |
+| [desktop-control.md](docs/desktop-control.md) | Driving your Windows session (open, type, snapshot, click) |
+| [accessibility.md](docs/accessibility.md) | Keyboard navigation and screen reader support |
 | [quit.md](docs/quit.md) | Close vs Quit, her Chrome, and why the window leaves at once |
 | [notify-inbound.md](docs/notify-inbound.md) | Phone app |
 | [calendar-oauth.md](docs/calendar-oauth.md) | Connecting a calendar |
@@ -336,6 +347,8 @@ something behaves oddly on yours, open an issue. Current release is
 | [earth.md](docs/earth.md) | Earth view inside Reality (source checkout) |
 | [sentinels.md](docs/sentinels.md) | Sentinels window: watch the swarm live |
 | [telemetry.md](docs/telemetry.md) | Logs, on your disk |
+| [SECURITY.md](SECURITY.md) | Threat model and private vulnerability reporting |
+| [THIRD_PARTY.md](THIRD_PARTY.md) | Runtime weights, binaries, fonts, and third-party notices |
 | [win-installer/README.md](win-installer/README.md) | Building the installer |
 
 ## Contributing

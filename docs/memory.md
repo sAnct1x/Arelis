@@ -4,7 +4,9 @@ Arelis saves durable facts about you and your work: things such as a preference,
 a project you work on, or a detail you asked her to remember. Each fact keeps
 the date it was first saved and the date it last changed. If she hears the
 same fact again in slightly different words, she updates the existing fact
-instead of adding a second copy.
+instead of adding a second copy, and duplicate active entries can be merged
+cleanly (`MemoryStore.consolidate_duplicate_facts`) without dropping distinct
+facts.
 
 "My finder is a 9x50 right-angle finder" and "Dana's finder is a 9x50 right
 angle finder" count as one fact: the same words in the same order, with only

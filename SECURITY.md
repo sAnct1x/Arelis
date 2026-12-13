@@ -34,8 +34,13 @@ There is no bounty. The thanks is genuine. The budget is not.
 
 In scope: anything that sends your data off the machine without you
 aiming it there, anything that sends mail or a text without you allowing
-it, anything that bypasses the folder permissions you set, and any
-secret or personal detail that has landed in this public repository.
+it, anything that bypasses the folder permissions you set, anything that
+bypasses the `run_script` Python sandbox boundaries (escaping OS
+single-process lockdown or reaching the network or outside paths without
+an Allow card), anything that bypasses phone companion/LAN ingest
+pairing authentication, `tests/test_egress.py` pinned host boundaries,
+or Sentinel loopback/emergency-stop boundaries, and any secret or
+personal detail that has landed in this public repository.
 
 Out of scope, because they are the program working as designed: Arelis
 reading or changing a file inside a folder you granted, SmartScreen
@@ -48,3 +53,10 @@ Fixes land in the latest published release. There is no separate patch
 stream for older installers. Updating is how a fix reaches you. An
 installed copy already asks GitHub once a day whether a newer release
 exists.
+
+## Related security documentation
+
+- Python code sandbox boundaries & OS lockdown: [docs/code-sandbox.md](docs/code-sandbox.md)
+- Core permissions, house watch, and pinned egress guarantees: [docs/architecture.md](docs/architecture.md) and `tests/test_egress.py`
+- Companion LAN pairing & ingest auth: [docs/notify-inbound.md](docs/notify-inbound.md)
+- Sentinel swarm guardrails & emergency stop: [docs/sentinels.md](docs/sentinels.md)

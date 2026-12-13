@@ -26,15 +26,17 @@ system.
 
 ### Dev setup
 
-You'll need Python 3.11+ and [the model server](llama.cpp).
+You'll need Python 3.11+ and `llama-server` (llama.cpp).
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev,voice,browser]"
 # Optional extras:
-# pip install -e ".[spatial]"  # hand tracking in Reality (not in installer)
-# pip install -e ".[astro]"    # 3D solar system (not in installer)
+# pip install -e ".[desktop]"   # Windows UI Automation controls
+# pip install -e ".[sentinel]"  # Sentinel background swarm metrics
+# pip install -e ".[spatial]"   # hand tracking in Reality (not in installer)
+# pip install -e ".[astro]"     # 3D solar system (not in installer)
 playwright install chromium
 git config core.hooksPath .githooks
 ```
@@ -106,7 +108,9 @@ report is genuinely useful.
 ## Pull request guidelines
 
 Open a pull request once your change is tested and passing lint. The PR
-template will guide you through what to include.
+template will guide you through what to include. Keep non-vendored source files
+at or below 1,000–1,200 lines (prefer splitting cohesive modules under 800 lines,
+per `AGENTS.md`).
 
 Ruff is pinned in `pyproject.toml` so a new release won't turn an untouched
 tree red on your unrelated change. The pre-commit hook in `.githooks` runs

@@ -70,7 +70,7 @@ Parakeet TDT 0.6B v3 (int8, CPU); the pack downloads on first use into
 Kokoro-82M (`af_heart`), Piper Jenny as fallback. More in
 [voice-wake.md](voice-wake.md).
 
-Qwen3.5 streams its native thinking one token per SSE frame. The
+Qwen3.6 streams its native thinking one token per SSE frame. The
 thinking dock on screen just joins all of those into one wrapping
 paragraph for you to read. Housekeeping details sit below it rather
 than cluttering the actual thought process. A vision look uses that
@@ -122,7 +122,7 @@ on the same PC.
 | Speculative decoding | Not used on this Windows AMD card |
 | 27B on a 12 GB card | Would require offloading. Gemma 12B already showed that "thinks longer" doesn't mean "smarter" |
 | Whisper large-v3 | Would eat the responsiveness that makes voice feel natural, running on CPU |
-| Thinking off, Fast mode only | Possible, just not wired up. 9B with thinking on is what has been tested day to day |
+| Thinking off, Fast mode only | Spoken turns already disable thinking per request (`enable_thinking: false`); optional `agent.reasoning_effort` configures effort for thinking-enabled turns |
 
 For how the router and vision unloading tie into everything
 else, see [architecture.md](architecture.md).
@@ -142,3 +142,23 @@ To try the hints, add to `data/config.local.yaml`:
 agent:
   native_tool_calling: true
 ```
+
+## Reasoning effort and prefix cache
+
+Multi-round turns and same-model rewarm preserve the KV cache prefix seeded at
+startup so subsequent rounds do not re-prefill the full prompt.
+
+If your GGUF chat template supports `reasoning_effort`, you can configure it
+under `agent.reasoning_effort` in `data/config.local.yaml` as either a scalar
+string (`minimal`, `low`, `medium`, or `high`) or a per-role mapping:
+
+```yaml
+agent:
+  reasoning_effort:
+    fast: low
+    research: high
+```
+
+By default `agent.reasoning_effort` is unset and omitted from requests. Spoken
+replies force `think=False` (`enable_thinking: false`) and also omit
+`reasoning_effort`.
