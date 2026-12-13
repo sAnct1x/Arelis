@@ -1,206 +1,96 @@
 from __future__ import annotations
 
 import html
-import math
-import re
-import time
-from collections.abc import Iterable
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 from PySide6.QtCore import Qt, QTimer, QUrl, QUrlQuery, Signal
-from PySide6.QtGui import (
-    QBrush,
-    QDesktopServices,
-    QGuiApplication,
-    QMouseEvent,
-    QTextCursor,
-    QTextDocument,
-    QTextFormat,
-    QTextTable,
-)
-from PySide6.QtWidgets import (
-    QGraphicsOpacityEffect,
-    QLabel,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtGui import QDesktopServices, QGuiApplication, QMouseEvent, QTextCursor
+from PySide6.QtWidgets import QGraphicsOpacityEffect, QLabel, QVBoxLayout, QWidget
 
-from arelis.attachments import (
-    parse_attachments_from_turn,
-    resolve_staged_path,
-    split_attachments_turn,
-)
+from arelis.attachments import parse_attachments_from_turn, split_attachments_turn
 from arelis.core.document_refs import files_in_turn
-from arelis.local_open import open_local_file, reveal_local_file
-from arelis.ui.attach_bar import ATTACH_TILE
 from arelis.ui.chat_browser import CHART_SCHEME, ChatBrowser
 from arelis.ui.chat_find import ChatFindBar
-from arelis.ui.markdown import _TABLE_RULE, render_markdown
-from arelis.ui.math_images import math_html, prewarm
-from arelis.ui.theme import COLORS, SPACE, color
+from arelis.ui.math_images import prewarm
+from arelis.ui.panels.chat_html import (
+    _ASSISTANT_CLOSE,
+    _BUBBLE_MARK,
+    _acts_html,
+    _assistant_body_html,
+    _assistant_bubble_html,
+    _assistant_label,
+    _assistant_open,
+    _attachment_html,
+    _caret_html,
+    _esc,
+    _ink,
+    _item_inner,
+    _item_kind,
+    _marked_bubble,
+    _notice_html,
+    _row_cells,
+    _run_after,
+    _settled_block_count,
+    _settled_break,
+    _user_bubble_html,
+    wash_message_cells,
+)
+from arelis.ui.panels.chat_stream import (
+    _CARET_GLYPHS,
+    _STREAM_BUDGET,
+    _STREAM_PAINT_MAX_MS,
+    _STREAM_PAINT_MS,
+    _ChatStreamMixin,
+)
+from arelis.ui.panels.chat_thoughts import (
+    _CHEVRON_CLOSED,
+    _CHEVRON_OPEN,
+    _THOUGHT_PAINT_MS,
+    _ChatThoughtsMixin,
+    _Thought,
+    _thought_has_body,
+    _thought_phrase,
+)
+from arelis.ui.theme import COLORS, SPACE
 from arelis.ui.void_idle import OrbitIdle
 
-
-# The assistant bubble is painted through render_markdown. Deltas arm a short
-# timer if one is not already waiting, so a fast stream still paints instead
-# of waiting for a pause. Each paint is one full render of the reply so far.
-# A slow paint raises the interval so it stays under about a quarter of the
-# GUI thread. Finish, a chart that arrives while the bubble is open, and a
-# tool retract all update immediately. The finished paint does not use the
-# streaming image rule. The plate waits for a visible character. Until then
-# the paint is the caret alone.
-def _ink(name: str, fallback: str = "") -> str:
-    return COLORS.get(name) or COLORS.get(fallback) or COLORS["text"]
-
-
-def _assistant_label() -> str:
-    dim = _ink("text_dim")
-    return (
-        '<table width="100%" cellspacing="0" cellpadding="0" style="margin:14px 0 3px 0;">'
-        "<tr>"
-        f'<td style="color:{dim};font-size:11px;letter-spacing:0.08em;">'
-        "arelis</td>"
-        '<td width="18%"></td>'
-        "</tr></table>"
-    )
-
-
-_BUBBLE_MARK = "bubble"
-
-
-def _marked_bubble(fmt) -> bool:
-    name = fmt.property(QTextFormat.Property.AnchorName)
-    if isinstance(name, str):
-        return name == _BUBBLE_MARK
-    if isinstance(name, (list, tuple)):
-        return _BUBBLE_MARK in name
-    return False
-
-
-def wash_message_cells(document, start: int = 0, end: int | None = None) -> None:
-    """One translucent coat behind each message (only those touching start..end when given).
-
-    A CSS background paints again on every line under the words. ``bgcolor``
-    is a single rectangle and it drops alpha, which is the hard black plate.
-    The cell brush keeps the wash's alpha, so something bright behind the
-    transcript dims and the type stays readable.
-    """
-    wash = color("bubble_wash")
-    want = wash.getRgb()
-
-    hi = document.characterCount() if end is None else end
-
-    def walk(frame) -> None:
-        # childFrames, not the frame iterator: the iterator steps every block of the transcript.
-        for child in frame.childFrames():
-            if not isinstance(child, QTextTable):
-                continue
-            if child.lastPosition() < start or child.firstPosition() > hi:
-                continue
-            for row in range(child.rows()):
-                for col in range(child.columns()):
-                    cell = child.cellAt(row, col)
-                    fmt = cell.format()
-                    if not _marked_bubble(fmt):
-                        continue
-                    if fmt.background().color().getRgb() != want:
-                        fmt.setBackground(QBrush(wash))
-                        cell.setFormat(fmt)
-            walk(child)
-
-    walk(document.rootFrame())
-
-
-def _assistant_open() -> str:
-    """Open the assistant message.
-
-    A table cell is one block, so the answer stays a column instead of a
-    full-width bar. The cell is marked and left unfilled here; the wash is
-    a brush applied once, because a CSS background paints per line and
-    ``bgcolor`` cannot carry alpha.
-    """
-    pad = SPACE["gap"]
-    inset = SPACE["inset"]
-    return (
-        '<table width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 8px 0;">'
-        "<tr>"
-        f'<td id="{_BUBBLE_MARK}" valign="top" width="82%" '
-        f'style="color:{_ink("text")};">'
-        f'<div style="padding:{pad}px {inset}px;">'
-    )
-
-
-_ASSISTANT_CLOSE = '</div></td><td width="18%"></td></tr></table>'
-
-
-def _acts_html() -> str:
-    dim = _ink("text_dim")
-    pad = SPACE["gap"]
-    inset = SPACE["inset"]
-    return (
-        '<table width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 12px 0;">'
-        "<tr>"
-        f'<td valign="top" width="82%" style="color:{dim};font-size:11px;'
-        f'letter-spacing:0.04em;">'
-        f'<div style="padding:0 {inset}px 0 {pad}px;">'
-        f'<a href="arelis-act://copy" style="color:{dim};text-decoration:none;">'
-        f"copy</a>"
-        f'<span style="color:{dim};"> · </span>'
-        f'<a href="arelis-act://again" style="color:{dim};text-decoration:none;">'
-        f"again</a>"
-        f'<span style="color:{dim};"> · </span>'
-        f'<a href="arelis-act://export" style="color:{dim};text-decoration:none;">'
-        f"export conversation</a>"
-        f'</div></td><td width="18%"></td></tr></table>'
-    )
-
-
-_CARET_GLYPHS = {"▍", "|", "▌"}
-# Floor for the stream timer. A burst paints at most about 20 times a second.
-# A slow full paint raises the interval so one paint stays under a quarter of the thread.
-_STREAM_PAINT_MS = 50
-_STREAM_BUDGET = 0.25
-_STREAM_PAINT_MAX_MS = 2000
-_THOUGHT_PAINT_MS = 80
-_CHEVRON_CLOSED = ">"
-_CHEVRON_OPEN = "v"
-
-
-def _thought_has_body(thought) -> bool:
-    """True when the block holds reasoning, not just the timer."""
-    if any(line.strip() for line in thought.lines):
-        return True
-    return bool(thought.stream.strip())
-
-
-def _thought_phrase(seconds: float, done: bool) -> str:
-    whole = int(seconds)
-    if whole < 0:
-        whole = 0
-    if whole >= 60:
-        body = f"{whole // 60}m {whole % 60}s"
-    else:
-        body = f"{whole}s"
-    if done:
-        return f"Thought for {body}"
-    return f"Thinking for {body}"
-
-
-@dataclass
-class _Thought:
-    id: str
-    lines: list[str] = field(default_factory=list)
-    stream: str = ""
-    started: float = 0.0
-    sealed_at: float | None = None
-    open: bool = False
-    start: int | None = None
-    end: int | None = None
-    live: bool = True
-    painted: str = ""
+__all__ = [
+    "_ASSISTANT_CLOSE",
+    "_BUBBLE_MARK",
+    "_CARET_GLYPHS",
+    "_CHEVRON_CLOSED",
+    "_CHEVRON_OPEN",
+    "_STREAM_BUDGET",
+    "_STREAM_PAINT_MAX_MS",
+    "_STREAM_PAINT_MS",
+    "_THOUGHT_PAINT_MS",
+    "ChatPanel",
+    "ChatProgress",
+    "_Thought",
+    "_acts_html",
+    "_assistant_body_html",
+    "_assistant_bubble_html",
+    "_assistant_label",
+    "_assistant_open",
+    "_attachment_html",
+    "_caret_html",
+    "_esc",
+    "_ink",
+    "_item_inner",
+    "_item_kind",
+    "_marked_bubble",
+    "_notice_html",
+    "_row_cells",
+    "_run_after",
+    "_settled_block_count",
+    "_settled_break",
+    "_thought_has_body",
+    "_thought_phrase",
+    "_user_bubble_html",
+    "wash_message_cells",
+]
 
 
 class ChatProgress(QLabel):
@@ -228,7 +118,7 @@ class ChatProgress(QLabel):
         super().mousePressEvent(event)
 
 
-class ChatPanel(QWidget):
+class ChatPanel(_ChatThoughtsMixin, _ChatStreamMixin, QWidget):
     """Message surface. When embedded=True, lives inside ConversationStage glass.
 
     Assistant messages are written twice, and both times go through the same
@@ -474,68 +364,6 @@ class ChatPanel(QWidget):
         if self._has_messages:
             self._show_transcript()
 
-    def mark_turn(self, busy: bool) -> None:
-        self._turn_busy = bool(busy)
-        if busy:
-            self._ensure_thought()
-            if not self._thought_timer.isActive():
-                self._thought_timer.start()
-            return
-        self._thought_paint.stop()
-        self._seal_live_thought()
-        live = self._live_thought()
-        if live is not None:
-            live.live = False
-        self._thought_timer.stop()
-
-    def add_thought_line(self, text: str, *, keep_internal: bool = False) -> None:
-        line = (text or "").strip()
-        if not line:
-            return
-        from arelis.ui.panels.thinking import internal_status
-
-        if internal_status(line) and not keep_internal:
-            return
-        self._thought_paint.stop()
-        thought = self._ensure_thought()
-        if thought.lines and thought.lines[-1] == line:
-            return
-        thought.lines.append(line)
-        self._repaint_thought(thought)
-
-    def set_expand_thinking_default(self, on: bool) -> None:
-        self._expand_thinking_default = bool(on)
-
-    def extend_thought(self, chunk: str) -> None:
-        if not chunk:
-            return
-        thought = self._ensure_thought()
-        thought.stream += chunk
-        if not thought.open:
-            return
-        if not self._thought_paint.isActive():
-            self._thought_paint.start()
-
-    def _flush_thought_paint(self) -> None:
-        self._thought_paint.stop()
-        thought = self._live_thought()
-        if thought is not None:
-            self._repaint_thought(thought)
-
-    def seal_thought(self) -> None:
-        self._seal_live_thought()
-
-    def expand_thinking(self) -> None:
-        thought = self._live_thought()
-        if thought is None and self._thoughts:
-            thought = self._thoughts[-1]
-        if thought is None:
-            return
-        if not thought.open:
-            thought.open = True
-            self._repaint_thought(thought)
-        self._scroll_to_thought(thought)
-
     def show_idle_note(self, text: str) -> None:
         if self._progress_from_turn and self.progress.isVisible():
             return
@@ -547,50 +375,6 @@ class ChatPanel(QWidget):
         if self._progress_from_turn:
             return
         self.empty.set_phone_note("")
-
-    def _live_thought(self) -> _Thought | None:
-        for thought in reversed(self._thoughts):
-            if thought.live:
-                return thought
-        return None
-
-    def _ensure_thought(self) -> _Thought:
-        live = self._live_thought()
-        if live is not None:
-            return live
-        thought = _Thought(
-            id=uuid4().hex,
-            started=time.monotonic(),
-            open=self._expand_thinking_default,
-        )
-        self._thoughts.append(thought)
-        self._place_thought(thought)
-        if self._turn_busy:
-            self._thought_timer.start()
-        return thought
-
-    def _seal_live_thought(self) -> None:
-        self._thought_paint.stop()
-        thought = self._live_thought()
-        if thought is None or thought.sealed_at is not None:
-            return
-        # The timer can sit on screen while a turn is open. Sealing that
-        # empty block is what left "Thought for 0s" after a quiet reply.
-        if not _thought_has_body(thought):
-            self._discard_empty_thought(thought)
-            return
-        thought.sealed_at = time.monotonic()
-        self._repaint_thought(thought)
-
-    def _discard_empty_thought(self, thought: _Thought) -> None:
-        self._thought_paint.stop()
-        self._detach_thought(thought)
-        if thought in self._thoughts:
-            self._thoughts.remove(thought)
-        thought.live = False
-        if self._live_thought() is None:
-            self._thought_timer.stop()
-        self._restore_idle_if_blank()
 
     def _restore_idle_if_blank(self) -> None:
         if self._stream_open or self._thoughts:
@@ -604,101 +388,10 @@ class ChatPanel(QWidget):
         self.view.hide()
         self.empty.show()
 
-    def _tick_thought(self) -> None:
-        thought = self._live_thought()
-        if thought is None or thought.sealed_at is not None or not self._turn_busy:
-            self._thought_timer.stop()
-            return
-        self._thought_paint.stop()
-        self._repaint_thought(thought)
-
-    def _thought_html(self, thought: _Thought) -> str:
-        dim = _ink("text_dim")
-        rule = _ink("hairline_mid", "text_dim")
-        now = thought.sealed_at if thought.sealed_at is not None else time.monotonic()
-        phrase = _thought_phrase(now - thought.started, thought.sealed_at is not None)
-        chevron = _CHEVRON_OPEN if thought.open else _CHEVRON_CLOSED
-        href = f"arelis-act://thought/{thought.id}"
-        head = (
-            f'<div style="margin:2px 18% 4px 2px;">'
-            f'<a href="{href}" style="color:{dim};text-decoration:none;font-size:12px;">'
-            f"{chevron} {_esc(phrase)}</a></div>"
-        )
-        if not thought.open:
-            return head
-        parts = [_esc(line) for line in thought.lines]
-        if thought.stream:
-            parts.append(_esc(thought.stream))
-        body = "<br>".join(parts)
-        return (
-            head
-            + '<table width="82%" cellspacing="0" cellpadding="0" style="margin:0 0 8px 10px;">'
-            + "<tr>"
-            + f'<td width="3" style="background-color:{rule};">&nbsp;</td>'
-            + f'<td style="color:{dim};font-size:12px;padding:2px 8px;">{body}</td>'
-            + "</tr></table>"
-        )
-
-    def _place_thought(self, thought: _Thought) -> None:
-        self._ensure_view()
-        if self._stream_open and self._anchor is not None:
-            pos = self._anchor
-        else:
-            pos = self._end_position()
-        html = self._thought_html(thought)
-        end = self._insert_html(pos, html)
-        thought.start = pos
-        thought.end = end
-        thought.painted = html
-        self._bump_after(pos, end - pos, skip=thought)
-
-    def _repaint_thought(self, thought: _Thought) -> None:
-        html = self._thought_html(thought)
-        if thought.start is not None and html == thought.painted:
-            return
-        if thought.start is None:
-            self._place_thought(thought)
-            return
-        bar = self.view.verticalScrollBar()
-        follow = self._near_bottom()
-        parked = bar.value()
-        self._follow_bottom = follow
-        start = thought.start
-        old_end = thought.end if thought.end is not None else start
-        cursor = QTextCursor(self.view.document())
-        cursor.beginEditBlock()
-        cursor.setPosition(min(start, self._end_position()))
-        cursor.setPosition(min(old_end, self._end_position()), QTextCursor.MoveMode.KeepAnchor)
-        cursor.removeSelectedText()
-        cursor.insertHtml(html)
-        new_end = cursor.position()
-        cursor.endEditBlock()
-        thought.end = new_end
-        thought.painted = html
-        self._bump_after(old_end, new_end - old_end, skip=thought)
-        if follow:
-            self._pin_to_bottom()
-        else:
-            self._pin_to(parked)
-
-    def _detach_thought(self, thought: _Thought) -> None:
-        if thought.start is None or thought.end is None:
-            return
-        start = thought.start
-        end = thought.end
-        cursor = self.view.textCursor()
-        cursor.setPosition(min(start, self._end_position()))
-        cursor.setPosition(min(end, self._end_position()), QTextCursor.MoveMode.KeepAnchor)
-        cursor.removeSelectedText()
-        self._bump_after(end, start - end, skip=thought)
-        thought.start = None
-        thought.end = None
-        thought.painted = ""
-
-    def _insert_html(self, pos: int, html: str) -> int:
+    def _insert_html(self, pos: int, html_text: str) -> int:
         cursor = self.view.textCursor()
         cursor.setPosition(min(pos, self._end_position()))
-        cursor.insertHtml(html)
+        cursor.insertHtml(html_text)
         return cursor.position()
 
     def _bump_after(self, pos: int, delta: int, skip: _Thought | None = None) -> None:
@@ -717,24 +410,6 @@ class ChatPanel(QWidget):
                 item.start += delta
             if item.end is not None and item.end >= pos:
                 item.end += delta
-
-    def _scroll_to_thought(self, thought: _Thought) -> None:
-        if thought.start is None:
-            return
-        cursor = self.view.textCursor()
-        cursor.setPosition(min(thought.start, self._end_position()))
-        self.view.setTextCursor(cursor)
-        self.view.ensureCursorVisible()
-
-    def toggle_thought(self, thought_id: str) -> None:
-        for thought in self._thoughts:
-            if thought.id == thought_id:
-                thought.open = not thought.open
-                self._expand_thinking_default = thought.open
-                if thought is self._live_thought():
-                    self._thought_paint.stop()
-                self._repaint_thought(thought)
-                return
 
     def _drop_dangling_label(self) -> None:
         if self._label_at is None:
@@ -786,186 +461,6 @@ class ChatPanel(QWidget):
         self.view.append(_user_bubble_html(text, attachments=attachments))
         self._fade_new_message(origin)
         self._scroll(follow=follow)
-
-    def begin_assistant(self) -> None:
-        follow = self._near_bottom()
-        self._close_stream()
-        self._thought_paint.stop()
-        self._strip_last_acts()
-        self._ensure_view()
-        live = self._live_thought()
-        if live is not None and live.start is not None:
-            self._detach_thought(live)
-        self._label_at = self._end_position()
-        self.view.append(_assistant_label())
-        if live is not None and _thought_has_body(live):
-            self._place_thought(live)
-        self._anchor = self._end_position()
-        self._settled = None
-        self._stream_text = []
-        self._last_assistant_body = None
-        self._stream_open = True
-        self._caret_on = False
-        self._stream_paint.setInterval(_STREAM_PAINT_MS)
-        self._repaint_stream(follow=follow)
-
-    def append_delta(self, text: str) -> None:
-        if not self._stream_open:
-            self.begin_assistant()
-        self._seal_live_thought()
-        self._stream_text.append(text)
-        self._schedule_stream_paint()
-
-    def _schedule_stream_paint(self) -> None:
-        """Arm the short timer unless one is already waiting.
-
-        ``start`` on a running single-shot timer resets the countdown.
-        Tokens faster than the interval would then never paint, and the
-        caret would sit still until the stream paused. Leaving the
-        running timer alone caps the rate at one paint per interval.
-        """
-        if not self._stream_paint.isActive():
-            self._stream_paint.start()
-
-    def _cancel_stream_paint(self) -> None:
-        self._stream_paint.stop()
-
-    def _note_paint_cost(self, seconds: float) -> None:
-        """Lengthen the interval when a full paint would hog the GUI thread.
-
-        The floor stays ``_STREAM_PAINT_MS``. A long reply waits long enough
-        that the paint is under about a quarter of the thread. The next
-        cheaper paint puts the floor back.
-        """
-        need = math.ceil(seconds * 1000 / _STREAM_BUDGET) if seconds > 0 else 0
-        interval = need if need > _STREAM_PAINT_MS else _STREAM_PAINT_MS
-        if interval > _STREAM_PAINT_MAX_MS:
-            interval = _STREAM_PAINT_MAX_MS
-        if self._stream_paint.interval() != interval:
-            self._stream_paint.setInterval(interval)
-
-    def _flush_stream_paint(self) -> None:
-        """Paint the open bubble now.
-
-        Finish writes the authoritative answer itself. A chart that arrives
-        while the bubble is open cannot wait for the timer, or the image
-        mark stays up after the picture is already known.
-        """
-        self._cancel_stream_paint()
-        self._repaint_stream()
-
-    def _repaint_stream(self, *, follow: bool | None = None) -> None:
-        """Repaint the open bubble from the reply so far.
-
-        One full render, the same pass the finished answer uses. The caret
-        rides in that HTML. Scroll follow is sampled here, before the
-        replacement, unless the caller already sampled it. Nothing visible
-        yet means the caret alone: the plate is the cell, and writing it
-        empty is the flash before the words.
-        """
-        if not self._stream_open:
-            return
-        started = time.perf_counter()
-        if follow is None:
-            follow = self._near_bottom()
-        # Latch before the replace. rangeChanged during the rewrite would
-        # otherwise pin a user who already scrolled up.
-        self._follow_bottom = follow
-        parked = None
-        if not follow:
-            parked = self.view.verticalScrollBar().value()
-        self.view.arm_math()
-        body = "".join(self._stream_text)
-        if self._repaint_tail(body):
-            if parked is not None:
-                self._pin_to(parked)
-            self._scroll(follow=follow)
-            self._note_paint_cost(time.perf_counter() - started)
-            return
-        if body.strip():
-            html = _assistant_body_html(
-                body,
-                self._shown_charts,
-                caret=self._caret_on,
-                streaming=True,
-            )
-        else:
-            html = _caret_html() if self._caret_on else ""
-        self._replace_from_anchor(html)
-        self._settle(body)
-        if parked is not None:
-            self._pin_to(parked)
-        self._scroll(follow=follow)
-        self._note_paint_cost(time.perf_counter() - started)
-
-    def finish_assistant(self, text: str | None = None) -> None:
-        """Replace the streamed draft with the rendered answer.
-
-        text is the authoritative final answer from ASSISTANT_DONE. It is
-        preferred over the accumulated deltas because the agent loop may have
-        appended to it after streaming ended, which is how the Sources list
-        gets added.
-        """
-        self._thought_paint.stop()
-        self._cancel_stream_paint()
-        self._stop_caret()
-        body = text or "".join(self._stream_text)
-        if not self._stream_open and not body:
-            self._flush_pending_notices()
-            return
-        # _close_stream may have already finalized the same draft when a spoken
-        # user line arrived between the last delta and ASSISTANT_DONE. Appending
-        # again is what produced arelis → you → arelis with identical answers.
-        if not self._stream_open and self._last_assistant_body == body:
-            self._flush_pending_notices()
-            return
-        follow = self._near_bottom()
-        # A streamed reply is already on screen: fading it in again painted the whole
-        # bubble at strength 0 for a frame at finalize (#520h). Only a reply that arrives
-        # whole is new to the eye.
-        streamed = self._stream_open
-        self.view.arm_math()
-        if not self._stream_open:
-            self._ensure_view()
-            self._label_at = self._end_position()
-            self._anchor = self._end_position()
-        origin = self._anchor if self._anchor is not None else self._end_position()
-        shown = self._shown_charts
-        if not self._stream_open:
-            self._replace_from_anchor(_assistant_bubble_html(body, shown_files=shown))
-        else:
-            self._replace_from_anchor(_assistant_body_html(body, shown))
-        self._label_at = None
-        self._stream_open = False
-        self._stream_text = []
-        self._anchor = None
-        self._settled = None
-        self._last_assistant_body = body
-        self._flush_pending_notices()
-        self._place_last_acts()
-        if not streamed:
-            self._fade_new_message(origin)
-        self._scroll(follow=follow)
-
-    def discard_stream(self) -> None:
-        """Remove the streaming bubble without leaving a trace of it.
-
-        Used when a round that looked like an answer turns out to be a preamble
-        to a tool call. The text is not lost: the agent loop puts it in the
-        thinking dock, which is where reasoning belongs.
-        """
-        self._cancel_stream_paint()
-        self._stop_caret()
-        if not self._stream_open:
-            return
-        self._replace_from_anchor("")
-        self._drop_dangling_label()
-        self._stream_open = False
-        self._stream_text = []
-        self._anchor = None
-        self._settled = None
-        self._flush_pending_notices()
-        self._scroll(follow=True)
 
     def add_system(self, text: str) -> None:
         if self._stream_open:
@@ -1054,6 +549,8 @@ class ChatPanel(QWidget):
         self._scroll(follow=follow)
 
     def _on_anchor(self, url: QUrl) -> None:
+        from arelis.local_open import open_local_file, reveal_local_file
+
         scheme = (url.scheme() or "").lower()
         if scheme in {"http", "https", "mailto"}:
             QDesktopServices.openUrl(url)
@@ -1123,13 +620,12 @@ class ChatPanel(QWidget):
 
     def show_progress(self, text: str = "✦ making a picture…") -> None:
         """Shimmering status gate while a long tool (e.g. Comfy) runs."""
+        from arelis.i18n import tr
         from arelis.ui.status_copy import THINKING_STATUS, WARMING_STATUS
 
         if text in {THINKING_STATUS, WARMING_STATUS}:
             return
         self._ensure_view()
-        from arelis.i18n import tr
-
         self._progress_from_turn = True
         self._idle_note_timer.stop()
         self.progress.setText(tr(text) if text else text)
@@ -1273,228 +769,6 @@ class ChatPanel(QWidget):
         cursor.movePosition(QTextCursor.MoveOperation.End)
         return cursor.position()
 
-    def _replace_from_anchor(self, html: str) -> None:
-        """Delete everything written since the anchor, then optionally re-insert.
-
-        The anchor was taken before QTextEdit.append inserted its paragraph
-        break, so the selection covers that break too and the document is left
-        exactly as it was before the bubble started.
-        """
-        if self._anchor is None:
-            if html:
-                self.view.append(html)
-            return
-        cursor = self.view.textCursor()
-        cursor.setPosition(self._anchor)
-        cursor.movePosition(QTextCursor.MoveOperation.End, QTextCursor.MoveMode.KeepAnchor)
-        cursor.removeSelectedText()
-        self.view.setTextCursor(cursor)
-        if html:
-            self.view.append(html)
-
-    def _stream_cell(self):
-        """The open bubble's answer cell, or None when the document no longer ends in it."""
-        if self._anchor is None:
-            return None
-        cursor = QTextCursor(self.view.document())
-        cursor.movePosition(QTextCursor.MoveOperation.End)
-        cursor.movePosition(QTextCursor.MoveOperation.PreviousBlock)
-        table = cursor.currentTable()
-        if table is None or table.firstPosition() < self._anchor:
-            return None
-        return table.cellAt(0, 0)
-
-    def _repaint_tail(self, body: str) -> bool:
-        """Rewrite only the reply after its last settled block, inside the open cell.
-
-        A full paint re-lays out the whole message and re-washes its cell, so it
-        grows with the reply and holds the GUI thread (and the quick surface's
-        frame) for tens of ms on every paint. Blocks before the last safe break
-        do not change while the reply streams: as each prose break advances, we
-        rewrite only from the prior settled block forward and count only the new
-        settled blocks, leaving earlier blocks untouched. Finish still renders
-        the whole answer.
-        """
-        if self._settled is None or not body.strip():
-            return False
-        done, index, kind, items = self._settled
-        new_done = _settled_break(body)
-        if len(body) < done or new_done < done:
-            return False
-        if new_done == done and kind:
-            return self._extend_run(body, done, index, kind, items)
-        if new_done > done and kind:
-            return False
-        tail_slice = body[done:]
-        if any(_item_kind(line.lstrip()) or "|" in line for line in tail_slice.split("\n")):
-            # insertHtml folds the block before a list into it, and cannot extend a table:
-            # full paints until the break before the run settles it.
-            return False
-        if new_done > done and _run_after(body, new_done) is not None:
-            return False
-        cell = self._stream_cell()
-        block = self._cell_block(index)
-        if cell is None or block is None:
-            return False
-        cursor = QTextCursor(self.view.document())
-        cursor.beginEditBlock()
-        cursor.setPosition(block.position())
-        cursor.setPosition(cell.lastPosition(), QTextCursor.MoveMode.KeepAnchor)
-        cursor.removeSelectedText()
-        html = render_markdown(
-            tail_slice, math=math_html, shown_files=self._shown_charts, streaming=True
-        )
-        if self._caret_on:
-            html += _caret_html()
-        if html:
-            # The cell's ink rides on its td; a bare fragment would come in black.
-            cursor.insertHtml(f'<div style="color:{_ink("text")};">{html}</div>')
-        cursor.endEditBlock()
-        if new_done > done:
-            delta_blocks = _settled_block_count(body[done:new_done], self._shown_charts)
-            new_index = index + delta_blocks
-            if delta_blocks <= 0 or self._cell_block(new_index) is None:
-                self._settled = None
-            else:
-                self._settled = (new_done, new_index, "", 0)
-        return True
-
-    def _cell_block(self, index: int):
-        """The index-th block of the open cell, or None when the cell has fewer."""
-        cell = self._stream_cell()
-        if cell is None:
-            return None
-        block = cell.firstCursorPosition().block()
-        for _ in range(index):
-            block = block.next()
-            if not block.isValid() or block.position() > cell.lastPosition():
-                return None
-        return block
-
-    def _settle(self, body: str) -> None:
-        """After a full paint, note where the settled blocks end in the open cell."""
-        self._settled = None
-        if not body.strip() or self._stream_cell() is None:
-            return
-        done = _settled_break(body)
-        index = _settled_block_count(body[:done], self._shown_charts) if done else 0
-        if done and index <= 0:
-            return
-        run = _run_after(body, done)
-        if run is not None and run[1]:
-            self._settled = (done, index, run[0], len(run[1]))
-            return
-        self._settled = (done, index, "", 0)
-
-    def _extend_run(self, body: str, done: int, index: int, kind: str, items: int) -> bool:
-        """The tail is one list or table: keep its complete items, append the rest.
-
-        New items copy the block and character format of the last complete one,
-        so they draw as the full render would. Anything else (the run ends, a
-        nested item) returns False for a full paint, which settles again.
-        """
-        run = _run_after(body, done)
-        if run is None or run[0] != kind or len(run[1]) < items:
-            return False
-        complete, partial = run[1], run[2]
-        block = self._cell_block(index)
-        cell = self._stream_cell()
-        if block is None or cell is None:
-            return False
-        ink = _ink("text")
-        cursor = QTextCursor(self.view.document())
-        if kind == "table":
-            outer = QTextCursor(block).currentTable()
-            if outer is None or outer.cellAt(0, 0) == cell:
-                block = block.next()
-                outer = QTextCursor(block).currentTable() if block.isValid() else None
-            if outer is None or outer.cellAt(0, 0) == cell or outer.rows() < items + 1:
-                return False
-            rows = complete[items:] + ([partial] if partial.strip() else [])
-            cells = [_row_cells(run[3], r) for r in rows]
-            if any(len(c) != outer.columns() for c in cells):
-                return False
-            cursor.beginEditBlock()
-            if outer.rows() > items + 1:
-                outer.removeRows(items + 1, outer.rows() - items - 1)
-            after = outer.lastPosition() + 1
-            if after < cell.lastPosition():
-                cursor.setPosition(after)
-                cursor.setPosition(cell.lastPosition(), QTextCursor.MoveMode.KeepAnchor)
-                cursor.removeSelectedText()
-            model = [outer.cellAt(items, c).firstCursorPosition() for c in range(outer.columns())]
-            fmts = [(m.blockFormat(), m.charFormat()) for m in model]
-            if cells:
-                outer.appendRows(len(cells))
-            for r, row in enumerate(cells):
-                for c, inner in enumerate(row):
-                    at = outer.cellAt(items + 1 + r, c).firstCursorPosition()
-                    at.setBlockFormat(fmts[c][0])
-                    at.setCharFormat(fmts[c][1])
-                    at.insertHtml(f'<span style="color:{ink};">{inner}</span>')
-            end = outer.cellAt(outer.rows() - 1, outer.columns() - 1).lastCursorPosition()
-        else:
-            lst = block.textList()
-            if lst is None or lst.count() < items:
-                return False
-            lines = complete[items:] + ([partial] if partial.strip() else [])
-            inners = [_item_inner(line) for line in lines]
-            last = lst.item(items - 1)
-            # The list's margin rides on its first item's top and its last item's bottom.
-            bottom = lst.item(lst.count() - 1).blockFormat().bottomMargin()
-            cursor.beginEditBlock()
-            cursor.setPosition(last.position() + last.length() - 1)
-            cursor.setPosition(cell.lastPosition(), QTextCursor.MoveMode.KeepAnchor)
-            cursor.removeSelectedText()
-            fmt, cfmt = last.blockFormat(), QTextCursor(last).charFormat()
-            here = QTextCursor(last)
-            edge = last.blockFormat()
-            edge.setBottomMargin(0 if inners else bottom)
-            here.setBlockFormat(edge)
-            fmt.setTopMargin(0)
-            for n, inner in enumerate(inners):
-                fmt.setBottomMargin(bottom if n == len(inners) - 1 else 0)
-                cursor.insertBlock(fmt, cfmt)
-                cursor.insertHtml(f'<span style="color:{ink};">{inner}</span>')
-            end = cursor
-        if self._caret_on:
-            end.insertHtml(_caret_html())
-        cursor.endEditBlock()
-        self._settled = (done, index, kind, len(complete))
-        return True
-
-    def _stop_caret(self) -> None:
-        self._caret_timer.stop()
-        self._strip_caret()
-        self._caret_on = False
-
-    def _blink_caret(self) -> None:
-        if not self._stream_open:
-            return
-        self._caret_on = not self._caret_on
-        # A delta paint already pending will pick up the caret. Painting
-        # again here would be a second full render in the same breath.
-        if self._stream_paint.isActive():
-            return
-        self._repaint_stream()
-
-    def _strip_caret(self) -> None:
-        cursor = self.view.textCursor()
-        cursor.movePosition(QTextCursor.MoveOperation.End)
-        cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor, 1)
-        if cursor.selectedText() in _CARET_GLYPHS:
-            cursor.removeSelectedText()
-
-    def _close_stream(self) -> None:
-        """Finish an open bubble because something else needs to be written.
-
-        Reached when a new message arrives while a turn is still streaming, so
-        the draft is rendered rather than discarded: it is the best answer there
-        is at that point.
-        """
-        if self._stream_open:
-            self.finish_assistant()
-
     def _near_bottom(self) -> bool:
         """True when the viewport is already following the latest content."""
         if not self.view.isVisible():
@@ -1546,223 +820,3 @@ class ChatPanel(QWidget):
             self.view.verticalScrollBar().setValue(value)
         except RuntimeError:
             pass
-
-
-def _esc(text: str) -> str:
-    return (
-        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
-    )
-
-
-def _attachment_html(item: dict[str, Any]) -> str:
-    """Thumbnail when the staged image is still on disk; otherwise the filename."""
-    name = str(item.get("name") or Path(str(item.get("path") or "")).name or "file")
-    kind = str(item.get("kind") or "")
-    found = resolve_staged_path(str(item.get("path") or ""))
-    if found is None:
-        found = resolve_staged_path(str(item.get("source_path") or ""))
-    if kind == "image" and found is not None:
-        uri = (
-            found.resolve()
-            .as_uri()
-            .replace("&", "&amp;")
-            .replace('"', "&quot;")
-            .replace("<", "&lt;")
-        )
-        return (
-            f'<img src="{uri}" height="{ATTACH_TILE}" '
-            f'style="margin:2px 0 0 4px;vertical-align:middle;" />'
-        )
-    return (
-        f'<span style="margin:2px 0 0 4px;font-size:11px;color:{_ink("text_dim")};">'
-        f"{_esc(name)}</span>"
-    )
-
-
-def _notice_html(text: str) -> str:
-    return (
-        f'<p style="color:{_ink("status_amber", "amber")};'
-        f'font-size:12px;margin:10px 8%;text-align:center;">'
-        f"{_esc(text)}</p>"
-    )
-
-
-def _user_bubble_html(
-    text: str,
-    *,
-    attachments: list[dict[str, Any]] | None = None,
-) -> str:
-    """Right-side user bubble.
-
-    Qt rich text stretches block divs to the full row width, so a left-aligned
-    label+body inside ``margin-left:18%`` reads as a wide empty bar. A 100%
-    table with a right-aligned cell keeps the chip/text packed to the right
-    under the ``you`` label (CSS ``inline-block`` is unreliable here).
-    """
-    body = _esc(text) if text.strip() else ""
-    chips = ""
-    if attachments:
-        parts = [_attachment_html(item) for item in attachments]
-        gap = "6px" if body else "0"
-        chips = f'<div style="margin-top:{gap};" align="right">' + "".join(parts) + "</div>"
-    if not body and not chips:
-        body = "(attachment)"
-    inner = body
-    if body and chips:
-        inner = f"{body}{chips}"
-    elif chips:
-        inner = chips
-    return (
-        '<table width="100%" cellspacing="0" cellpadding="0" style="margin:12px 0 8px 0;">'
-        "<tr>"
-        "<td></td>"
-        '<td align="right" valign="top" style="width:1%;">'
-        # Nested table shrink-wraps; a lone block div still fills the row in Qt.
-        '<table cellspacing="0" cellpadding="0" align="right">'
-        '<tr><td align="right">'
-        f'<div style="color:{_ink("text_dim")};font-size:11px;'
-        f'letter-spacing:0.08em;margin:0 2px 3px 0;" '
-        f'align="right">you</div>'
-        f'<table cellspacing="0" cellpadding="{SPACE["gap"]}" align="right">'
-        "<tr>"
-        f'<td id="{_BUBBLE_MARK}" align="left" '
-        f'style="color:{_ink("text_dim")};text-align:left;">'
-        f"{inner}</td></tr></table>"
-        "</td></tr></table>"
-        "</td></tr></table>"
-    )
-
-
-def _settled_break(body: str) -> int:
-    """Index just past the last blank line that no later text can change.
-
-    Not inside a code fence or a $$ block, not between two items of one loose
-    list, and not before an indent, fence, $$ or raw HTML.
-    """
-    best = 0
-    fence = ""  # the opening run, e.g. "````"; a close needs the same char, at least as long
-    dollars = False
-    pos = 0
-    lines = body.split("\n")
-    for i, line in enumerate(lines[:-1]):
-        pos += len(line) + 1
-        bare = line.strip()
-        run = len(bare) - len(bare.lstrip(bare[:1])) if bare[:1] in "`~" else 0
-        if not fence and run >= 3:
-            fence = bare[:run]
-        elif fence and run >= len(fence) and bare[0] == fence[0] and not bare[run:].strip():
-            fence = ""
-        elif not fence and bare == "$$":
-            dollars = not dollars
-        if fence or dollars or bare or i == 0 or not lines[i - 1].strip():
-            continue
-        nxt = lines[i + 1]
-        if i + 2 >= len(lines) or not nxt.strip():
-            continue
-        prev = lines[i - 1]
-        if _item_kind(nxt.lstrip()) and (prev[:1] in (" ", "\t") or _item_kind(prev.lstrip())):
-            continue  # an item after an item: the same loose list goes on
-        if nxt[:1] in (" ", "\t") or nxt[:1] in "`~$<":
-            continue
-        best = pos
-    return best
-
-
-def _settled_block_count(chunk: str, shown_files: Iterable[str] | None = None) -> int:
-    """Block count produced inside the assistant bubble for a settled markdown slice."""
-    if not chunk.strip():
-        return 0
-    scratch = QTextDocument()
-    scratch.setHtml(_assistant_body_html(chunk, shown_files))
-    table = None
-    block = scratch.begin()
-    while table is None and block.isValid():
-        table = QTextCursor(block).currentTable()
-        block = block.next()
-    if table is None:
-        return 0
-    cell = table.cellAt(0, 0)
-    first = cell.firstCursorPosition().block().blockNumber()
-    return cell.lastCursorPosition().block().blockNumber() - first + 1
-
-
-_ITEM = re.compile(r"^([-*+]|\d{1,9}[.)])\s+\S")
-
-
-def _run_after(body: str, done: int):
-    """(kind, complete lines, partial line, header) when body[done:] is one flat run.
-
-    A top-level list of one kind, or a table, with nothing before or after it.
-    The partial last line is still streaming. None for anything else.
-    """
-    lines = body[done:].split("\n")
-    complete, partial = lines[:-1], lines[-1]
-    if not complete:
-        return None
-    if "|" in complete[0]:
-        if len(complete) < 2 or not _TABLE_RULE.match(complete[1]):
-            return None
-        rows = complete[2:]
-        if not all("|" in r and r.strip() for r in rows) or (partial and "|" not in partial):
-            return None
-        return "table", rows, partial, complete[0] + "\n" + complete[1]
-    kind = _item_kind(complete[0])
-    if not kind or any(_item_kind(line) != kind for line in complete):
-        return None
-    if partial and _item_kind(partial) != kind:
-        return None
-    return kind, complete, partial, ""
-
-
-def _item_kind(line: str) -> str:
-    match = _ITEM.match(line)
-    if match is None:
-        return ""
-    return "ol" if match.group(1)[0].isdigit() else "ul"
-
-
-def _item_inner(line: str) -> str:
-    """One item's inline HTML, as the full render writes it inside its li."""
-    # As a bullet: a lone numbered line can read as prose; the inline HTML is the same.
-    text = "- " + _ITEM.sub(lambda m: m.group(0)[-1], line, count=1)
-    found = re.search(r"<li>(.*)</li>", render_markdown(text, math=math_html, streaming=True), re.S)
-    return found.group(1) if found else html.escape(line)
-
-
-def _row_cells(header: str, row: str) -> list[str]:
-    """One row's cell HTML, as the full render writes it inside each td."""
-    rendered = render_markdown(header + "\n" + row, math=math_html, streaming=True)
-    return re.findall(r"<td[^>]*>(.*?)</td>", rendered, re.S)
-
-
-def _caret_html() -> str:
-    return f'<span id="arelisCaret" style="color:{_ink("accent")};">▍</span>'
-
-
-def _assistant_body_html(
-    body: str,
-    shown_files: Iterable[str] | None = None,
-    *,
-    caret: bool = False,
-    streaming: bool = False,
-) -> str:
-    """The answer cell. Streaming and finish both come through here."""
-    mark = _caret_html() if caret else ""
-    return (
-        _assistant_open()
-        + render_markdown(
-            body,
-            math=math_html,
-            shown_files=shown_files,
-            streaming=streaming,
-        )
-        + mark
-        + _ASSISTANT_CLOSE
-    )
-
-
-def _assistant_bubble_html(
-    body: str,
-    shown_files: Iterable[str] | None = None,
-) -> str:
-    return _assistant_label() + _assistant_body_html(body, shown_files)

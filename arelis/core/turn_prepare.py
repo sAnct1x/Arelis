@@ -753,6 +753,7 @@ async def prepare_turn(
             or looks_like_calendar_create(text)
             or looks_like_calendar_delete(text)
         ),
+        text=text,
     )
     if disconnected:
         await loop._finish(disconnected, [])

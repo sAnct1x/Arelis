@@ -97,3 +97,26 @@ def test_an_empty_engine_falls_through() -> None:
     assert result.ok
     assert wiki.calls == 1
     assert "https://en.wikipedia.org/wiki/K2-18b" in result.output
+
+
+def test_wikipedia_backend_uses_bot_user_agent(monkeypatch) -> None:
+    import json
+    from types import SimpleNamespace
+
+    from arelis.tools.search import WikipediaBackend
+
+    seen_headers: list[dict[str, str]] = []
+
+    async def fake_guarded_get(_client, _url, *, headers=None, **_kwargs):
+        seen_headers.append(dict(headers or {}))
+        return SimpleNamespace(
+            status_code=200,
+            text=json.dumps({"query": {"search": [{"title": "Python", "snippet": "Lang"}]}}),
+            raise_for_status=lambda: None,
+        )
+
+    monkeypatch.setattr("arelis.tools.search.guarded_get", fake_guarded_get)
+    rows = asyncio.run(WikipediaBackend().search("python", limit=3, recency=None))
+    assert rows and rows[0].url == "https://en.wikipedia.org/wiki/Python"
+    assert seen_headers[0]["User-Agent"].startswith("Arelis/")
+    assert "Mozilla" not in seen_headers[0]["User-Agent"]

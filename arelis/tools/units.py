@@ -18,6 +18,32 @@ _MASS_DIM = _UREG.get_dimensionality("kilogram")
 _FORCE_DIM = _UREG.get_dimensionality("newton")
 _MASS_FORCE = "Those units do not convert (mass vs force)."
 _ACTIONS = frozenset({"convert", "constant"})
+_DIMENSION_NAMES = frozenset(
+    {
+        "temperature",
+        "temp",
+        "length",
+        "distance",
+        "mass",
+        "weight",
+        "speed",
+        "velocity",
+        "time",
+        "duration",
+        "area",
+        "volume",
+        "energy",
+        "power",
+        "pressure",
+        "force",
+        "frequency",
+        "angle",
+        "data",
+    }
+)
+_LEADING_DIMENSION_LABEL = re.compile(
+    r"(?i)^(?:" + "|".join(sorted(_DIMENSION_NAMES)) + r")[\s:=]+(?=[-+]?\d)"
+)
 _FRAME_WORDS = ("cmb frame", "rest frame", "comoving", "peculiar velocity")
 # Pint reads "5 ft 8 in" / "6 foot 2" as a product (length²). A height is a sum.
 _HEIGHT = re.compile(
@@ -47,7 +73,10 @@ class UnitsTool:
             },
             "quantity": {
                 "type": "string",
-                "description": "Quantity to convert, e.g. '5 ft 8 in' or '2.7 K'",
+                "description": (
+                    "Number and unit together in one string, e.g. '43 degF', "
+                    "'5 ft 8 in', or '2.7 K' (never a dimension word like 'temperature')"
+                ),
             },
             "to": {
                 "type": "string",
@@ -91,9 +120,16 @@ class UnitsTool:
                 return _convert(*pair)
             return result
         quantity = str(kwargs.get("quantity") or "").strip()
-        if not quantity and kwargs.get("value") is not None:
-            unit_from = str(kwargs.get("from_unit") or kwargs.get("from") or "").strip()
+        if kwargs.get("value") is not None and (
+            not quantity
+            or quantity.lower() in _DIMENSION_NAMES
+            or not re.search(r"\d", quantity)
+        ):
+            unit_from = str(
+                kwargs.get("from_unit") or kwargs.get("from") or kwargs.get("unit") or ""
+            ).strip()
             quantity = f"{kwargs.get('value')} {unit_from}".strip()
+        quantity = _LEADING_DIMENSION_LABEL.sub("", quantity).strip()
         dest = str(kwargs.get("to") or kwargs.get("to_unit") or kwargs.get("target") or "").strip()
         return _convert(quantity, dest)
 
@@ -248,9 +284,12 @@ def _convert(quantity: str, to_unit: str) -> ToolResult:
         src = _UREG.Quantity(src_text)
         out = src.to(dest_text)
     except UndefinedUnitError as exc:
+        hint = ""
+        if qty.lower() in _DIMENSION_NAMES or not re.search(r"\d", qty):
+            hint = " Pass number and unit together in quantity, e.g. quantity='43 degF', to='degC'."
         return ToolResult(
             ok=False,
-            output=f"Unknown unit: {exc}",
+            output=f"Unknown unit: {exc}.{hint}" if hint else f"Unknown unit: {exc}",
             data={"fail_class": "fail:unit", "quantity": qty, "to": dest},
         )
     except DimensionalityError as exc:

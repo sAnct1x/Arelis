@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from arelis import __source_url__, __version__
 from arelis.contacts import web_search_targets_known_contact
 from arelis.core.evidence import classify_search_failure
 from arelis.tools.base import ToolResult
@@ -25,6 +26,7 @@ _BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
+_WIKI_UA = f"Arelis/{__version__} (+{__source_url__}; local research assistant)"
 
 _DDG_URL = "https://html.duckduckgo.com/html/"
 _DDG_LITE_URL = "https://lite.duckduckgo.com/lite/"
@@ -496,7 +498,7 @@ class WikipediaBackend:
             "utf8": "1",
         }
         headers = {
-            "User-Agent": _BROWSER_UA,
+            "User-Agent": _WIKI_UA,
             "Accept": "application/json",
         }
         url = str(httpx.URL(_WIKI_API, params=params))

@@ -571,8 +571,9 @@ class WindowChrome:
         if event.type() == QEvent.Type.LayoutRequest:
             if getattr(self, "_turn_busy", False):
                 return super().event(event)
-            if active_theme() == "filament":
-                self.update(self._filament.dirty_rect(self.rect()))
+            filament = getattr(self, "_filament", None)
+            if active_theme() == "filament" and filament is not None:
+                self.update(filament.dirty_rect(self.rect()))
             else:
                 self.update()
         return super().event(event)

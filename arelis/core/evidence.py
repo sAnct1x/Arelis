@@ -278,6 +278,12 @@ class EvidenceLedger:
             span = str(data.get("path") or output or "")[:300]
             self.add(source="document", kind="document", span=span, ok=ok)
             return
+        if name == "browser":
+            action = str(data.get("action") or args.get("action") or "").strip().lower()
+            if ok and action == "pdf":
+                span = str(data.get("path") or output or "browser pdf")[:300]
+                self.add(source="browser", kind="document", span=span, ok=True)
+            return
         if name == "catalog":
             span = str(data.get("query") or data.get("target") or output or "")[:300]
             self.add(source="catalog", kind="catalog", span=span, ok=ok)

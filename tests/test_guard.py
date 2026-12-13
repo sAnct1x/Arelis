@@ -105,3 +105,16 @@ def test_disabled_watch_admits_everything() -> None:
     assert watch.snapshot().level == "off"
 
 
+def test_horizons_host_allows_solar_system_load_burst(monkeypatch) -> None:
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    watch = Watch()
+    for i in range(36):
+        assert watch.allow_egress("ssd.jpl.nasa.gov"), f"muted at call {i + 1}"
+    # Custom tight per_host_burst (e.g., guard tests) is still respected.
+    tight = Watch()
+    tight.per_host_burst = 2
+    assert tight.allow_egress("ssd.jpl.nasa.gov")
+    assert tight.allow_egress("ssd.jpl.nasa.gov")
+    assert not tight.allow_egress("ssd.jpl.nasa.gov")
+
+

@@ -269,7 +269,10 @@ def test_overseer_inset_fade_scene_list_lod_zoom_and_lifecycle(qt_app, monkeypat
     root = scene.rootObject()
     assert root is not None
     assert root.property("particleBudget") == 520
-    qml = (assets / "OverseerView.qml").read_text()
+    qml = "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in sorted(list(assets.glob("Overseer*.qml")) + list(assets.glob("overseer_*.js")))
+    )
     assert "import QtQuick3D" in qml
     assert "InstanceList" in qml
     assert "CustomMaterial" in qml
@@ -636,7 +639,7 @@ def test_overseer_inset_fade_scene_list_lod_zoom_and_lifecycle(qt_app, monkeypat
     assert "clamp(limpBit, 0.0, 1.0)" in (
         assets / "shaders" / "emissive.vert"
     ).read_text()
-    assert "uTime: root.sceneTime" in qml
+    assert "uTime: owner.sceneTime" in qml
     # Pause the live clock in this fixture only so sceneTime stays put.
     # Production FrameAnimation is left unchanged.
     paused = 0

@@ -45,7 +45,7 @@ def test_front_pairs_reach_per_open_fetch_and_shader_eases_from_instance_data() 
     # Hook arms ease toward the source in the vertex shader, driven by
     # unitTex T3.y (wReach). The view eases that weight when a unit is
     # fetching, instead of rebuilding curve points each frame.
-    qml = (ASSETS / "OverseerView.qml").read_text(encoding="utf-8")
+    qml = (ASSETS / "overseer_tentacles.js").read_text(encoding="utf-8")
     assert 'mode = "reach", tReach = 1' in qml
     assert "s.wReach = easeToward(finiteNum(s.wReach, 0), tReach, dt, 0.9)" in qml
     assert "wReach: finiteNum(extra.wReach, 0)" in qml

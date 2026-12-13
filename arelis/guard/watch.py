@@ -291,6 +291,7 @@ class Watch:
             "data.osmbuildings.org",
         }
     )
+    _HORIZONS_HOSTS = frozenset({"ssd.jpl.nasa.gov"})
 
     def _earth_v2_active(self) -> bool:
         try:
@@ -307,9 +308,16 @@ class Watch:
         return int(self.egress_burst)
 
     def _per_host_burst_now(self, host: str) -> int:
-        """A single 7x5 map tile patch is 35 requests to the tile CDN; don't mute on zoom/pan."""
-        if host.lower() in self._EARTH_TILE_HOSTS and self._earth_v2_active():
+        """A single 7x5 map tile patch is 35 requests to the tile CDN; don't mute on zoom/pan.
+
+        Solar load fetches 34 ephemeris vectors sequentially from JPL Horizons, which
+        exceeds the default per-host burst of 24 without being a runaway loop.
+        """
+        lower = host.lower()
+        if lower in self._EARTH_TILE_HOSTS and self._earth_v2_active():
             return max(int(self.per_host_burst), 600)
+        if lower in self._HORIZONS_HOSTS and self.per_host_burst >= 24:
+            return max(int(self.per_host_burst), 48)
         return int(self.per_host_burst)
 
     def allow_egress(self, host: str) -> bool:

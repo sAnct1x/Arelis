@@ -14,186 +14,65 @@ import email
 import imaplib
 import logging
 import re
-from dataclasses import dataclass
-from datetime import datetime
-from email.header import decode_header, make_header
 from email.message import Message
-from email.utils import parsedate_to_datetime
-from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
-from arelis.mail import MailAccount, reply_address
+from arelis.mail import MailAccount
 from arelis.paths import display_path, outputs_dir
 from arelis.tools.base import ToolResult
-from arelis.tools.html_text import extract_text
+from arelis.tools.inbox_mime import (
+    _INVISIBLE_MAIL,
+    _ISO_DATE,
+    _MONTHS,
+    _NAME_CHARS,
+    _SNIPPET_CHARS,
+    _UID_SPLIT,
+    _UNSAFE_NAME,
+    _WINDOWS_DEVICES,
+    Headers,
+    _as_text,
+    _build_criteria,
+    _clamp,
+    _clean_mail_body,
+    _decode,
+    _explain_imap_error,
+    _format_date,
+    _free_path,
+    _imap_date,
+    _is_attachment,
+    _list_criteria,
+    _list_mailboxes,
+    _mailbox_counts,
+    _parse_mailbox_list_line,
+    _parse_uids,
+    _quote,
+    _quote_original,
+    _reply_subject,
+    _reply_to_address,
+    _special_mailbox,
+    _status_int,
+    _uid_expunge,
+    _uid_move,
+    _uid_store,
+    extract_body,
+    iter_attachments,
+    safe_attachment_name,
+)
+from arelis.tools.inbox_schema import (
+    _ALL_ACTIONS,
+    _FROM_IN_ASK,
+    INBOX_PEEK_ACTIONS,
+    INBOX_READ_ACTIONS,
+    INBOX_WRITE_ACTIONS,
+    _inbox_description,
+    _inbox_schema,
+    draft_inbox_mutate_args,
+    fill_inbox_args,
+    inbox_peek_was_empty,
+)
 from arelis.tools.safety import redact_secrets
 
 log = logging.getLogger(__name__)
-
-_SNIPPET_CHARS = 160
-_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
-_FROM_IN_ASK = re.compile(r"(?i)\bfrom\s+([A-Za-z0-9._%+\-@]+)")
-_UID_SPLIT = re.compile(r"[\s,;]+")
-
-# download is a read *of the mailbox* — BODY.PEEK on a readonly select, same
-# as read. It writes a local file, which policy.py gates as WRITE_LOCAL, but
-# it changes nothing on the server, so an unattended job may call it.
-INBOX_READ_ACTIONS = frozenset(
-    {"list", "search", "read", "summarize", "folders", "download", "reply"}
-)
-# list / search / summarize. After an empty peek, a second call is the
-# "is it still empty?" loop. read and folders are not that loop.
-INBOX_PEEK_ACTIONS = frozenset({"list", "search", "summarize"})
-INBOX_WRITE_ACTIONS = frozenset(
-    {
-        "trash",
-        "delete",
-        "archive",
-        "mark_read",
-        "mark_unread",
-        "move",
-        "create_folder",
-    }
-)
-_ALL_ACTIONS = INBOX_READ_ACTIONS | INBOX_WRITE_ACTIONS
-_MONTHS = (
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)
-
-
-@dataclass(frozen=True)
-class Headers:
-    uid: str
-    sender: str
-    subject: str
-    date: str
-    unread: bool
-
-
-def _inbox_schema(*, mutate: bool) -> dict[str, Any]:
-    actions = [
-        "list",
-        "search",
-        "read",
-        "summarize",
-        "folders",
-        "download",
-        "reply",
-    ]
-    if mutate:
-        actions.extend(
-            [
-                "trash",
-                "delete",
-                "archive",
-                "mark_read",
-                "mark_unread",
-                "move",
-                "create_folder",
-            ]
-        )
-    return {
-        "type": "object",
-        "properties": {
-            "action": {
-                "type": "string",
-                "enum": actions,
-                "description": (
-                    "list / search / read / summarize (peek-only), folders, "
-                    "download to save a message's attached files, "
-                    "reply to build a quoted draft from a message id "
-                    "(does not send, that is send_email + Allow), "
-                    "or with Allow: trash, archive, mark_read, mark_unread, "
-                    "move, create_folder. delete is trash (Gmail Bin)."
-                ),
-            },
-            "id": {
-                "type": "string",
-                "description": (
-                    "Message id from list or search, the digits only, not the "
-                    "[brackets]. Required for read, download, reply, trash, "
-                    "archive, mark_read, mark_unread, move. Comma-separated ok."
-                ),
-            },
-            "body": {
-                "type": "string",
-                "description": (
-                    "For reply: the text you want to send. Required. The "
-                    "original is quoted under it. Nothing is sent until "
-                    "send_email."
-                ),
-            },
-            "name": {
-                "type": "string",
-                "description": (
-                    "For download: one attachment's filename, exactly as read "
-                    "or list reported it. Omit to save all of them."
-                ),
-            },
-            "folder": {
-                "type": "string",
-                "description": "Mailbox or Gmail label, for move or create_folder",
-            },
-            "sender": {
-                "type": "string",
-                "description": "Filter by sender, for search or summarize",
-            },
-            "subject": {
-                "type": "string",
-                "description": "Filter by subject, for search or summarize",
-            },
-            "text": {
-                "type": "string",
-                "description": "Filter by body text, for search or summarize",
-            },
-            "since": {
-                "type": "string",
-                "description": "Only mail on or after this date, as YYYY-MM-DD",
-            },
-            "unread_only": {
-                "type": "boolean",
-                "description": (
-                    "Only unread messages. For list and summarize this defaults "
-                    "to true; set false to see all mail. For search it defaults "
-                    "to false."
-                ),
-            },
-            "limit": {"type": "integer", "description": "How many messages to return"},
-        },
-        "required": ["action"],
-    }
-
-
-def _inbox_description(*, mutate: bool) -> str:
-    head = (
-        "Read and organise the user's email. `list` shows recent unread "
-        "messages by default (pass unread_only=false for everything), `search` "
-        "finds them by sender, subject, or text, `read` opens one by its id, "
-        "`summarize` returns a structured triage (subject/from/date/snippet) "
-        "via BODY.PEEK only, and `folders` lists mailboxes/labels. Looking "
-        "does not mark mail read. `download` saves a message's attached files "
-        "under outputs/mail/ and returns their paths, use it before analyze, "
-        "doc_extract, or vision on something that arrived by mail. "
-        "`reply` peeks one message and returns {to, subject, body} with the "
-        "original quoted, it does not send. Call send_email on that same turn "
-        "with those fields. Do not ask in chat. The Allow card is the permission. "
-        "Delivered mail cannot be edited, send a new message instead."
-    )
-    if not mutate:
-        return (
-            head
-            + " This session cannot change the mailbox (jobs are read-only)."
-        )
-    return (
-        head
-        + " Changes need Allow: `trash` (delete is the same, Gmail Bin, not "
-        "permanent), `archive` (leave Inbox), `mark_read` / `mark_unread`, "
-        "`move` to a folder/label, `create_folder`. Call list or search first "
-        "and pass the id number (digits only; comma-separated is fine). Never "
-        "claim a change without a tool result this turn."
-    )
 
 
 class InboxTool:
@@ -801,476 +680,52 @@ class InboxTool:
         return out
 
 
-def fill_inbox_args(
-    args: dict[str, Any],
-    *,
-    user_text: str = "",
-    last_hits: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
-    """Fill trash/archive/mark/move ids from the last list or search."""
-    out = dict(args)
-    action = str(out.get("action") or "").strip().lower()
-    if action == "delete":
-        out["action"] = "trash"
-        action = "trash"
-    if action not in {
-        "trash",
-        "archive",
-        "mark_read",
-        "mark_unread",
-        "move",
-        "reply",
-    }:
-        return out
-    raw_id = str(out.get("id") or "").strip()
-    if raw_id:
-        parsed = _parse_uids(raw_id)
-        if parsed:
-            out["id"] = ",".join(parsed)
-        return out
-    hits = list(last_hits or [])
-    sender = str(out.get("sender") or "").strip()
-    if not sender:
-        match = _FROM_IN_ASK.search(user_text or "")
-        if match:
-            sender = match.group(1)
-    if sender:
-        needle = sender.lower()
-        filtered = [
-            h
-            for h in hits
-            if needle in str(h.get("from") or "").lower()
-            or needle in str(h.get("sender") or "").lower()
-        ]
-        if filtered:
-            hits = filtered
-    ids = [str(h.get("id") or "").strip() for h in hits if str(h.get("id") or "").strip()]
-    if ids:
-        out["id"] = ",".join(ids[:20])
-    return out
-
-
-def inbox_peek_was_empty(data: object | None) -> bool:
-    """True when list/search/summarize returned no rows."""
-    if not isinstance(data, dict) or "messages" not in data:
-        return False
-    return not data.get("messages")
-
-
-def draft_inbox_mutate_args(
-    user_text: str,
-    last_hits: list[dict[str, Any]] | None = None,
-) -> dict[str, Any]:
-    """trash when last_hits name the mail; otherwise search so the next fill can."""
-    filled = fill_inbox_args(
-        {"action": "trash"},
-        user_text=user_text,
-        last_hits=last_hits,
-    )
-    if str(filled.get("id") or "").strip():
-        return filled
-    match = _FROM_IN_ASK.search(user_text or "")
-    sender = match.group(1) if match else ""
-    if sender:
-        return {"action": "search", "sender": sender}
-    return {"action": "search", "text": " ".join((user_text or "").split())[:80]}
-
-
-# ------------------------------------------------------------------ helpers
-
-
-def _free_path(target: Path) -> Path:
-    """`scan.pdf`, then `scan-2.pdf`. Two files with one name is data loss.
-
-    Mail routinely carries several parts with the same declared name (phone
-    cameras and scanners both do it), and overwriting one with the other while
-    reporting success is the worst of the available outcomes.
-    """
-    if not target.exists():
-        return target
-    stem, suffix = target.stem, target.suffix
-    for n in range(2, 1000):
-        candidate = target.with_name(f"{stem}-{n}{suffix}")
-        if not candidate.exists():
-            return candidate
-    return target.with_name(f"{stem}-{uuid4().hex[:8]}{suffix}")
-
-
-def _is_attachment(part: Message) -> bool:
-    """One definition, used by both the namer and the downloader.
-
-    These were two copies of the same condition for about ten minutes, which
-    is how you end up listing a file you cannot fetch.
-    """
-    disposition = str(part.get("Content-Disposition") or "").lower()
-    return bool(part.get_filename() or "attachment" in disposition)
-
-
-def iter_attachments(message: Message) -> list[tuple[str, bytes]]:
-    """(declared name, decoded bytes) per attached part.
-
-    The name is exactly what the sender wrote, unsanitised, because the caller
-    has to match it against what the user asked for. Run it through
-    `safe_attachment_name` before it goes anywhere near the filesystem.
-    """
-    out: list[tuple[str, bytes]] = []
-    for part in message.walk():
-        if part.is_multipart() or not _is_attachment(part):
-            continue
-        payload = part.get_payload(decode=True)
-        if payload is None:
-            continue
-        out.append((_decode(part.get_filename()) or "", bytes(payload)))
-    return out
-
-
-_UNSAFE_NAME = re.compile(r"[^A-Za-z0-9._-]+")
-# Opening a file called NUL on Windows writes to a device rather than to disk,
-# and this is a Windows-only product.
-_WINDOWS_DEVICES = frozenset(
-    {"con", "prn", "aux", "nul"}
-    | {f"com{n}" for n in range(1, 10)}
-    | {f"lpt{n}" for n in range(1, 10)}
-)
-_NAME_CHARS = 120
-
-
-def safe_attachment_name(raw: str, *, fallback: str) -> str:
-    """Turn a sender-supplied filename into a leaf name that cannot be a path.
-
-    Every attachment name is a string chosen by whoever sent the mail, and it
-    arrives before anyone has decided to trust them.
-    `filename="../../../../.ssh/authorized_keys"` is a valid header, so this
-    treats the value as hostile text and never as a location: directory parts
-    dropped, separators and colons collapsed, leading dots stripped so nothing
-    can come back as `..` or a hidden file, device names defused, length
-    capped.
-    """
-    name = (raw or "").strip().replace("\\", "/")
-    name = name.rsplit("/", 1)[-1]
-    name = _UNSAFE_NAME.sub("_", name).strip("._")
-    if not name:
-        return fallback
-    name = name[:_NAME_CHARS]
-    if name.split(".")[0].lower() in _WINDOWS_DEVICES:
-        name = f"file_{name}"
-    return name or fallback
-
-
-def extract_body(message: Message) -> tuple[str, list[str]]:
-    """Plain text if the sender provided it, otherwise the HTML reduced to text."""
-    text_parts: list[str] = []
-    html_parts: list[str] = []
-    attachments: list[str] = []
-
-    for part in message.walk():
-        if part.is_multipart():
-            continue
-        if _is_attachment(part):
-            attachments.append(_decode(part.get_filename()) or "(unnamed)")
-            continue
-        payload = part.get_payload(decode=True)
-        if not payload:
-            continue
-        charset = part.get_content_charset() or "utf-8"
-        try:
-            text = payload.decode(charset, errors="replace")
-        except LookupError:
-            # A charset Python does not know is common in spam and in very old
-            # mail. Falling back beats dropping the message.
-            text = payload.decode("utf-8", errors="replace")
-        if part.get_content_type() == "text/plain":
-            text_parts.append(text)
-        elif part.get_content_type() == "text/html":
-            html_parts.append(text)
-
-    if text_parts:
-        body = "\n".join(text_parts)
-    elif html_parts:
-        _, body = extract_text("\n".join(html_parts))
-    else:
-        body = ""
-    return _clean_mail_body(body), attachments
-
-
-_INVISIBLE_MAIL = re.compile(
-    r"[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f"
-    r"\u034f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]"
-)
-
-
-def _clean_mail_body(text: str) -> str:
-    """Drop format/invisible sludge (ZWSP, CGJ) and collapse empty-line runs."""
-    raw = _INVISIBLE_MAIL.sub("", text or "")
-    lines: list[str] = []
-    blank = 0
-    for line in raw.splitlines():
-        clipped = line.rstrip()
-        if not clipped.strip():
-            blank += 1
-            if blank <= 1:
-                lines.append("")
-            continue
-        blank = 0
-        lines.append(clipped)
-    return "\n".join(lines).strip()
-
-
-def _list_criteria(action: str, kwargs: dict[str, Any]) -> list[str]:
-    """IMAP SEARCH terms for list/search/summarize.
-
-    list and summarize default to unread-only so a 20k mailbox is not a
-    firehose. Pass unread_only=false for the whole inbox. search stays
-    opt-in for UNSEEN. summarize may also take sender/subject/text/since.
-    """
-    if action == "search":
-        criteria = _build_criteria(kwargs)
-        if bool(kwargs.get("unread_only")):
-            criteria.append("UNSEEN")
-        return criteria
-    if action == "summarize":
-        has_filter = any(
-            str(kwargs.get(k) or "").strip()
-            for k in ("sender", "subject", "text", "since")
-        )
-        if has_filter:
-            criteria = _build_criteria(kwargs)
-        else:
-            criteria = ["ALL"]
-        if "unread_only" in kwargs:
-            unread_only = bool(kwargs.get("unread_only"))
-        else:
-            unread_only = True
-        if unread_only and "UNSEEN" not in criteria:
-            criteria = [*criteria, "UNSEEN"] if criteria != ["ALL"] else ["UNSEEN"]
-        elif not unread_only and criteria == ["ALL"]:
-            pass
-        return criteria
-    if "unread_only" in kwargs:
-        unread_only = bool(kwargs.get("unread_only"))
-    else:
-        unread_only = True
-    return ["UNSEEN"] if unread_only else ["ALL"]
-
-
-def _build_criteria(kwargs: dict[str, Any]) -> list[str]:
-    criteria: list[str] = []
-    for key, field in (("sender", "FROM"), ("subject", "SUBJECT"), ("text", "TEXT")):
-        value = str(kwargs.get(key) or "").strip()
-        if value:
-            criteria.extend([field, _quote(value)])
-    since = _imap_date(str(kwargs.get("since") or "").strip())
-    if since:
-        criteria.extend(["SINCE", since])
-    return criteria or ["ALL"]
-
-
-def _mailbox_counts(conn: imaplib.IMAP4_SSL) -> tuple[int, int]:
-    """(total messages, unread). Best effort; zeros if the server omits STATUS."""
-    try:
-        status, data = conn.status("INBOX", "(MESSAGES UNSEEN)")
-    except (imaplib.IMAP4.error, OSError):
-        return 0, 0
-    if status != "OK" or not data:
-        return 0, 0
-    text = _as_text(data[0])
-    messages = _status_int(text, "MESSAGES")
-    unseen = _status_int(text, "UNSEEN")
-    return messages, unseen
-
-
-def _status_int(text: str, key: str) -> int:
-    match = re.search(rf"{key}\s+(\d+)", text, flags=re.IGNORECASE)
-    if not match:
-        return 0
-    try:
-        return int(match.group(1))
-    except ValueError:
-        return 0
-
-
-def _reply_to_address(message: Message) -> str:
-    """Reply-To if the sender set one, otherwise the From address."""
-    raw = _decode(message.get("Reply-To")) or _decode(message.get("From"))
-    return reply_address(raw)
-
-
-def _reply_subject(subject: str) -> str:
-    text = (subject or "").strip() or "(no subject)"
-    if text.lower().startswith("re:"):
-        return text
-    return f"Re: {text}"
-
-
-def _quote_original(body: str) -> str:
-    """Prefix each original line with `>` so a missing quote is obvious."""
-    lines = (body or "").splitlines() or [""]
-    return "\n".join(f"> {line}" if line else ">" for line in lines)
-
-
-def _parse_uids(raw: str) -> list[str]:
-    # List/search print "[44] subject". The model copies the brackets into id.
-    parts = [p for p in _UID_SPLIT.split((raw or "").strip()) if p]
-    out: list[str] = []
-    for part in parts:
-        digits = "".join(ch for ch in part if ch.isdigit())
-        if digits:
-            out.append(digits)
-        if len(out) >= 20:
-            break
-    return out
-
-
-def _list_mailboxes(conn: imaplib.IMAP4_SSL) -> list[tuple[str, frozenset[str]]]:
-    try:
-        status, data = conn.list()
-    except (imaplib.IMAP4.error, OSError):
-        return []
-    if status != "OK" or not data:
-        return []
-    out: list[tuple[str, frozenset[str]]] = []
-    for raw in data:
-        parsed = _parse_mailbox_list_line(raw)
-        if parsed is not None:
-            out.append(parsed)
-    return out
-
-
-def _parse_mailbox_list_line(raw: Any) -> tuple[str, frozenset[str]] | None:
-    text = _as_text(raw).strip()
-    if not text.startswith("("):
-        return None
-    close = text.find(")")
-    if close < 0:
-        return None
-    flags = frozenset(
-        a.lstrip("\\").lower() for a in text[1:close].split() if a and a != "\\noselect"
-    )
-    rest = text[close + 1 :].strip()
-    if rest.startswith('"'):
-        end = rest.find('"', 1)
-        rest = rest[end + 1 :].strip() if end >= 0 else rest
-    name = rest.strip()
-    if name.startswith('"') and name.endswith('"') and len(name) >= 2:
-        name = name[1:-1]
-    name = name.replace('\\"', '"')
-    if not name:
-        return None
-    return name, flags
-
-
-def _special_mailbox(conn: imaplib.IMAP4_SSL, kind: str) -> str:
-    want = kind.lower()
-    aliases = {
-        "trash": frozenset({"trash"}),
-        "all": frozenset({"all", "allmail"}),
-        "archive": frozenset({"archive"}),
-    }
-    wanted = aliases.get(want, frozenset({want}))
-    for name, flags in _list_mailboxes(conn):
-        lowered = {f.replace("\\", "") for f in flags}
-        if lowered & wanted:
-            return name
-        leaf = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
-        if want == "trash" and leaf in {"trash", "bin"}:
-            return name
-        if want == "all" and leaf in {"all mail", "allmail"}:
-            return name
-    return ""
-
-
-def _uid_store(conn: imaplib.IMAP4_SSL, uids: str, op: str, flags: str) -> None:
-    status, data = conn.uid("STORE", uids, op, flags)
-    if status != "OK":
-        detail = _as_text(data[0] if data else status)
-        raise imaplib.IMAP4.error(f"STORE failed: {detail}")
-
-
-def _uid_expunge(conn: imaplib.IMAP4_SSL, uids: str) -> None:
-    try:
-        status, _ = conn.uid("EXPUNGE", uids)
-        if status == "OK":
-            return
-    except (imaplib.IMAP4.error, TypeError, AttributeError):
-        pass
-    conn.expunge()
-
-
-def _uid_move(conn: imaplib.IMAP4_SSL, uids: str, dest: str) -> None:
-    quoted = _quote(dest)
-    try:
-        status, data = conn.uid("MOVE", uids, quoted)
-    except (imaplib.IMAP4.error, TypeError, AttributeError):
-        status, data = "NO", []
-    if status == "OK":
-        return
-    status, data = conn.uid("COPY", uids, quoted)
-    if status != "OK":
-        detail = _as_text(data[0] if data else status)
-        raise imaplib.IMAP4.error(f"Could not copy to {dest}: {detail}")
-    _uid_store(conn, uids, "+FLAGS", r"(\Deleted)")
-    _uid_expunge(conn, uids)
-
-
-def _quote(value: str) -> str:
-    """IMAP quoted string. Backslash and quote are the only specials."""
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
-
-
-def _imap_date(value: str) -> str:
-    """IMAP wants 06-Aug-2026, everyone else writes 2026-08-06."""
-    match = _ISO_DATE.match(value)
-    if not match:
-        return ""
-    year, month, day = (int(g) for g in match.groups())
-    if not 1 <= month <= 12:
-        return ""
-    return f"{day:02d}-{_MONTHS[month - 1]}-{year}"
-
-
-def _clamp(raw: Any, default: int) -> int:
-    try:
-        value = int(raw)
-    except (TypeError, ValueError):
-        return default
-    return max(1, min(default, value))
-
-
-def _decode(raw: Any) -> str:
-    """Undo RFC 2047 header encoding, the =?utf-8?B?...?= form."""
-    if not raw:
-        return ""
-    try:
-        return str(make_header(decode_header(str(raw)))).strip()
-    except (UnicodeDecodeError, LookupError, ValueError):
-        return str(raw).strip()
-
-
-def _format_date(raw: Any) -> str:
-    if not raw:
-        return "(no date)"
-    try:
-        parsed = parsedate_to_datetime(str(raw))
-    except (TypeError, ValueError):
-        return str(raw)
-    if not isinstance(parsed, datetime):
-        return str(raw)
-    return parsed.strftime("%Y-%m-%d %H:%M")
-
-
-def _as_text(raw: Any) -> str:
-    if isinstance(raw, bytes | bytearray):
-        return bytes(raw).decode("utf-8", errors="replace")
-    return str(raw or "")
-
-
-def _explain_imap_error(exc: Exception) -> str:
-    text = str(exc)
-    if "AUTHENTICATIONFAILED" in text.upper() or "Invalid credentials" in text:
-        return (
-            "Gmail rejected the login. It needs an app password rather than "
-            "your normal password, and IMAP must be enabled in Gmail settings "
-            "under Forwarding and POP/IMAP."
-        )
-    return f"Mailbox error: {text}"
+__all__ = [
+    "INBOX_PEEK_ACTIONS",
+    "INBOX_READ_ACTIONS",
+    "INBOX_WRITE_ACTIONS",
+    "_ALL_ACTIONS",
+    "_FROM_IN_ASK",
+    "_INVISIBLE_MAIL",
+    "_ISO_DATE",
+    "_MONTHS",
+    "_NAME_CHARS",
+    "_SNIPPET_CHARS",
+    "_UID_SPLIT",
+    "_UNSAFE_NAME",
+    "_WINDOWS_DEVICES",
+    "Headers",
+    "InboxTool",
+    "_as_text",
+    "_build_criteria",
+    "_clamp",
+    "_clean_mail_body",
+    "_decode",
+    "_explain_imap_error",
+    "_format_date",
+    "_free_path",
+    "_imap_date",
+    "_inbox_description",
+    "_inbox_schema",
+    "_is_attachment",
+    "_list_criteria",
+    "_list_mailboxes",
+    "_mailbox_counts",
+    "_parse_mailbox_list_line",
+    "_parse_uids",
+    "_quote",
+    "_quote_original",
+    "_reply_subject",
+    "_reply_to_address",
+    "_special_mailbox",
+    "_status_int",
+    "_uid_expunge",
+    "_uid_move",
+    "_uid_store",
+    "draft_inbox_mutate_args",
+    "extract_body",
+    "fill_inbox_args",
+    "inbox_peek_was_empty",
+    "iter_attachments",
+    "safe_attachment_name",
+]

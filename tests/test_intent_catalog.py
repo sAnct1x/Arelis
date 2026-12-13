@@ -153,3 +153,31 @@ def test_a_data_file_in_the_workspace_folder_is_seen(tmp_path, monkeypatch) -> N
     assert intent_catalog.data_file_names() == ["readings.csv"]
     hints = detect_intents("what is the mean of v in readings.csv?", offer_data_cell=True)
     assert "data_cell" in {hint.kind for hint in hints}
+
+
+def test_editing_data_file_is_not_hijacked_by_data_cell(tmp_path, monkeypatch) -> None:
+    import arelis.config
+    from arelis.core import intent_catalog
+
+    (tmp_path / "planets.csv").write_text("planet,mass\nEarth,5.97\n", encoding="utf-8")
+    config = {"workspace": {"roots": [str(tmp_path)]}, "tools": {}}
+    monkeypatch.setattr(arelis.config, "load_config", lambda *a, **k: config)
+    monkeypatch.setattr(intent_catalog, "_FOLDER_NAME_CACHE", None)
+    monkeypatch.setattr(intent_catalog, "data_cell_enabled", lambda: True)
+    monkeypatch.setattr(intent_catalog, "live_workspace_filenames", lambda: {"planets.csv"})
+
+    edit_ask = "Edit planets.csv to add a column earth_masses and save it."
+    hints = detect_intents(edit_ask, offer_data_cell=True)
+    assert "data_cell" not in {hint.kind for hint in hints}
+    assert not intent_catalog.data_cell_should_reject(
+        "workspace",
+        {"action": "read", "path": "planets.csv"},
+        edit_ask,
+        {"data_cell", "workspace"},
+    )
+    assert intent_catalog.data_cell_should_reject(
+        "workspace",
+        {"action": "read", "path": "planets.csv"},
+        "what is the mean mass in planets.csv?",
+        {"data_cell", "workspace"},
+    )

@@ -72,3 +72,21 @@ def test_height_with_inch_word() -> None:
     assert result.ok, result.output
     value = float(result.data["value"])
     assert 1.72 < value < 1.74
+
+
+def test_dimension_word_fallback_and_guidance() -> None:
+    tool = UnitsTool()
+    # Dimension name in quantity alongside value + from_unit converts cleanly.
+    with_val = asyncio.run(
+        tool.run(action="convert", quantity="temperature", value=43, from_unit="degF", to="degC")
+    )
+    assert with_val.ok, with_val.output
+    assert abs(float(with_val.data["value"]) - (43 - 32) * 5 / 9) < 1e-6
+    # Leading dimension label before number is stripped cleanly.
+    prefixed = asyncio.run(tool.run(action="convert", quantity="temperature 43 F", to="C"))
+    assert prefixed.ok, prefixed.output
+    assert abs(float(prefixed.data["value"]) - (43 - 32) * 5 / 9) < 1e-6
+    # Bare dimension word gives actionable hint.
+    bad = asyncio.run(tool.run(action="convert", quantity="temperature", to="Celsius"))
+    assert not bad.ok
+    assert "quantity='43 degF'" in bad.output

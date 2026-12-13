@@ -319,7 +319,8 @@ async def dispatch_calls(loop: Any, ctx: TurnContext, r: RoundScratch, round_i: 
             continue
 
         if data_cell_should_reject(name, args, r.text, r.tool_names):
-            _drop_wander(name)
+            if name != "workspace":
+                _drop_wander(name)
             listed = data_file_names()
             err = (
                 "That file is already here. Call data_cell. "

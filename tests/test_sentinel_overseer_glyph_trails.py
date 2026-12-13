@@ -57,6 +57,6 @@ def test_glyph_trails_come_only_from_fresh_titled_harvest_results() -> None:
     assert "float size = 0.5 * step(0.001, vAlpha);" in vert
     assert "uTime - INSTANCE_DATA.y" in vert
     assert "float t = (age * arcLen / 2.5 - slot * spacing) / arcLen;" in vert
-    qml = (ASSETS / "OverseerView.qml").read_text(encoding="utf-8")
+    qml = (ASSETS / "OverseerFieldNode.qml").read_text(encoding="utf-8")
     assert 'vertexShader: "shaders/glyph.vert"' in qml
-    assert "instancing: root.glyphList" in qml
+    assert "instancing: owner.glyphList" in qml

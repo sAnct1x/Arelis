@@ -20,7 +20,10 @@ def test_instance_colour_stays_white_and_caste_goes_to_unit_tex(qt_app) -> None:
     from PySide6.QtGui import QColor
     from PySide6.QtQuick import QQuickView
 
-    qml = (ASSETS / "OverseerView.qml").read_text()
+    qml = "\n".join(
+        (ASSETS / name).read_text(encoding="utf-8")
+        for name in ("OverseerSwarmNode.qml", "overseer_tentacles.js")
+    )
     assert 'e.color = "#ffffff"' in qml
     assert "cullMode: Material.NoCulling" in qml
 
@@ -73,9 +76,9 @@ def test_unit_close_drops_tools_label_off_the_header(qt_app) -> None:
     from PySide6.QtQml import QQmlEngine, QQmlExpression
     from PySide6.QtQuick import QQuickView
 
-    qml = (ASSETS / "OverseerView.qml").read_text()
+    qml = (ASSETS / "overseer_labels.js").read_text(encoding="utf-8")
     assert "shell.rs >= 90 && root.coreMode" in qml
-    assert "var rects = hudKeepOut()" in qml
+    assert "var rects = hudKeepOut(root)" in qml
 
     units = [
         {

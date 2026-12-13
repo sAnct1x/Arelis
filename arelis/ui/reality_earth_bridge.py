@@ -9,46 +9,65 @@ Native D3D11/QRhi 3D Earth globe:
 
 from __future__ import annotations
 
-import math
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import (
-    Property,
-    QAbstractListModel,
-    QModelIndex,
-    QObject,
-    Qt,
-    QTimer,
-    QUrl,
-    Signal,
-    Slot,
-)
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 from PySide6.QtGui import QVector3D, QVector4D
 
 from arelis.earth.frames import subsolar_lla
 from arelis.earth.v2_buildings import fetch_city_buildings_mesh
 from arelis.earth.v2_feeds import (
     EARTH_PLACES,
-    EARTH_RADIUS_KM,
-    LAYER_COLOR,
     LAYER_SPECS,
     EarthEntity,
     EarthFeedManager,
     EarthHttpCache,
 )
-from arelis.earth.v2_intel import EarthWatchZoneStore, watch_zone_ring_points
+from arelis.earth.v2_intel import EarthWatchZoneStore
 from arelis.earth.v2_radar import EarthRadarManager, RadarPatch
 from arelis.earth.v2_recorder import EarthDvrRecorder, EarthVideoRecorder, find_ffmpeg
 from arelis.earth.v2_tiles import TILE_STYLES, EarthTileManager, TilePatch
 from arelis.physics.maps import best_texture_path
-from arelis.ui.reality_geom import (
-    EarthBuildingsGeometry,
-    OrbitCurvesGeometry,
-    build_orbit_line_buffer,
+from arelis.ui.reality_earth_actions import (
+    enter_dvr_session,
+    local_place_matches,
+    return_to_live,
+    scrub_dvr,
+    set_basemap,
+    set_dvr_rate,
+    toggle_dvr_record,
+    toggle_mp4_record,
+    update_camera_view,
 )
+from arelis.ui.reality_earth_frame import (
+    format_entity_info,
+    rebuild_layer_list,
+    tick_earth_controller,
+    update_tracks_geometry,
+)
+from arelis.ui.reality_earth_model import (
+    GLOBE_RADIUS,
+    EarthEntityModel,
+    _file_url,
+    _hex_to_rgba,
+    _subsolar_vec3,
+    lla_to_q3d,
+)
+from arelis.ui.reality_geom import EarthBuildingsGeometry, OrbitCurvesGeometry
+
+__all__ = [
+    "GLOBE_RADIUS",
+    "EarthEntityModel",
+    "RealityEarthController",
+    "_file_url",
+    "_hex_to_rgba",
+    "_subsolar_vec3",
+    "get_active_earth_v2",
+    "lla_to_q3d",
+]
 
 _ACTIVE_EARTH_V2: RealityEarthController | None = None
 
@@ -67,157 +86,6 @@ def get_active_earth_v2() -> RealityEarthController | None:
     except Exception:  # fail-soft on optional bridge/MP4 callback
         pass
     return _ACTIVE_EARTH_V2
-
-
-GLOBE_RADIUS = 500.0  # QtQuick3D #Sphere (r=50) scaled by 10.0
-
-
-def lla_to_q3d(lat_deg: float, lon_deg: float, alt_m: float = 0.0) -> tuple[float, float, float]:
-    """Convert geodetic (lat, lon, alt_m) to QtQuick3D globe scene coordinates.
-
-    Matches QtQuick3D #Sphere orientation:
-      +Y = North Pole, +Z = Prime Meridian (lon=0), +X = +90°E.
-    """
-    lat = math.radians(lat_deg)
-    lon = math.radians(lon_deg)
-    # Slightly exaggerate low-altitude markers so surface pins never Z-fight the sphere
-    alt_km = max(0.0, alt_m / 1000.0)
-    r = GLOBE_RADIUS * (1.0 + max(0.0025, alt_km / EARTH_RADIUS_KM))
-    cl = math.cos(lat)
-    return (
-        r * cl * math.sin(lon),
-        r * math.sin(lat),
-        r * cl * math.cos(lon),
-    )
-
-
-def _subsolar_vec3(unix_s: float) -> QVector3D:
-    lat, lon = subsolar_lla(unix=unix_s)
-    x, y, z = lla_to_q3d(lat, lon, 0.0)
-    v = QVector3D(x, y, z)
-    v.normalize()
-    return v
-
-
-def _file_url(path: Path | None) -> str:
-    if path is None or not path.exists():
-        return ""
-    return QUrl.fromLocalFile(str(path.resolve())).toString()
-
-
-def _hex_to_rgba(hex_color: str, alpha: float = 0.72) -> tuple[float, float, float, float]:
-    h = (hex_color or "#5CE1E6").lstrip("#")
-    if len(h) != 6:
-        return (0.36, 0.88, 0.90, alpha)
-    return (
-        int(h[0:2], 16) / 255.0,
-        int(h[2:4], 16) / 255.0,
-        int(h[4:6], 16) / 255.0,
-        alpha,
-    )
-
-
-# ---------------------------------------------------------------------------
-# Persistent 60 FPS Entity Model
-# ---------------------------------------------------------------------------
-
-
-class EarthEntityModel(QAbstractListModel):
-    """Persistent QAbstractListModel for 3D pins & 2D projected labels."""
-
-    EntityIdRole = Qt.ItemDataRole.UserRole + 1
-    LayerIdRole = Qt.ItemDataRole.UserRole + 2
-    TitleRole = Qt.ItemDataRole.UserRole + 3
-    PxRole = Qt.ItemDataRole.UserRole + 4
-    PyRole = Qt.ItemDataRole.UserRole + 5
-    PzRole = Qt.ItemDataRole.UserRole + 6
-    LatRole = Qt.ItemDataRole.UserRole + 7
-    LonRole = Qt.ItemDataRole.UserRole + 8
-    AltKmRole = Qt.ItemDataRole.UserRole + 9
-    SpeedKtsRole = Qt.ItemDataRole.UserRole + 10
-    HeadingRole = Qt.ItemDataRole.UserRole + 11
-    MagnitudeRole = Qt.ItemDataRole.UserRole + 12
-    DotColorRole = Qt.ItemDataRole.UserRole + 13
-    MarkerScaleRole = Qt.ItemDataRole.UserRole + 14
-    SourceRole = Qt.ItemDataRole.UserRole + 15
-    IsSelectedRole = Qt.ItemDataRole.UserRole + 16
-    PriorityRole = Qt.ItemDataRole.UserRole + 17
-
-    _ROLES = {
-        EntityIdRole: b"entityId",
-        LayerIdRole: b"layerId",
-        TitleRole: b"title",
-        PxRole: b"px",
-        PyRole: b"py",
-        PzRole: b"pz",
-        LatRole: b"lat",
-        LonRole: b"lon",
-        AltKmRole: b"altKm",
-        SpeedKtsRole: b"speedKts",
-        HeadingRole: b"heading",
-        MagnitudeRole: b"magnitude",
-        DotColorRole: b"dotColor",
-        MarkerScaleRole: b"markerScale",
-        SourceRole: b"source",
-        IsSelectedRole: b"isSelected",
-        PriorityRole: b"priority",
-    }
-
-    def __init__(self, parent: QObject | None = None) -> None:
-        super().__init__(parent)
-        self._rows: list[dict[str, Any]] = []
-
-    def roleNames(self) -> dict[int, bytes]:  # type: ignore[override]
-        return self._ROLES
-
-    def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:  # type: ignore[override]  # noqa: B008
-        return 0 if parent.isValid() else len(self._rows)
-
-    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> Any:  # type: ignore[override]
-        if not index.isValid() or not (0 <= index.row() < len(self._rows)):
-            return None
-        row = self._rows[index.row()]
-        key = self._ROLES.get(role)
-        if key is None:
-            return None
-        return row.get(key.decode("utf-8"))
-
-    def sync(self, rows: list[dict[str, Any]]) -> None:
-        if len(rows) != len(self._rows):
-            self.beginResetModel()
-            self._rows = rows
-            self.endResetModel()
-            return
-        self._rows = rows
-        if rows:
-            self.dataChanged.emit(
-                self.index(0, 0),
-                self.index(len(rows) - 1, 0),
-                [
-                    self.EntityIdRole,
-                    self.LayerIdRole,
-                    self.TitleRole,
-                    self.PxRole,
-                    self.PyRole,
-                    self.PzRole,
-                    self.LatRole,
-                    self.LonRole,
-                    self.AltKmRole,
-                    self.SpeedKtsRole,
-                    self.HeadingRole,
-                    self.MagnitudeRole,
-                    self.DotColorRole,
-                    self.MarkerScaleRole,
-                    self.SourceRole,
-                    self.IsSelectedRole,
-                    self.PriorityRole,
-                ],
-            )
-
-
-# ---------------------------------------------------------------------------
-# Earth Zone V2 Controller
-# ---------------------------------------------------------------------------
 
 
 class RealityEarthController(QObject):
@@ -664,34 +532,7 @@ class RealityEarthController(QObject):
 
     @Slot(float, float, float)
     def updateCameraView(self, lat: float, lon: float, alt_km: float) -> None:
-        self._cam_lat = float(lat)
-        self._cam_lon = float(lon)
-        self._cam_alt_km = float(alt_km)
-        if self._basemap == "satellite" and self._cam_alt_km > 4500.0:
-            if self._patch_enabled or self._bg_patch_enabled:
-                self._patch_enabled = False
-                self._bg_patch_enabled = False
-                self._tile_info = "2K Base Globe"
-                self.tilePatchChanged.emit()
-        else:
-            self._tiles.request_patch(self._basemap, self._cam_lat, self._cam_lon, self._cam_alt_km)
-        if self._show_radar:
-            self._radar.request_radar(self._cam_lat, self._cam_lon, self._cam_alt_km)
-        # Stream worldwide OSM 3D extruded buildings when zoomed into a city (<18 km)
-        if self._show_buildings and self._cam_alt_km <= 18.0:
-            cell = (round(self._cam_lat / 0.014), round(self._cam_lon / 0.014))
-            if cell != self._building_cell and not self._building_inflight:
-                self._building_inflight = True
-                self._building_cell = cell
-                self._feeds._pool.submit(self._load_buildings_bg, self._cam_lat, self._cam_lon)
-        elif self._building_count > 0 and self._cam_alt_km > 35.0:
-            if self._buildings_geom is not None:
-                import numpy as np
-
-                self._buildings_geom.set_triangles(np.zeros((0, 9), dtype=np.float32))
-            self._building_count = 0
-            self._building_cell = None
-            self.buildingsChanged.emit()
+        update_camera_view(self, lat, lon, alt_km)
 
     def _load_buildings_bg(self, lat: float, lon: float) -> None:
         try:
@@ -711,20 +552,7 @@ class RealityEarthController(QObject):
 
     @Slot(str)
     def setBasemap(self, style: str) -> None:
-        if style not in TILE_STYLES or style == self._basemap:
-            return
-        self._basemap = style
-        self.basemapChanged.emit()
-        if style == "satellite" and self._cam_alt_km > 4500.0:
-            self._patch_enabled = False
-            self._bg_patch_enabled = False
-            self._tile_info = "2K Base Globe"
-            self.tilePatchChanged.emit()
-        else:
-            # Keep previous basemap tiles visible until the new basemap finishes stitching
-            self._tiles.request_patch(self._basemap, self._cam_lat, self._cam_lon, self._cam_alt_km)
-        if self._show_radar:
-            self._radar.request_radar(self._cam_lat, self._cam_lon, self._cam_alt_km)
+        set_basemap(self, style)
 
     @Slot()
     def toggleClouds(self) -> None:
@@ -789,31 +617,7 @@ class RealityEarthController(QObject):
 
     def _local_place_matches(self, query: str) -> list[dict[str, Any]] | None:
         """Fast synchronous local gazetteer / lat-lon check (never touches network)."""
-        q = (query or "").strip().lower()
-        if not q:
-            return list(EARTH_PLACES[:8])
-        hits = [
-            p for p in EARTH_PLACES if q in p["name"].lower() or q in p["region"].lower()
-        ]
-        if hits:
-            return hits[:8]
-        if "," in q:
-            parts = [p.strip() for p in q.split(",", 1)]
-            try:
-                lat, lon = float(parts[0]), float(parts[1])
-                if -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0:
-                    return [
-                        {
-                            "name": f"{lat:.3f}, {lon:.3f}",
-                            "region": "Coordinates",
-                            "lat": lat,
-                            "lon": lon,
-                            "alt_km": 40.0,
-                        }
-                    ]
-            except ValueError:
-                pass
-        return None
+        return local_place_matches(query)
 
     def _run_async_search(self, gen: int, query: str, auto_fly: bool) -> None:
         try:
@@ -884,97 +688,29 @@ class RealityEarthController(QObject):
 
     @Slot()
     def toggleDvrRecord(self) -> None:
-        if self._dvr.recording:
-            self._dvr.stop_session()
-        else:
-            self._dvr.start_session(unix_s=time.time())
-            if self._latest_entities:
-                self._dvr.record_frame(
-                    time.time(), list(self._latest_entities.values()), force=True
-                )
-        self._dvr_sessions = self._dvr.list_sessions()
-        self.dvrChanged.emit()
+        toggle_dvr_record(self)
 
     @Slot(int)
     def enterDvrSession(self, session_id: int) -> None:
-        bounds = self._dvr.session_bounds(int(session_id))
-        if bounds is None:
-            return
-        self._mode = "dvr"
-        self._dvr_session_id = int(session_id)
-        self._dvr_start_unix, self._dvr_end_unix = bounds
-        self._dvr_cursor_unix = self._dvr_start_unix
-        self._dvr_rate = 1.0
-        self.dvrChanged.emit()
-        self._tick()
+        enter_dvr_session(self, session_id)
 
     @Slot(float)
     def scrubDvr(self, fraction: float) -> None:
-        if self._mode != "dvr" or self._dvr_end_unix <= self._dvr_start_unix:
-            return
-        f = max(0.0, min(1.0, float(fraction)))
-        self._dvr_cursor_unix = self._dvr_start_unix + f * (
-            self._dvr_end_unix - self._dvr_start_unix
-        )
-        self.dvrChanged.emit()
-        self._tick()
+        scrub_dvr(self, fraction)
 
     @Slot(float)
     def setDvrRate(self, rate: float) -> None:
-        if self._mode != "dvr":
-            # If user clicks rewind in live mode and a recorded session exists,
-            # enter the latest session at its end.
-            if float(rate) < 0.0:
-                sessions = self._dvr.list_sessions(limit=1)
-                if sessions:
-                    sid = int(sessions[0]["id"])
-                    bounds = self._dvr.session_bounds(sid)
-                    if bounds is not None:
-                        self._mode = "dvr"
-                        self._dvr_session_id = sid
-                        self._dvr_start_unix, self._dvr_end_unix = bounds
-                        self._dvr_cursor_unix = self._dvr_end_unix
-                        self._dvr_rate = float(rate)
-                        self.dvrChanged.emit()
-                        return
-            return
-        self._dvr_rate = max(-60.0, min(60.0, float(rate)))
-        self.dvrChanged.emit()
+        set_dvr_rate(self, rate)
 
     @Slot()
     def returnToLive(self) -> None:
-        self._mode = "live"
-        self._dvr_rate = 1.0
-        self._sim_unix = time.time()
-        self.dvrChanged.emit()
-        self._tick()
+        return_to_live(self)
 
     # --- MP4 Video Recording ---
 
     @Slot()
     def toggleMp4Record(self) -> None:
-        if self._mp4_recording:
-            saved = self._video.stop()
-            self._mp4_recording = False
-            self._mp4_elapsed = "00:00"
-            if saved is not None and saved.exists():
-                self._last_mp4_path = str(saved)
-            self.mp4Changed.emit()
-            return
-        if not self._ffmpeg_available or self._view_grabber is None:
-            return
-        try:
-            img = self._view_grabber()
-            if img is None or img.isNull():
-                return
-            out = self._video.start(img.width(), img.height(), stem="earth")
-            self._mp4_recording = True
-            self._last_mp4_path = str(out)
-            self._mp4_elapsed = "00:00"
-            self.mp4Changed.emit()
-        except Exception:  # fail-soft on optional bridge/MP4 callback
-            self._mp4_recording = False
-            self.mp4Changed.emit()
+        toggle_mp4_record(self)
 
     @Slot()
     def backToSolar(self) -> None:
@@ -1023,281 +759,14 @@ class RealityEarthController(QObject):
         self.tilePatchChanged.emit()
 
     def _rebuild_layer_list(self) -> None:
-        snap = self._feeds.status_snapshot()
-        counts = snap.get("layerCounts") or {}
-        statuses = snap.get("layerStatus") or {}
-        rows: list[dict[str, Any]] = []
-        for spec in LAYER_SPECS:
-            lid = spec["id"]
-            rows.append(
-                {
-                    "id": lid,
-                    "label": spec["label"],
-                    "color": spec["color"],
-                    "source": spec["source"],
-                    "enabled": bool(self._layers.get(lid, False)),
-                    "count": int(counts.get(lid, 0)),
-                    "status": str(statuses.get(lid, "idle")),
-                }
-            )
-        self._layer_list = rows
-        self._api_summary = f"Cache {snap['hitPct']}% · {snap['requestsToday']} req"
-        self._api_providers = list(snap.get("providers") or [])
-        self.layersChanged.emit()
+        rebuild_layer_list(self)
 
     @staticmethod
     def _format_entity_info(ent: EarthEntity) -> dict[str, Any]:
-        img_url = str(ent.meta.get("image_url") or "")
-        vid_url = str(ent.meta.get("video_url") or "")
-        clean_meta = ", ".join(
-            f"{k}: {v}"
-            for k, v in ent.meta.items()
-            if v not in ("", None) and k not in {"image_url", "video_url", "refresh_s"}
-        )
-        return {
-            "id": ent.id,
-            "name": ent.name,
-            "layer": ent.layer,
-            "color": LAYER_COLOR.get(ent.layer, "#5CE1E6"),
-            "lat": f"{ent.lat:.4f}°",
-            "lon": f"{ent.lon:.4f}°",
-            "alt": f"{ent.alt_m / 1000.0:.1f} km" if ent.alt_m >= 1000.0 else f"{int(ent.alt_m)} m",
-            "speed": f"{ent.speed_mps * 3.6:.0f} km/h" if ent.speed_mps > 0.5 else "Stationary",
-            "heading": f"{ent.heading_deg:.0f}°" if ent.speed_mps > 0.5 else "—",
-            "source": ent.source,
-            "meta": clean_meta,
-            "imageUrl": img_url,
-            "videoUrl": vid_url,
-        }
+        return format_entity_info(ent)
 
     def _update_tracks_geometry(self) -> None:
-        if self._tracks_geom is None:
-            return
-        orbits: list[dict[str, Any]] = []
-        # Always draw ISS orbital track if ISS layer is on
-        iss_ent = next((e for e in self._latest_entities.values() if e.layer == "iss"), None)
-        if iss_ent is not None:
-            pts = self._feeds.satellite_orbit_points(iss_ent.id, self._sim_unix, steps=96)
-            if len(pts) >= 2:
-                orbits.append(
-                    {
-                        "points": [lla_to_q3d(la, lo, al) for la, lo, al in pts],
-                        "color": _hex_to_rgba("#5CE1E6", 0.58),
-                    }
-                )
-        # If another satellite or DVR entity is selected, draw its orbit/trail
-        if self._selected_id and (iss_ent is None or self._selected_id != iss_ent.id):
-            if self._selected_id.startswith("sat:"):
-                pts = self._feeds.satellite_orbit_points(
-                    self._selected_id, self._sim_unix, steps=96
-                )
-                if len(pts) >= 2:
-                    orbits.append(
-                        {
-                            "points": [lla_to_q3d(la, lo, al) for la, lo, al in pts],
-                            "color": _hex_to_rgba("#89B4FA", 0.70),
-                        }
-                    )
-            elif self._mode == "dvr" and self._dvr_session_id > 0:
-                pts = self._dvr.entity_trail(
-                    self._dvr_session_id, self._selected_id, up_to_unix=self._sim_unix
-                )
-                if len(pts) >= 2:
-                    orbits.append(
-                        {
-                            "points": [lla_to_q3d(la, lo, al) for la, lo, al in pts],
-                            "color": _hex_to_rgba("#F9E2AF", 0.85),
-                        }
-                    )
-        # Draw glowing 3D TeleGeography submarine fiber-optic cables when Internet layer is on
-        if self._layers.get("internet"):
-            for cable in self._feeds.subsea_cable_polylines():
-                if len(cable) >= 2:
-                    orbits.append(
-                        {
-                            "points": [lla_to_q3d(la, lo, al) for la, lo, al in cable],
-                            "color": _hex_to_rgba("#CBA6F7", 0.48),
-                        }
-                    )
-        # Draw glowing tactical geodesic rings for all active Arelis Watch Zones
-        for z in self._watch.list_zones():
-            ring = watch_zone_ring_points(z.lat, z.lon, z.radius_km, steps=64)
-            orbits.append(
-                {
-                    "points": [lla_to_q3d(la, lo, al) for la, lo, al in ring],
-                    "color": _hex_to_rgba("#FF9F43", 0.82),
-                }
-            )
-        buf = build_orbit_line_buffer(orbits)
-        self._tracks_geom.set_segments(buf)
+        update_tracks_geometry(self)
 
     def _tick(self) -> None:
-        now_perf = time.perf_counter()
-        dt = max(0.0, min(0.25, now_perf - self._last_tick))
-        self._last_tick = now_perf
-
-        # FPS counter
-        self._fps_frames += 1
-        if now_perf - self._fps_t0 >= 0.5:
-            self._fps = round(self._fps_frames / (now_perf - self._fps_t0))
-            self._fps_frames = 0
-            self._fps_t0 = now_perf
-
-        # Advance simulation clock (live UTC or DVR playback cursor)
-        if self._mode == "live":
-            self._sim_unix = time.time()
-            if now_perf - self._last_feed_check > 4.0:
-                self._last_feed_check = now_perf
-                self._feeds.request_refresh(
-                    self._layers,
-                    center_lat=self._cam_lat,
-                    center_lon=self._cam_lon,
-                    alt_km=self._cam_alt_km,
-                )
-            entities = self._feeds.current_entities(self._layers, self._sim_unix)
-            if self._dvr.recording and entities:
-                if self._dvr.record_frame(self._sim_unix, entities):
-                    self._dvr_sessions = self._dvr.list_sessions()
-                    self.dvrChanged.emit()
-        else:
-            if abs(self._dvr_rate) > 1e-6 and self._dvr_end_unix > self._dvr_start_unix:
-                self._dvr_cursor_unix += dt * self._dvr_rate
-                if self._dvr_cursor_unix >= self._dvr_end_unix:
-                    self._dvr_cursor_unix = self._dvr_end_unix
-                    self._dvr_rate = 0.0
-                elif self._dvr_cursor_unix <= self._dvr_start_unix:
-                    self._dvr_cursor_unix = self._dvr_start_unix
-                    self._dvr_rate = 0.0
-                self.dvrChanged.emit()
-            self._sim_unix = self._dvr_cursor_unix
-            all_dvr = self._dvr.entities_at(self._dvr_session_id, self._sim_unix)
-            entities = [e for e in all_dvr if self._layers.get(e.layer, False)]
-
-        self._sun_dir = _subsolar_vec3(self._sim_unix)
-        self._cloud_drift = (self._cloud_drift + dt * 0.00025) % 1.0
-
-        # Fair per-layer budget + viewport proximity priority so local flights always show up
-        if now_perf - self._last_entity_sync >= 0.12 or not self._latest_entities:
-            self._last_entity_sync = now_perf
-            clat, clon = self._cam_lat, self._cam_lon
-
-            def _dist2(ent: EarthEntity) -> float:
-                dlon = ((ent.lon - clon + 540.0) % 360.0) - 180.0
-                return (ent.lat - clat) ** 2 + dlon**2
-
-            by_layer: dict[str, list[EarthEntity]] = {}
-            for e in entities:
-                by_layer.setdefault(e.layer, []).append(e)
-            caps = {
-                "iss": 4,
-                "satellites": 40,
-                "flights": 70,
-                "military": 40,
-                "cameras": 45,
-                "vessels": 45,
-                "internet": 35,
-                "quakes": 50,
-                "events": 40,
-                "weather": 20,
-            }
-            picked: list[EarthEntity] = []
-            for lid, items in by_layer.items():
-                if lid in {
-                    "flights",
-                    "military",
-                    "cameras",
-                    "vessels",
-                    "internet",
-                    "events",
-                    "weather",
-                }:
-                    items.sort(key=_dist2)
-                elif lid == "quakes":
-                    items.sort(key=lambda e: (-e.magnitude, _dist2(e)))
-                picked.extend(items[: caps.get(lid, 40)])
-
-            self._latest_entities = {e.id: e for e in picked}
-            self._entity_count = len(picked)
-
-            rows: list[dict[str, Any]] = []
-            for e in picked:
-                px, py, pz = lla_to_q3d(e.lat, e.lon, e.alt_m)
-                is_sel = e.id == self._selected_id
-                scale = 1.0
-                if e.layer == "iss":
-                    scale = 1.65
-                elif e.layer == "quakes":
-                    scale = max(0.75, min(2.2, e.magnitude * 0.32))
-                elif is_sel:
-                    scale = 1.5
-                priority = (
-                    0
-                    if e.layer == "iss" or is_sel
-                    else (
-                        1
-                        if e.layer in {"quakes", "events", "weather", "flights", "military"}
-                        else 2
-                    )
-                )
-                rows.append(
-                    {
-                        "entityId": e.id,
-                        "layerId": e.layer,
-                        "title": e.name,
-                        "px": px,
-                        "py": py,
-                        "pz": pz,
-                        "lat": e.lat,
-                        "lon": e.lon,
-                        "altKm": e.alt_m / 1000.0,
-                        "speedKts": e.speed_mps * 1.94384,
-                        "heading": e.heading_deg,
-                        "magnitude": e.magnitude,
-                        "dotColor": LAYER_COLOR.get(e.layer, "#5CE1E6"),
-                        "markerScale": scale,
-                        "source": e.source,
-                        "isSelected": is_sel,
-                        "priority": priority,
-                    }
-                )
-            self._entity_model.sync(rows)
-
-        # Update selected entity telemetry & follow camera if active
-        if self._selected_id and self._selected_id in self._latest_entities:
-            sel = self._latest_entities[self._selected_id]
-            self._selected_info = self._format_entity_info(sel)
-            self.selectionChanged.emit()
-            if self._following_id == self._selected_id:
-                self.flyToRequested.emit(sel.lat, sel.lon, self._cam_alt_km)
-
-        # Refresh orbital/DVR tracks every 3s
-        if now_perf - self._last_track_sync > 3.0:
-            self._last_track_sync = now_perf
-            self._update_tracks_geometry()
-
-        # Refresh layer counts / API cache badge & watch-zone alerts every 1.5s
-        if now_perf - self._last_status_sync > 1.5:
-            self._last_status_sync = now_perf
-            self._rebuild_layer_list()
-            alerts = self._watch.evaluate(list(self._latest_entities.values()))
-            if alerts != self._watch_alerts:
-                self._watch_alerts = alerts
-                self.watchZonesChanged.emit()
-
-        # Auto-refresh live camera snapshot every 5 seconds when inspecting a camera
-        if now_perf - self._last_cam_nonce > 5.0:
-            self._last_cam_nonce = now_perf
-            self._cam_refresh_nonce += 1
-
-        # Pipe frame to ffmpeg if MP4 capture is active
-        if self._mp4_recording and self._view_grabber is not None:
-            img = self._view_grabber()
-            if img is not None and not img.isNull():
-                self._video.write_qimage(img)
-            el = int(self._video.elapsed_s)
-            txt = f"{el // 60:02d}:{el % 60:02d}"
-            if txt != self._mp4_elapsed:
-                self._mp4_elapsed = txt
-                self.mp4Changed.emit()
-
-        self.frameChanged.emit()
+        tick_earth_controller(self)
