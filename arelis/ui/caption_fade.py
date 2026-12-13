@@ -203,6 +203,14 @@ class CaptionHover(QObject):
                 self.poll.stop()
                 self.hide_timer.stop()
                 self.anim.stop()
+            elif kind == QEvent.Type.WindowStateChange:
+                if self._host.isMinimized():
+                    self.poll.stop()
+                    self.hide_timer.stop()
+                    self.anim.stop()
+                elif self._host.isVisible() and not self.poll.isActive():
+                    self.poll.start()
+                    self.sync()
             elif kind in (
                 QEvent.Type.MouseMove,
                 QEvent.Type.MouseButtonRelease,
@@ -293,7 +301,7 @@ class CaptionHover(QObject):
         return rect.adjusted(-_CAPTION_APPROACH_X, -4, 12, _CAPTION_APPROACH_Y)
 
     def cursor_near(self) -> bool:
-        if self._host_dragging() or not self._host.isVisible():
+        if self._host_dragging() or not self._host.isVisible() or self._host.isMinimized():
             return False
         rect = self._zone_rect()
         if rect is None:

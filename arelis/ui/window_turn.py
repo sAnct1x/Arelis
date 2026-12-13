@@ -87,10 +87,13 @@ class WindowTurn:
             return
         if getattr(self.router, "reserve_vram_for_heavy", False):
             return
+        in_flight = getattr(self, "_index_future", None)
+        if in_flight is not None and not in_flight.done():
+            return
         loop = self.loop
         if loop is None or not loop.is_running():
             return
-        asyncio.run_coroutine_threadsafe(self.indexer.run_batch(), loop)
+        self._index_future = asyncio.run_coroutine_threadsafe(self.indexer.run_batch(), loop)
 
     def _on_attach_errors(self, errors: list) -> None:
         for msg in errors or []:

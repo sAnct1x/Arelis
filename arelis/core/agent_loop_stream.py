@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import inspect
 import logging
 import os
 import time
@@ -39,6 +40,33 @@ if TYPE_CHECKING:
     from arelis.llm.router import ModelRouter
 
 log = logging.getLogger(__name__)
+
+_VALID_REASONING_EFFORTS = frozenset({"minimal", "low", "medium", "high"})
+
+
+def _resolve_reasoning_effort(config: dict[str, Any], role: str) -> str | None:
+    """Resolve optional ``agent.reasoning_effort`` for a role (scalar or dict)."""
+    agent_cfg = config.get("agent")
+    if not isinstance(agent_cfg, dict):
+        return None
+    raw = agent_cfg.get("reasoning_effort")
+    if isinstance(raw, dict):
+        raw = raw.get(role) if role in raw else raw.get("default")
+    if not isinstance(raw, str):
+        return None
+    normalized = raw.strip().lower()
+    return normalized if normalized in _VALID_REASONING_EFFORTS else None
+
+
+def _accepts_kwarg(fn: Any, name: str) -> bool:
+    """Return True when ``fn`` accepts ``name`` as a keyword argument."""
+    try:
+        params = inspect.signature(fn).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return any(
+        p.name == name or p.kind == inspect.Parameter.VAR_KEYWORD for p in params
+    )
 
 
 class _AgentLoopStreamMixin:
@@ -236,6 +264,13 @@ class _AgentLoopStreamMixin:
         }
         if think is not None:
             stream_kwargs["think"] = think
+        effort = _resolve_reasoning_effort(self.config, role)
+        if (
+            effort is not None
+            and think is not False
+            and _accepts_kwarg(self.router.stream, "reasoning_effort")
+        ):
+            stream_kwargs["reasoning_effort"] = effort
         async for kind, payload in self.router.stream(
             role,
             stream_messages,

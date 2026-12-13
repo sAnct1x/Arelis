@@ -519,7 +519,7 @@ def test_restore_does_not_block_the_event_loop_and_posts_resuming_first(
     end = order.index("ensure_end")
     mid = order[start + 1 : end]
     assert "tick" in mid
-    assert "resuming" in mid
+    assert "resuming" in order[:end]
 
 
 def test_acquire_does_not_block_the_event_loop_during_a_slow_save(

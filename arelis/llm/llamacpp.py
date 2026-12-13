@@ -560,6 +560,7 @@ class LlamaCppProvider:
         options: dict[str, Any] | None = None,
         tools: list[dict[str, Any]] | None = None,
         think: bool | None = None,
+        reasoning_effort: str | None = None,
     ) -> AsyncIterator[tuple[str, Any]]:
         """Yield thinking, token, metrics, tool progress, and tool_calls.
 
@@ -583,6 +584,8 @@ class LlamaCppProvider:
             payload["tools"] = tools
         if think is not None:
             payload["chat_template_kwargs"] = {"enable_thinking": bool(think)}
+        if reasoning_effort and think is not False:
+            payload["reasoning_effort"] = str(reasoning_effort).strip()
 
         accumulated: list[dict[str, Any]] = []
         done_metrics: dict[str, Any] | None = None

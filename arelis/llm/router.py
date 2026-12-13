@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -95,6 +96,7 @@ class ChatBackend(Protocol):
         options: dict[str, Any] | None = ...,
         tools: list[dict[str, Any]] | None = ...,
         think: bool | None = ...,
+        reasoning_effort: str | None = ...,
     ) -> AsyncIterator[tuple[str, Any]]: ...
 
     async def chat_with_images(
@@ -663,8 +665,21 @@ class ModelRouter:
         tools: list[dict[str, Any]] | None,
         first_token_s: float,
         think: bool | None = None,
+        reasoning_effort: str | None = None,
     ) -> AsyncIterator[tuple[str, Any]]:
         """Proxy `stream_chat`, failing a silent heavy load before it locks VRAM."""
+        extra: dict[str, Any] = {}
+        if reasoning_effort is not None:
+            try:
+                params = inspect.signature(self.provider.stream_chat).parameters.values()
+                accepts = any(
+                    p.name == "reasoning_effort" or p.kind == inspect.Parameter.VAR_KEYWORD
+                    for p in params
+                )
+            except (TypeError, ValueError):
+                accepts = False
+            if accepts:
+                extra["reasoning_effort"] = reasoning_effort
         agen = self.provider.stream_chat(
             model,
             messages,
@@ -672,6 +687,7 @@ class ModelRouter:
             options=options,
             tools=tools,
             think=think,
+            **extra,
         )
         try:
             if first_token_s > 0:
@@ -716,6 +732,7 @@ class ModelRouter:
         tools: list[dict[str, Any]] | None = None,
         force: bool = False,
         think: bool | None = None,
+        reasoning_effort: str | None = None,
     ) -> AsyncIterator[tuple[str, Any]]:
         """Yield (kind, payload) where kind is token|thinking|tool_calls|metrics."""
         await self.wait_warmup()
@@ -745,6 +762,7 @@ class ModelRouter:
                         tools=tools,
                         first_token_s=first_wait,
                         think=think,
+                        reasoning_effort=reasoning_effort,
                     ):
                         yielded = True
                         yield (kind, payload)
