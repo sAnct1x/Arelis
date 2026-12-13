@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
     QMainWindow,
+    QSizeGrip,
     QSystemTrayIcon,
     QToolBar,
     QVBoxLayout,
@@ -235,6 +236,16 @@ class WindowBuild:
         self.title_bar.title_menu_requested.connect(self._show_title_menu)
         self.title_bar.view_menu_requested.connect(self._show_view_menu)
         self.readiness_updated.connect(self.readiness_strip.apply)
+        self.size_grip = QSizeGrip(self)
+        self.size_grip.setObjectName("WindowSizeGrip")
+        self.size_grip.setAccessibleName("Resize window")
+        self.size_grip.setToolTip("Resize window")
+        self.size_grip.setFixedSize(16, 16)
+        self.size_grip.setCursor(Qt.CursorShape.SizeFDiagCursor)
+        self.size_grip.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.size_grip.setStyleSheet(
+            "QSizeGrip { background: transparent; width: 16px; height: 16px; }"
+        )
 
     def _build_stage_and_chat(self) -> None:
         # Central host (transparent — atmosphere painted full-bleed on the window)

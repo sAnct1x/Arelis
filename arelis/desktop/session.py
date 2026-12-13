@@ -123,7 +123,19 @@ class DesktopSession:
             return DeskResult(ok=False, output=err)
         self.refs.clear()
         await cooperative_wait(0.35)
-        res = DeskResult(ok=True, output=receipt or "Opened.", data={"target": target})
+        out = receipt or "Opened."
+        # Windows 11 Notepad activates any existing window on its open user
+        # document tab; open a fresh blank tab so typing never overwrites it.
+        if (target or "").strip().lower() in {"notepad", "notepad.exe"} and out.startswith(
+            "Focused "
+        ):
+            title = out[len("Focused ") :].rstrip(".").strip().lower()
+            if title and "untitled" not in title and title != "notepad":
+                await cooperative_wait(0.15)
+                await press_hotkey("ctrl+n")
+                await cooperative_wait(0.2)
+                out = "Opened a new Notepad tab."
+        res = DeskResult(ok=True, output=out, data={"target": target})
         return self._with_quick_snapshot(res)
 
     async def windows(self) -> DeskResult:

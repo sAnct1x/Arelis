@@ -118,12 +118,25 @@ def enter_dvr_session(ctrl: RealityEarthController, session_id: int) -> None:
 
 
 def scrub_dvr(ctrl: RealityEarthController, fraction: float) -> None:
-    if ctrl._mode != "dvr" or ctrl._dvr_end_unix <= ctrl._dvr_start_unix:
-        return
-    f = max(0.0, min(1.0, float(fraction)))
-    ctrl._dvr_cursor_unix = ctrl._dvr_start_unix + f * (
-        ctrl._dvr_end_unix - ctrl._dvr_start_unix
-    )
+    if ctrl._mode != "dvr":
+        sessions = ctrl._dvr.list_sessions(limit=1)
+        if not sessions:
+            return
+        sid = int(sessions[0]["id"])
+        bounds = ctrl._dvr.session_bounds(sid)
+        if bounds is None:
+            return
+        ctrl._mode = "dvr"
+        ctrl._dvr_session_id = sid
+        ctrl._dvr_start_unix, ctrl._dvr_end_unix = bounds
+        ctrl._dvr_rate = 0.0
+    if ctrl._dvr_end_unix <= ctrl._dvr_start_unix:
+        ctrl._dvr_cursor_unix = ctrl._dvr_start_unix
+    else:
+        f = max(0.0, min(1.0, float(fraction)))
+        ctrl._dvr_cursor_unix = ctrl._dvr_start_unix + f * (
+            ctrl._dvr_end_unix - ctrl._dvr_start_unix
+        )
     ctrl.dvrChanged.emit()
     ctrl._tick()
 

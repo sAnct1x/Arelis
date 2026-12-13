@@ -598,24 +598,20 @@ async def test_desktop_type_text_chunks_and_encodes_utf16_surrogate_pairs(
     monkeypatch.setattr(input_mod, "_key_event", fake_key_event)
     monkeypatch.setattr(input_mod, "_send", lambda evs: sent_batches.append(list(evs)))
 
-    # 1. Surrogate pair character (🚀 U+1F680 -> 0xD83D, 0xDE80)
+    # 1. Surrogate pair character (🚀 U+1F680 -> 0xD83D, 0xDE80), paced one char at a time.
     units = input_mod._utf16_units("🚀")
     assert units == (0xD83D, 0xDE80)
     await input_mod.type_text("A🚀")
-    assert len(sent_batches) == 1
-    assert sent_batches[0] == [
-        (0, ord("A"), 0),
-        (0, ord("A"), 1),
-        (0, 0xD83D, 0),
-        (0, 0xDE80, 0),
-        (0, 0xD83D, 1),
-        (0, 0xDE80, 1),
+    assert sent_batches == [
+        [(0, ord("A"), 0), (0, ord("A"), 1)],
+        [(0, 0xD83D, 0), (0, 0xDE80, 0), (0, 0xD83D, 1), (0, 0xDE80, 1)],
     ]
 
-    # 2. Long text (70 chars) is sent in 3 chunks (32, 32, 6)
+    # 2. Long text (70 chars) is sent one character per SendInput batch to avoid WinUI3 drops.
     sent_batches.clear()
     await input_mod.type_text("x" * 70)
-    assert [len(b) // 2 for b in sent_batches] == [32, 32, 6]
+    assert len(sent_batches) == 70
+    assert all(len(b) == 2 for b in sent_batches)
 
 
 @pytest.mark.asyncio
@@ -799,6 +795,47 @@ async def test_desktop_drag_and_window_arrange_and_natural_intent_routing(
     )
     expected = {t for h in both_hints for t in h.expected_tools}
     assert {"browser", "desktop"} <= expected
+
+
+@pytest.mark.asyncio
+async def test_desktop_open_notepad_opens_blank_tab_over_named_document(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from arelis.desktop.session import DesktopSession
+    from arelis.desktop.snapshot import DeskRef
+
+    hotkeys: list[str] = []
+
+    async def fake_hotkey(combo: str) -> str | None:
+        hotkeys.append(combo)
+        return None
+
+    async def fake_wait(_s: float) -> None:
+        return None
+
+    monkeypatch.setattr("arelis.desktop.session.cooperative_wait", fake_wait)
+    monkeypatch.setattr("arelis.desktop.session.press_hotkey", fake_hotkey)
+    monkeypatch.setattr(
+        "arelis.desktop.session.open_app",
+        lambda _target, aliases=None: ("Focused Arelis 0.3.5 test.txt - Notepad.", None),
+    )
+
+    monkeypatch.setattr("arelis.desktop.session.uia_available", lambda: True)
+    monkeypatch.setattr("arelis.desktop.session.foreground_title", lambda: "Untitled - Notepad")
+    monkeypatch.setattr(
+        "arelis.desktop.session.snapshot_window",
+        lambda **_kw: (
+            "d1|Text Editor (edit)",
+            [DeskRef(ref="d1", name="Text Editor", role="edit", x=10, y=10, w=200, h=100)],
+            None,
+        ),
+    )
+
+    session = DesktopSession()
+    res = await session.open("notepad")
+    assert res.ok
+    assert hotkeys == ["ctrl+n"]
+    assert "new Notepad tab" in res.output
 
 
 

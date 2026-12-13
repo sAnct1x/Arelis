@@ -278,3 +278,108 @@ async def test_sandbox_chart_shows_in_chat(
     ready = [e for e in loop.bus.events if getattr(e, "type", None) == EventType.FILE_READY]
     assert len(ready) == 1
     assert Path(str(ready[0].payload["abs_path"])).name == "curve.png"
+
+
+@pytest.mark.asyncio
+async def test_sandbox_network_auto_prompts_card_on_allow_and_decline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Blocked sandbox network triggers request_confirm immediately instead of giving up."""
+    _, registry = _tool(tmp_path, monkeypatch, "sbx-net-flow")
+    args = {
+        "code": (
+            "import socket\n"
+            "try:\n"
+            "    socket.create_connection(('203.0.113.7', 80), timeout=0.05)\n"
+            "    print('connected')\n"
+            "except OSError as exc:\n"
+            "    print('attempted', type(exc).__name__)\n"
+        )
+    }
+
+    def _scratch(text: str):
+        return SimpleNamespace(
+            text=text,
+            agent_cfg={"tool_summary_inject": False},
+            available_all={"run_script"},
+            available={"run_script"},
+            visible={"run_script"},
+            tool_names={"run_script"},
+            sources=[],
+            ledger=EvidenceLedger(),
+            fail_counts={},
+            web_search_ok=set(),
+            page_ok=set(),
+            sms_sent=set(),
+            agenda_created=set(),
+            exact_need=TurnContext(text=text, role="fast").exact_need,
+            offer_tools=True,
+            chat_tools=[],
+            messages=[],
+            sms_draft=None,
+            email_draft=None,
+        )
+
+    # 1. Decline: prompts once with host details, clears card pin, records decline.
+    prompts: list[str] = []
+
+    class _Loop(_Run):
+        def __init__(self, decision: str) -> None:
+            super().__init__()
+            self.tools = registry
+            self.max_rounds = 4
+            self.confirm_writes = True
+            self.confirm_run = False
+            self._expected_tools = {"run_script"}
+            self._look = None
+            self._timer = None
+            self._decision = decision
+
+        def _tool_message(self, name: str, content: str) -> dict[str, str]:
+            return {"role": "tool", "name": name, "content": content}
+
+        async def request_confirm(self, _cid: str, _name: str, _args: dict, summary: str) -> str:
+            prompts.append(summary)
+            return self._decision
+
+    ctx_dec = TurnContext(text="fetch 203.0.113.7", role="fast")
+    scr_dec = _scratch(ctx_dec.text)
+    loop_dec = _Loop("decline")
+    await execute_call(
+        loop_dec,
+        ctx_dec,
+        scr_dec,
+        "run_script",
+        args,
+        summary="run_script",
+        call_fp="sbx-dec",
+        round_i=1,
+        call_i=0,
+        fanout_results=None,
+    )
+    assert len(prompts) == 1
+    assert "203.0.113.7" in prompts[0]
+    assert "run_script" in ctx_dec.declined_tools
+    assert ctx_dec.decline_needs_finish is True
+    assert scr_dec.messages and "Declined by user." in scr_dec.messages[-1]["content"]
+
+    # 2. Allow: prompts once and immediately re-runs with network allowed.
+    prompts.clear()
+    ctx_ok = TurnContext(text="fetch 203.0.113.7", role="fast")
+    scr_ok = _scratch(ctx_ok.text)
+    loop_ok = _Loop("allow")
+    await execute_call(
+        loop_ok,
+        ctx_ok,
+        scr_ok,
+        "run_script",
+        args,
+        summary="run_script",
+        call_fp="sbx-ok",
+        round_i=1,
+        call_i=0,
+        fanout_results=None,
+    )
+    assert len(prompts) == 1
+    assert "attempted" in scr_ok.messages[-1]["content"] or "connected" in scr_ok.messages[-1]["content"]
+    assert "no network" not in scr_ok.messages[-1]["content"]

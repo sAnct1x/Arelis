@@ -19,6 +19,11 @@ from arelis.ui.icons import (
     window_minimize_icon,
 )
 from arelis.ui.theme import SPACE, control_pad_y, space_box
+from arelis.ui.window_resize import (
+    cursor_for_hit,
+    hit_test_resize,
+    try_system_resize,
+)
 
 
 def _chrome_btn(
@@ -328,6 +333,12 @@ class TitleBar(QWidget):
     def mousePressEvent(self, event: QMouseEvent) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             window = self._window()
+            if window is not None and try_system_resize(
+                window, event.globalPosition().toPoint()
+            ):
+                self._drag_pos = None
+                event.accept()
+                return
             if _start_system_move(window):
                 self._drag_pos = None
                 event.accept()
@@ -346,6 +357,12 @@ class TitleBar(QWidget):
                 w.move(event.globalPosition().toPoint() - self._drag_pos)
             event.accept()
         else:
+            w = self._window()
+            shape = cursor_for_hit(hit_test_resize(w)) if w is not None else None
+            if shape is not None:
+                self.setCursor(shape)
+            else:
+                self.unsetCursor()
             super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:

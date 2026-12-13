@@ -210,6 +210,12 @@ def test_controller_dvr_lifecycle_offline(tmp_path: Path, qapp) -> None:
         assert ctrl.dvrRateLabel == "-5x"
         ctrl.returnToLive()
         assert ctrl.mode == "live"
+        # Scrubbing from live mode auto-enters the latest recorded session.
+        ctrl.scrubDvr(0.5)
+        assert ctrl.mode == "dvr"
+        assert abs(ctrl.dvrProgress - 0.5) < 1e-3
+        ctrl.returnToLive()
+        assert ctrl.mode == "live"
     finally:
         ctrl.shutdown()
 

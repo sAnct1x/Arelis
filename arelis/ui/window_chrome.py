@@ -589,6 +589,7 @@ class WindowChrome:
         # Floats follow the coil. Remask waits for _on_resize_settled —
         # reshape here put setMask back on every drag pixel.
         self._place_filament_floats(reshape=False)
+        self._position_size_grip()
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -682,6 +683,21 @@ class WindowChrome:
 
     def _sync_chrome_state(self) -> None:
         self.title_bar.sync_window_state(self)
+        self._position_size_grip()
+
+    def _position_size_grip(self) -> None:
+        grip = getattr(self, "size_grip", None)
+        if grip is None:
+            return
+        if self.isMaximized() or self.isFullScreen():
+            grip.hide()
+            return
+        grip.move(
+            max(0, self.width() - grip.width()),
+            max(0, self.height() - grip.height()),
+        )
+        grip.show()
+        grip.raise_()
 
     def _on_resize_settled(self) -> None:
         self._apply_round_mask()

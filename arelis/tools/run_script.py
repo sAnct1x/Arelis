@@ -149,6 +149,17 @@ class RunScriptTool:
         if path is not None:
             clear_script_pin(path)
 
+    def clear_sandbox_card(self, args: dict[str, Any]) -> None:
+        """Clear pending sandbox card state after a declined confirmation."""
+        from arelis.tools.code_sandbox import call_key, is_sandbox_call
+
+        if not is_sandbox_call(args):
+            return
+        key = call_key(args)
+        self._carded.discard(key)
+        self._outside.pop(key, None)
+        self._network.pop(key, None)
+
     def user_approved_script(self, args: dict[str, Any]) -> bool:
         """True when these exact bytes are already approved.
 

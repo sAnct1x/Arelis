@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import time
 from typing import Any
+from uuid import uuid4
 
 from arelis.core.events import Event, EventType
 from arelis.core.evidence import classify_fetch_failure
@@ -131,6 +134,19 @@ async def execute_call(
                 else:
                     result = await loop.tools.call(name, **args)
                     ms = int((time.perf_counter() - t0) * 1000)
+                    if (
+                        name == "run_script"
+                        and not result.ok
+                        and isinstance(result.data, dict)
+                        and (
+                            "network_hosts" in result.data
+                            or "outside_writes" in result.data
+                        )
+                    ):
+                        result, extra_ms = await _maybe_confirm_sandbox_retry(
+                            loop, ctx, r, name, args, result
+                        )
+                        ms += extra_ms
         finally:
             if unbind_image is not None:
                 unbind_image.set_progress(None)
@@ -254,3 +270,67 @@ async def execute_call(
         r.tool_names = tool_names
         r.chat_tools = chat_tools
     return False
+
+
+async def _maybe_confirm_sandbox_retry(
+    loop: Any,
+    ctx: TurnContext,
+    r: RoundScratch,
+    name: str,
+    args: dict[str, Any],
+    result: Any,
+) -> tuple[Any, int]:
+    """Prompt the sandbox network/outside-write card immediately and retry once if allowed."""
+    req = getattr(loop, "request_confirm", None)
+    needs_fn = getattr(loop.tools, "needs_confirm", None)
+    if not callable(req) or not callable(needs_fn):
+        return result, 0
+    needs = needs_fn(
+        name,
+        args,
+        confirm_writes=getattr(loop, "confirm_writes", True),
+        confirm_run=getattr(loop, "confirm_run", True),
+        allow_writes_this_turn=ctx.allow_writes_this_turn,
+        asked=name in getattr(loop, "_expected_tools", ()),
+        run_declined=ctx.run_card_declined(),
+    )
+    if not needs:
+        return result, 0
+    desc_fn = getattr(loop.tools, "describe_call", None)
+    card_text = (
+        desc_fn(name, args)
+        if callable(desc_fn)
+        else f"Let {name} use the requested sandbox access?"
+    )
+    confirm_t0 = time.perf_counter()
+    await loop.bus.publish(
+        Event(EventType.THINKING, {"text": f"phase=confirm waiting Allow for {name}"})
+    )
+    hb_fn = getattr(loop, "_confirm_wait_heartbeat", None)
+    heartbeat = asyncio.create_task(hb_fn(name, confirm_t0)) if callable(hb_fn) else None
+    try:
+        decision = await req(uuid4().hex, name, args, card_text)
+    finally:
+        if heartbeat is not None:
+            heartbeat.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await heartbeat
+    if decision in {"allow", "allow_turn", "allow_always"}:
+        if decision == "allow_turn":
+            ctx.allow_writes_this_turn = True
+        t1 = time.perf_counter()
+        retry = await loop.tools.call(name, **args)
+        return retry, int((time.perf_counter() - t1) * 1000)
+
+    tool_obj = loop.tools.get(name)
+    clear_sbx = getattr(tool_obj, "clear_sandbox_card", None)
+    if callable(clear_sbx):
+        clear_sbx(args)
+    from arelis.core.turn_confirm import confirm_action_key
+    from arelis.tools.base import ToolResult
+
+    ctx.declined_tools.add(name)
+    ctx.declined_actions.add(confirm_action_key(name, args))
+    ctx.declined_calls.append((name, {}))
+    ctx.decline_needs_finish = True
+    return ToolResult(ok=False, output="Declined by user.", data={"declined": True}), 0

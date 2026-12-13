@@ -344,6 +344,10 @@ class MemoryStore:
         """Reject other active facts that share this key."""
         return facts._supersede_active_by_key(self, key, except_id=except_id)
 
+    def consolidate_duplicate_facts(self) -> int:
+        """Merge near-duplicate live facts in place. Returns count consolidated."""
+        return facts.consolidate_duplicate_facts(self)
+
     def active_fact_texts(self, *, limit: int = 24) -> list[str]:
         return facts.active_fact_texts(self, limit=limit)
 

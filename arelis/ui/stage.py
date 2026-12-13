@@ -98,6 +98,7 @@ class StageBackground(QWidget):
         self.setObjectName("StageRoot")
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setAutoFillBackground(False)
+        self.setMouseTracking(True)
 
     def paintEvent(self, event: QPaintEvent) -> None:
         # Intentionally empty — full-bleed atmosphere comes from ArelisWindow.

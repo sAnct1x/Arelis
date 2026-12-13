@@ -179,36 +179,28 @@ def _abs_coords(x: float, y: float) -> tuple[int, int]:
     return max(0, min(65535, ax)), max(0, min(65535, ay))
 
 
-_TYPE_CHUNK_CHARS = 32
+_TYPE_CHUNK_CHARS = 1
 
 
 async def type_text(text: str) -> None:
     await cooperative_wait(0.05)
     if not text:
         return
-    for start in range(0, len(text), _TYPE_CHUNK_CHARS):
-        chunk = text[start : start + _TYPE_CHUNK_CHARS]
-        events = []
-        for ch in chunk:
-            if ch == "\r":
-                continue
-            if ch == "\n":
-                events.append(_key_event(0x0D, up=False))
-                events.append(_key_event(0x0D, up=True))
-                continue
-            if ch == "\t":
-                events.append(_key_event(0x09, up=False))
-                events.append(_key_event(0x09, up=True))
-                continue
+    # Send one character (down + up) per SendInput batch with brief pacing so
+    # Windows 11 WinUI3 Notepad RichEditBox/TSF never drops or garbles bursts.
+    chars = [ch for ch in text if ch != "\r"]
+    for idx, ch in enumerate(chars):
+        if ch == "\n":
+            events = [_key_event(0x0D, up=False), _key_event(0x0D, up=True)]
+        elif ch == "\t":
+            events = [_key_event(0x09, up=False), _key_event(0x09, up=True)]
+        else:
             units = _utf16_units(ch)
-            for unit in units:
-                events.append(_key_event(0, up=False, scan_unit=unit))
-            for unit in units:
-                events.append(_key_event(0, up=True, scan_unit=unit))
-        if events:
-            _send(events)
-        if start + _TYPE_CHUNK_CHARS < len(text):
-            await cooperative_wait(0.01)
+            events = [_key_event(0, up=False, scan_unit=unit) for unit in units]
+            events.extend(_key_event(0, up=True, scan_unit=unit) for unit in units)
+        _send(events)
+        if idx + 1 < len(chars):
+            await cooperative_wait(0.008 if ch in {"\n", "\t"} else 0.004)
 
 
 def parse_key(name: str) -> int | None:

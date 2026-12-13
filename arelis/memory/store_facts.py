@@ -620,6 +620,85 @@ def dedupe_and_promote_existing(store: MemoryStore) -> int:
     return changed
 
 
+def consolidate_duplicate_facts(store: MemoryStore) -> int:
+    """Merge active/pending near-duplicate fact clusters using canonical matching.
+
+    Preserves distinct subjects (e.g. "my sister's finder" vs "my finder") while
+    rejecting older duplicate wordings. Safe and idempotent on repeated calls.
+    Returns the number of duplicate rows consolidated.
+    """
+    if not _facts_table_exists(store):
+        return 0
+    rows = _live_fact_rows(store)
+    clusters: list[list[Any]] = []
+    for row in rows:
+        placed = False
+        for cluster in clusters:
+            if any(_same_cluster(row, member) for member in cluster):
+                cluster.append(row)
+                placed = True
+                break
+        if not placed:
+            clusters.append([row])
+    merged = 0
+    now = _utc_now()
+    for cluster in clusters:
+        if len(cluster) < 2:
+            continue
+        survivor = _pick_survivor(cluster)
+        latest = _latest_member(cluster)
+        created_dates = [str(r["created_at"] or "") for r in cluster if r["created_at"]]
+        updated_dates = [str(r["updated_at"] or "") for r in cluster if r["updated_at"]]
+        created_at = min(created_dates) if created_dates else now
+        updated_at = max(updated_dates) if updated_dates else created_at
+        key = next((k for k in (_row_key(r) for r in cluster) if k), None)
+        source = (
+            "explicit"
+            if any(str(r["source"]) == "explicit" for r in cluster)
+            else str(latest["source"])
+        )
+        status = (
+            "active"
+            if any(str(r["status"]) == "active" for r in cluster)
+            else str(survivor["status"])
+        )
+        sid = next((r["session_id"] for r in cluster if r["session_id"]), survivor["session_id"])
+        store._conn.execute(
+            """
+            UPDATE facts
+            SET text = ?, source = ?, status = ?,
+                created_at = ?, updated_at = ?, session_id = ?, key = ?
+            WHERE id = ?
+            """,
+            (
+                str(latest["text"]),
+                source,
+                status,
+                created_at,
+                updated_at,
+                sid,
+                key,
+                int(survivor["id"]),
+            ),
+        )
+        for row in cluster:
+            if int(row["id"]) == int(survivor["id"]):
+                continue
+            cur = store._conn.execute(
+                """
+                UPDATE facts
+                SET status = 'rejected', updated_at = ?
+                WHERE id = ? AND status != 'rejected'
+                """,
+                (now, int(row["id"])),
+            )
+            if cur.rowcount:
+                merged += 1
+    if merged:
+        store._conn.commit()
+    return merged
+
+
 def _supersede_active_by_key(
     store: MemoryStore, key: str, *, except_id: int | None = None
 ) -> None:

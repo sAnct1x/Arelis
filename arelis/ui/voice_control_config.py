@@ -194,7 +194,7 @@ def parse_voice_controller_config(config: dict[str, Any]) -> VoiceControllerConf
     # real conversation turns (STT is single-threaded under a lock).
     # Cap wake clips short -- a stuck VAD used to dump multi-minute buffers
     # into Whisper, which hallucinated junk and never matched the wake.
-    wake_silence = int(wake_cfg.get("silence_ms", 900))
+    wake_silence = int(wake_cfg.get("silence_ms", 500))
     wake_detector_defaults: dict[str, Any] = {
         **detector_defaults,
         "silence_ms": wake_silence,

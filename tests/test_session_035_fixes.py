@@ -658,3 +658,110 @@ def test_desktop_input_win_cached() -> None:
     arr = (cls1 * 2)(ev1, ev2)
     assert len(arr) == 2
 
+
+def test_filament_window_resize_handles_and_titlebar_delegation(
+    arelis_window, qt_app, monkeypatch
+) -> None:
+    from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    from arelis.ui.settings_host import apply_window_theme
+    from arelis.ui.window_resize import (
+        HTBOTTOM,
+        HTBOTTOMLEFT,
+        HTBOTTOMRIGHT,
+        HTLEFT,
+        HTRIGHT,
+        HTTOP,
+        HTTOPLEFT,
+        HTTOPRIGHT,
+        hit_test_resize_at,
+    )
+
+    win = arelis_window(
+        {
+            "ui": {"default_width": 1200, "default_height": 800, "theme": "filament"},
+            "voice": {"enabled": False},
+        }
+    )
+    win.show()
+    apply_window_theme(win, "filament", persist=False)
+    win.resize(1200, 800)
+    win.move(100, 100)
+    qt_app.processEvents()
+
+    assert win.size_grip.objectName() == "WindowSizeGrip"
+    assert win.size_grip.isVisible()
+    assert win.size_grip.x() == win.width() - win.size_grip.width()
+    assert win.size_grip.y() == win.height() - win.size_grip.height()
+
+    geo = win.frameGeometry()
+    assert hit_test_resize_at(win, geo.left() + 2, geo.top() + 2) == HTTOPLEFT
+    assert hit_test_resize_at(win, geo.center().x(), geo.top() + 2) == HTTOP
+    assert hit_test_resize_at(win, geo.right() - 2, geo.top() + 2) == HTTOPRIGHT
+    assert hit_test_resize_at(win, geo.left() + 2, geo.center().y()) == HTLEFT
+    assert hit_test_resize_at(win, geo.right() - 2, geo.center().y()) == HTRIGHT
+    assert hit_test_resize_at(win, geo.left() + 2, geo.bottom() - 2) == HTBOTTOMLEFT
+    assert hit_test_resize_at(win, geo.center().x(), geo.bottom() - 2) == HTBOTTOM
+    assert hit_test_resize_at(win, geo.right() - 2, geo.bottom() - 2) == HTBOTTOMRIGHT
+
+    resized_calls: list[QPoint] = []
+    monkeypatch.setattr(
+        "arelis.ui.chrome.try_system_resize",
+        lambda _w, gpos: resized_calls.append(gpos) or True,
+    )
+    ev = QMouseEvent(
+        QEvent.Type.MouseButtonPress,
+        QPointF(20.0, 2.0),
+        QPointF(geo.left() + 20.0, geo.top() + 2.0),
+        Qt.MouseButton.LeftButton,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    win.title_bar.mousePressEvent(ev)
+    assert len(resized_calls) == 1
+
+
+def test_wake_silence_default_is_500ms() -> None:
+    from arelis.ui.voice_control_config import parse_voice_controller_config
+
+    cfg = parse_voice_controller_config({})
+    assert cfg.wake_detector_defaults["silence_ms"] == 500
+    assert cfg.wake_detector_defaults["short_silence_ms"] == 500
+
+
+def test_consolidate_duplicate_facts_is_idempotent_and_preserves_distinct(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(
+        "arelis.profile.load_standing_profile",
+        lambda path=None: {"name": "Christopher", "prefer_called": "Chris"},
+    )
+    store = MemoryStore(tmp_path / "memory.db")
+    try:
+        # Bypass add_fact's live dedupe by inserting raw rows like older archives.
+        now = "2026-11-11T10:00:00Z"
+        later = "2026-12-07T10:00:00Z"
+        store._conn.execute(
+            "INSERT INTO facts (text, source, status, created_at, updated_at) VALUES (?, 'explicit', 'active', ?, ?)",
+            ("Christopher's finder scope is a 9x50 right-angle finder.", now, now),
+        )
+        store._conn.execute(
+            "INSERT INTO facts (text, source, status, created_at, updated_at) VALUES (?, 'explicit', 'active', ?, ?)",
+            ("Christopher's finder is a 9x50 right angle finder.", later, later),
+        )
+        store._conn.execute(
+            "INSERT INTO facts (text, source, status, created_at, updated_at) VALUES (?, 'explicit', 'active', ?, ?)",
+            ("my sister's finder is an 8x50 straight-through finder.", later, later),
+        )
+        store._conn.commit()
+        assert len(store.list_facts(status="active")) == 3
+
+        assert store.consolidate_duplicate_facts() == 1
+        active = store.list_facts(status="active")
+        assert len(active) == 2
+        assert any("sister" in r["text"] for r in active)
+        assert store.consolidate_duplicate_facts() == 0
+    finally:
+        store.close()
+
