@@ -1105,7 +1105,7 @@ ITEMS = [
         "browser",
         "Open https://example.com with the browser tool, then call the browser tool with action=pdf to save the page as a PDF.",
         ["browser"],
-        files=[(".pdf", "example domain")],
+        files=[(".pdf", "documentation examples")],
         timeout=420,
         notes="Probe. Verify the pdf lands under outputs/test_matrix on a dry run.",
     ),

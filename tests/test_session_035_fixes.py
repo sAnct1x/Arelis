@@ -335,6 +335,7 @@ async def test_sdcpp_progress_offthread_and_watchdog_refresh(
         workspace=WorkspaceRoots.from_paths([str(tmp_path)]),
         config={"tools": {"image": {"backend": "sdcpp"}}},
     )
+    monkeypatch.setattr(tool, "_sdcpp_supported", lambda: True)
     res = await tool._run_sdcpp(
         {},
         prompt="test",

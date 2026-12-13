@@ -79,3 +79,21 @@ def test_esc_opens_pause_menu(qt_app, monkeypatch, tmp_path) -> None:
     assert not window.pause.isVisible()
     assert window.isHidden()
     set_system(None)
+
+
+def test_world_window_solar_graceful_without_rebound(qt_app, monkeypatch, tmp_path) -> None:
+    from arelis.physics.runtime import get_system, set_system
+    from arelis.ui import reality_bridge
+    from arelis.ui.world_window import WorldWindow
+
+    monkeypatch.setenv("ARELIS_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(reality_bridge, "rebound_available", lambda: False)
+    set_system(None)
+    window = WorldWindow(WorldScene())
+    window.show()
+    qt_app.processEvents()
+    window.enter_solar()
+    assert window.solar_active()
+    assert get_system() is None
+    window.hide()
+    set_system(None)

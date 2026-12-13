@@ -189,6 +189,7 @@ class LaunchSplash(QWidget):
         """Choreographed orbital bloom + synchronized cross-dissolve into ``window``."""
         from arelis.ui.motion import motion_enabled
 
+        self._status = "Ready"
         if not motion_enabled():
             window.setWindowOpacity(1.0)
             self.finish()
@@ -198,7 +199,6 @@ class LaunchSplash(QWidget):
         self._handoff_window = window
         self._handoff_on_done = on_done
         self._handoff_t0 = time.monotonic()
-        self._status = "Ready"
         self.raise_()
         if not self._tick.isActive():
             self._tick.start()
