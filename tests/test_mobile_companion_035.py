@@ -164,3 +164,38 @@ async def test_mobile_events_sse_snapshot_push_and_clean_stop() -> None:
                 assert json.loads(data2.removeprefix("data: "))["title"] == "Build done"
     finally:
         await _stop(bus, task, server)
+
+
+@pytest.mark.asyncio
+async def test_tailscale_remote_ipv4_detection_and_status(monkeypatch) -> None:
+    from arelis import sms_ingest
+
+    monkeypatch.setattr(
+        sms_ingest,
+        "_hostname_ipv4_bounded",
+        lambda: ["100.90.12.34", "192.168.1.25"],
+    )
+    monkeypatch.setattr(sms_ingest, "_route_ipv4", lambda: "192.168.1.25")
+    ordered = sms_ingest.list_lan_ipv4()
+    assert ordered == ["192.168.1.25", "100.90.12.34"]
+    assert sms_ingest.detect_remote_ipv4() == "100.90.12.34"
+
+    bus = EventBus()
+    task = asyncio.create_task(bus.run())
+    port = _free_port()
+    server = InboundIngestServer(
+        bus,
+        asyncio.get_running_loop(),
+        token="test-token",
+        host="0.0.0.0",
+        port=port,
+    )
+    try:
+        assert server._detect_remote_url() == f"http://100.90.12.34:{port}"
+        st = server.mobile.status()
+        assert st["remote_url"] == f"http://100.90.12.34:{port}"
+    finally:
+        bus.stop()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task

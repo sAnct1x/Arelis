@@ -658,6 +658,10 @@ fun HouseViewModel.applyTicket(raw: String) {
     prefs.lanUrls = ticket.lanUrls
     prefs.ingestPort = ticket.lanUrls.firstNotNullOfOrNull(::portOf) ?: 8765
     prefs.relayUrl = ticket.relayUrl
+    if (prefs.remoteUrl.isBlank()) {
+        val ts = ticket.urls.firstOrNull { isTailscaleHost(hostOf(it).orEmpty()) }
+        if (!ts.isNullOrBlank()) prefs.remoteUrl = ts
+    }
     prefs.deviceKey
     prefs.listenUrl = ""
     viewModelScope.launch(Dispatchers.IO) {

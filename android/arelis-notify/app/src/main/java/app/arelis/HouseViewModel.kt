@@ -259,6 +259,12 @@ class HouseViewModel(application: Application) : AndroidViewModel(application) {
         val rId = place?.optJSONObject("room")?.optString("id").orEmpty()
         val chatId = status.optJSONObject("chat")?.optString("id").orEmpty()
         if (chatId.isNotBlank()) prefs.focusChat = chatId
+        val autoRemote = status.optString("remote_url").trim()
+        if (autoRemote.isNotEmpty() && (prefs.remoteUrl.isBlank() || isTailscaleHost(hostOf(prefs.remoteUrl).orEmpty()))) {
+            if (prefs.remoteUrl != autoRemote) {
+                prefs.remoteUrl = autoRemote
+            }
+        }
 
         val wasPhone = _state.value.mode == HouseMode.OnThePhone
         _state.update { s ->
@@ -291,6 +297,7 @@ class HouseViewModel(application: Application) : AndroidViewModel(application) {
             s.copy(
                 mode = HouseMode.AtTheHouse,
                 route = route,
+                remoteUrl = prefs.remoteUrl,
                 warmup = warm,
                 roomName = room,
                 roomId = rId,

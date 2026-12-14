@@ -94,9 +94,11 @@ def _gradle_env() -> dict[str, str]:
 def main() -> int:
     sys.path.insert(0, str(ROOT))
     from arelis.companion_pack import (
-        describe_apk,
+        ApkOffer,
         env_keystore_configured,
+        file_sha256,
         parse_gradle_version,
+        sidecar_path,
         write_sidecar,
     )
 
@@ -128,10 +130,18 @@ def main() -> int:
     STAGED.mkdir(parents=True, exist_ok=True)
     dest = STAGED / "arelis.apk"
     shutil.copy2(built, dest)
-    offer = describe_apk(dest)
-    if offer is None:
-        print("Built APK could not be described.", file=sys.stderr)
-        return 2
+    for stale in (sidecar_path(dest), dest.with_name(dest.name + ".json")):
+        if stale.exists():
+            stale.unlink()
+    offer = ApkOffer(
+        path=dest,
+        version_code=expected.version_code,
+        version_name=expected.version_name,
+        sha256=file_sha256(dest),
+        size=dest.stat().st_size,
+        signed=kind,
+        source=str(dest),
+    )
     write_sidecar(dest, offer)
     print(f"Staged {dest}")
     print(f"  version {offer.version_name} ({offer.version_code})")

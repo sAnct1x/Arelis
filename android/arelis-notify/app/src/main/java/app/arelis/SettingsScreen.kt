@@ -15,6 +15,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,58 +94,6 @@ fun SettingsScreen(
                 )
             }
             Spacer(Modifier.height(Ember.gap))
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "remote house (tailscale / vpn)",
-                    color = Campfire.accent,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Optional fallback when you leave home Wi-Fi so you keep Qwen4, files, and tools over 5G.",
-                    color = Campfire.dim,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                BasicTextField(
-                    value = remoteUrl,
-                    onValueChange = onRemoteUrlChange,
-                    singleLine = true,
-                    textStyle = TextStyle(color = Campfire.text, fontSize = 14.sp),
-                    cursorBrush = SolidColor(Campfire.accent),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(EmberShapeTight)
-                        .background(Campfire.well)
-                        .border(1.dp, Campfire.rim, EmberShapeTight)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    decorationBox = { inner ->
-                        if (remoteUrl.isEmpty()) {
-                            Text("http://100.x.y.z:8765", color = Campfire.coal, fontSize = 14.sp)
-                        }
-                        inner()
-                    },
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GhostLink("test remote", onTestRemote)
-                    if (remoteUrl.isNotBlank()) {
-                        GhostLink("clear", { onRemoteUrlChange("") })
-                    }
-                }
-                if (remoteTestNote.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(remoteTestNote, color = Campfire.hint, fontSize = 12.sp)
-                }
-            }
-            Spacer(Modifier.height(Ember.gap))
             GlassCard(onClick = onMemory, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "memory",
@@ -152,14 +104,14 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (cachedFactCount > 0) "$cachedFactCount mirrored facts" else "view active facts",
+                    if (cachedFactCount > 0) "$cachedFactCount saved facts" else "view active facts",
                     color = Campfire.text,
                     fontWeight = FontWeight.Medium,
                     fontSize = 17.sp,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Inspect or edit durable facts, mirrored to Gemma when the house is away.",
+                    "Inspect or edit durable facts, also synced to your phone for offline chat.",
                     color = Campfire.dim,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -183,7 +135,7 @@ fun SettingsScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Typed LiteRT-LM fallback when both LAN and remote house are unreachable.",
+                    "Answers locally on your phone when your PC is off or out of reach.",
                     color = Campfire.dim,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -193,6 +145,70 @@ fun SettingsScreen(
                     GhostLink("remove offline model", onRemoveGemma)
                 } else {
                     GhostLink("install offline model (~2.6 GB)", onInstallGemma)
+                }
+            }
+            Spacer(Modifier.height(Ember.gap))
+            var remoteExpanded by remember { mutableStateOf(false) }
+            GlassCard(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "remote access",
+                    color = Campfire.accent,
+                    fontSize = 11.sp,
+                    letterSpacing = 1.8.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (remoteUrl.isNotBlank()) "auto-linked for 5G" else "optional · auto with Tailscale",
+                    color = Campfire.text,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 17.sp,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Reach your PC over cellular without changing QR codes. Fills in automatically if Tailscale is running.",
+                    color = Campfire.dim,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+                Spacer(Modifier.height(6.dp))
+                GhostLink(if (remoteExpanded) "hide details" else "configure", { remoteExpanded = !remoteExpanded })
+                if (remoteExpanded) {
+                    Spacer(Modifier.height(8.dp))
+                    BasicTextField(
+                        value = remoteUrl,
+                        onValueChange = onRemoteUrlChange,
+                        singleLine = true,
+                        textStyle = TextStyle(color = Campfire.text, fontSize = 14.sp),
+                        cursorBrush = SolidColor(Campfire.accent),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(EmberShapeTight)
+                            .background(Campfire.well)
+                            .border(1.dp, Campfire.rim, EmberShapeTight)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        decorationBox = { inner ->
+                            if (remoteUrl.isEmpty()) {
+                                Text("http://100.x.y.z:8765", color = Campfire.coal, fontSize = 14.sp)
+                            }
+                            inner()
+                        },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GhostLink("test remote", onTestRemote)
+                        if (remoteUrl.isNotBlank()) {
+                            GhostLink("clear", { onRemoteUrlChange("") })
+                        }
+                    }
+                    if (remoteTestNote.isNotBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(remoteTestNote, color = Campfire.hint, fontSize = 12.sp)
+                    }
                 }
             }
             Spacer(Modifier.height(Ember.gap))
@@ -349,112 +365,6 @@ fun SettingsScreen(
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
                 )
-            }
-            Spacer(Modifier.height(Ember.gap))
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "remote house (tailscale / vpn)",
-                    color = Campfire.accent,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Optional fallback when you leave home Wi-Fi so you keep Qwen4, files, and tools over 5G.",
-                    color = Campfire.dim,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-                Spacer(Modifier.height(10.dp))
-                BasicTextField(
-                    value = remoteUrl,
-                    onValueChange = onRemoteUrlChange,
-                    singleLine = true,
-                    textStyle = TextStyle(color = Campfire.text, fontSize = 14.sp),
-                    cursorBrush = SolidColor(Campfire.accent),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(EmberShapeTight)
-                        .background(Campfire.well)
-                        .border(1.dp, Campfire.rim, EmberShapeTight)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    decorationBox = { inner ->
-                        if (remoteUrl.isEmpty()) {
-                            Text("http://100.x.y.z:8765", color = Campfire.coal, fontSize = 14.sp)
-                        }
-                        inner()
-                    },
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GhostLink("test remote", onTestRemote)
-                    if (remoteUrl.isNotBlank()) {
-                        GhostLink("clear", { onRemoteUrlChange("") })
-                    }
-                }
-                if (remoteTestNote.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(remoteTestNote, color = Campfire.hint, fontSize = 12.sp)
-                }
-            }
-            Spacer(Modifier.height(Ember.gap))
-            GlassCard(onClick = onMemory, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "memory",
-                    color = Campfire.accent,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    if (cachedFactCount > 0) "$cachedFactCount mirrored facts" else "view active facts",
-                    color = Campfire.text,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 17.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Inspect or edit durable facts, mirrored to Gemma when the house is away.",
-                    color = Campfire.dim,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            Spacer(Modifier.height(Ember.gap))
-            GlassCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    "offline brain",
-                    color = Campfire.accent,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.8.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    if (gemmaReady) "Gemma 4 E2B installed${if (gemmaSizeText.isNotBlank()) " ($gemmaSizeText)" else ""}" else "Not installed",
-                    color = Campfire.text,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 17.sp,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Typed LiteRT-LM fallback when both LAN and remote house are unreachable.",
-                    color = Campfire.dim,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                if (gemmaReady) {
-                    GhostLink("remove offline model", onRemoveGemma)
-                } else {
-                    GhostLink("install offline model (~2.6 GB)", onInstallGemma)
-                }
             }
         }
     }

@@ -49,6 +49,16 @@ fun subnetPrefix(ipv4: String): String? {
     return parts.take(3).joinToString(".")
 }
 
+fun isTailscaleHost(host: String): Boolean {
+    val clean = host.trim().lowercase()
+    if (clean.endsWith(".ts.net")) return true
+    val parts = clean.split(".")
+    if (parts.size != 4) return false
+    val first = parts[0].toIntOrNull() ?: return false
+    val second = parts[1].toIntOrNull() ?: return false
+    return first == 100 && second in 64..127
+}
+
 /**
  * URLs to try before giving up and listening for a beacon.
  * Stored addresses first, then the last known host rewritten onto the

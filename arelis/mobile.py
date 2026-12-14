@@ -105,6 +105,7 @@ class MobileHub:
         self.view_chat_fn: Callable[[str], dict[str, Any] | None] | None = None
         self.mint_chat_fn: Callable[[], dict[str, Any] | None] | None = None
         self.speak_fn: Callable[[str], bytes | None] | None = None
+        self.remote_url_fn: Callable[[], str] | None = None
         self._turn_q: queue.Queue[dict[str, Any] | None] | None = None
         self._sse_subs: set[queue.Queue[dict[str, Any] | None]] = set()
         self._turn_lock = threading.Lock()
@@ -255,6 +256,12 @@ class MobileHub:
         pending = confirm
         if wanted and wanted != pc_id and wanted != self._confirm_session_id:
             pending = None
+        remote_url = ""
+        if self.remote_url_fn is not None:
+            try:
+                remote_url = str(self.remote_url_fn() or "").strip()
+            except Exception as exc:
+                log.warning("remote_url lookup failed: %s", exc)
         return {
             "ok": True,
             "mode": "at_the_house",
@@ -262,6 +269,7 @@ class MobileHub:
             "warmup": warmup,
             "busy": busy,
             "model": model,
+            "remote_url": remote_url,
             "pending_confirm": pending,
             "notices": notices,
             "glances": glances[-8:],

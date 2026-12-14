@@ -8,6 +8,7 @@ is open. Auth is a shared token from data/secrets.yaml.
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import os
 import socket
@@ -177,20 +178,37 @@ def _route_ipv4() -> str | None:
     return None
 
 
+_TAILSCALE_NET = ipaddress.IPv4Network("100.64.0.0/10")
+
+
+def _is_tailscale_ipv4(ip: str) -> bool:
+    try:
+        return ipaddress.IPv4Address(ip) in _TAILSCALE_NET
+    except ValueError:
+        return False
+
+
+def detect_remote_ipv4() -> str | None:
+    """First Tailscale / CGNAT IPv4 (100.64.0.0/10) bound on this host, if any."""
+    for ip in list_lan_ipv4():
+        if _is_tailscale_ipv4(ip):
+            return ip
+    return None
+
+
 def list_lan_ipv4() -> list[str]:
     """Best-effort private IPv4 addresses for companion URL hints.
 
-    If the hostname resolver never returns, later calls in this process
-    skip it and return only the outbound route address, or an empty list
-    when that route is missing too.
+    Non-Tailscale LAN addresses stay first; Tailscale (100.64.0.0/10) trails
+    so primary LAN QR/beacon stays fast while remote auto-discovery still sees it.
     """
     found = _hostname_ipv4_bounded()
-    # Route address goes first only when the hostname list does not already
-    # contain it. That keeps the previous order on a fast lookup.
     route = _route_ipv4()
     if route and route not in found:
         found.insert(0, route)
-    return found
+    lan = [ip for ip in found if not _is_tailscale_ipv4(ip)]
+    remote = [ip for ip in found if _is_tailscale_ipv4(ip)]
+    return lan + remote
 
 
 def format_ingest_listen_urls(port: int, *, host: str = DEFAULT_HOST) -> str:
@@ -516,10 +534,17 @@ class InboundIngestServer:
         self.port = int(port)
         self.seen = seen or SeenMessageStore()
         self.mobile = MobileHub()
+        self.mobile.remote_url_fn = self._detect_remote_url
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
         self._announce: Any = None
         self._mobile_hooked = False
+
+    def _detect_remote_url(self) -> str:
+        if self.host not in {"0.0.0.0", "::", ""}:
+            return ""
+        ip = detect_remote_ipv4()
+        return f"http://{ip}:{self.port}" if ip else ""
 
     @property
     def running(self) -> bool:

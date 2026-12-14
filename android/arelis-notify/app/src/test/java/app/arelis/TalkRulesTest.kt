@@ -201,5 +201,9 @@ class TalkRulesTest {
         assertTrue(GemmaEngine.present())
         val bubble = ChatBubble(id = "1", role = "assistant", text = "", streaming = true, status = "using web_search…")
         assertEquals("using web_search…", bubble.status)
+        assertTrue(isTailscaleHost("100.88.12.34"))
+        assertTrue(isTailscaleHost("my-pc.tail123.ts.net"))
+        assertFalse(isTailscaleHost("192.168.1.40"))
+        assertFalse(isTailscaleHost("100.128.0.1"))
     }
 }
