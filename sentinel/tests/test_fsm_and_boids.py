@@ -14,18 +14,17 @@ from sentinel.core.hive import SwarmHive
 def test_hive_spawns_initial_castes_and_scales_dynamically() -> None:
     hive = SwarmHive()
     snap = hive.world_snapshot()
-    assert snap["metrics"]["total_units"] == 22
+    assert snap["metrics"]["total_units"] == 10
     assert snap["metrics"]["by_caste"] == {
-        "harvester": 8,
-        "warden": 6,
-        "sanitizer": 4,
+        "warden": 4,
+        "sanitizer": 2,
         "tripwire": 4,
     }
 
-    # Scale Harvesters up to 12
+    # Scale Harvesters up to 12 on demand
     scale_up = hive.scale_caste("harvester", 12, tier="mk2")
     assert scale_up["count"] == 12
-    assert len(scale_up["spawned"]) == 4
+    assert len(scale_up["spawned"]) == 12
 
     # Verify newly spawned units are mk2 (10 tentacles)
     new_uid = scale_up["spawned"][0]
@@ -55,8 +54,8 @@ def test_narrow_caste_capability_sandbox_enforcement() -> None:
 
 def test_3d_boids_kinematics_separation_and_orbit() -> None:
     hive = SwarmHive()
-    u1 = hive.units["SNT-HRV-001"]
-    u2 = hive.units["SNT-HRV-002"]
+    u1 = hive.units["SNT-WRD-001"]
+    u2 = hive.units["SNT-WRD-002"]
     # Place two units almost on top of each other to verify separation force pushes them apart
     u1.position = [15.0, 0.0, 0.0]
     u2.position = [15.1, 0.0, 0.0]
@@ -103,7 +102,7 @@ async def test_hardware_emp_kill_switch_instant_halt_and_restore() -> None:
 
 def test_matrix_doctrines_and_swarm_pack_encirclement() -> None:
     hive = SwarmHive()
-    hrv = hive.units["SNT-HRV-001"]
+    hrv = hive._acquire_unit("harvester")
     trp = hive.units["SNT-TRP-001"]
     wrd = hive.units["SNT-WRD-001"]
     san = hive.units["SNT-SAN-001"]

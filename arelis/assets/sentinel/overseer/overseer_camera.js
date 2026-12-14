@@ -308,6 +308,7 @@ function focusSelectedUnit(root) {
 // every source), but stays put when a unit is selected.
 function fitSwarm(root) {
     snapOutOfCore(root)
+    root.cameraYaw = 0
     root.cameraMode = "fit"
     root.unitFocused = false
     applyOverview(root)

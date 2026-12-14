@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, QUrl
 from PySide6.QtGui import QVector3D
 
 from arelis.earth.frames import subsolar_lla
+from arelis.earth.v2_buildings import sphere_mesh_surface_vec
 from arelis.earth.v2_feeds import EARTH_RADIUS_KM
 
 GLOBE_RADIUS = 500.0  # QtQuick3D #Sphere (r=50) scaled by 10.0
@@ -18,20 +19,15 @@ GLOBE_RADIUS = 500.0  # QtQuick3D #Sphere (r=50) scaled by 10.0
 def lla_to_q3d(lat_deg: float, lon_deg: float, alt_m: float = 0.0) -> tuple[float, float, float]:
     """Convert geodetic (lat, lon, alt_m) to QtQuick3D globe scene coordinates.
 
-    Matches QtQuick3D #Sphere orientation:
+    Matches EarthSphereGeometry surface mesh so surface pins sit flush without floating.
       +Y = North Pole, +Z = Prime Meridian (lon=0), +X = +90°E.
     """
-    lat = math.radians(lat_deg)
-    lon = math.radians(lon_deg)
-    # Slightly exaggerate low-altitude markers so surface pins never Z-fight the sphere
+    surf = sphere_mesh_surface_vec(lat_deg, lon_deg, radius=GLOBE_RADIUS)
+    nrm = surf / max(1e-6, float(np.linalg.norm(surf)))
     alt_km = max(0.0, alt_m / 1000.0)
-    r = GLOBE_RADIUS * (1.0 + max(0.0025, alt_km / EARTH_RADIUS_KM))
-    cl = math.cos(lat)
-    return (
-        r * cl * math.sin(lon),
-        r * math.sin(lat),
-        r * cl * math.cos(lon),
-    )
+    lift = GLOBE_RADIUS * (alt_km / EARTH_RADIUS_KM) if alt_km > 0.05 else 0.004
+    pos = surf + nrm * lift
+    return (float(pos[0]), float(pos[1]), float(pos[2]))
 
 
 def _subsolar_vec3(unix_s: float) -> QVector3D:

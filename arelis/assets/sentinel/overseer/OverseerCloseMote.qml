@@ -1,16 +1,15 @@
 import QtQuick
 
-// The Sentinels close x, drawn inside the Overseer scene. A widget button sat
-// under the scene's native window, which covered it on screen.
+// The Sentinels close button, drawn inside the Overseer scene aligned with the top header.
 Item {
     id: mote
     objectName: "SentinelCloseMote"
     signal activated()
     // 0 at the design mote (lower right), 1 at the top-right corner.
     property real flight: 1
-    readonly property real homeX: Math.max(8, (parent ? parent.width : 0) - 46)
+    readonly property real homeX: Math.max(8, (parent ? parent.width : 0) - 42)
     x: 1210 + (homeX - 1210) * flight
-    y: 1046 + (48 - 1046) * flight
+    y: 1046 + (16 - 1046) * flight
     width: 28
     height: 28
     z: 6
@@ -27,16 +26,16 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: "#d9ccff"
-        border.width: mote.activeFocus ? 3 : 2
-        border.color: mote.activeFocus ? "#ffffff" : "#a78bfa"
+        color: hover.hovered ? "#e62d2148" : "#cc161124"
+        border.width: mote.activeFocus ? 2 : 1
+        border.color: mote.activeFocus ? "#ffffff" : (hover.hovered ? "#b89bff" : "#55a78bfa")
         Text {
             anchors.centerIn: parent
-            text: "x"
-            color: "#1c1430"
-            font.pixelSize: 15
+            text: "\u00d7"
+            color: "#efe8ff"
+            font.pixelSize: 16
         }
     }
     TapHandler { onTapped: mote.activated() }
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
 }

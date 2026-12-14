@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QItemSelectionModel, Qt, Signal
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -65,6 +65,12 @@ class _FactList(QListWidget):
             return
         super().keyPressEvent(event)
 
+    def focusInEvent(self, event) -> None:  # type: ignore[override]
+        need_pick = self.count() > 0 and not self.selectedItems() and self.currentRow() < 0
+        super().focusInEvent(event)
+        if need_pick:
+            self.setCurrentRow(0, QItemSelectionModel.SelectionFlag.ClearAndSelect)
+
 
 class ActiveFactsPanel(QWidget):
     """List durable facts, edit their wording, or forget ones that should stop.
@@ -120,6 +126,20 @@ class ActiveFactsPanel(QWidget):
         self.active_list.setSpacing(4)
         self.active_list.setViewportMargins(0, 2, 0, 18)
         self.active_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        self.active_list.setStyleSheet(
+            "QListWidget#ActiveFactsList { outline: none; }"
+            "QListWidget#ActiveFactsList::item {"
+            "  padding: 6px 8px; border-radius: 6px; border: 1px solid transparent;"
+            "}"
+            "QListWidget#ActiveFactsList::item:hover {"
+            "  background: rgba(167, 139, 250, 0.14);"
+            "}"
+            "QListWidget#ActiveFactsList::item:selected {"
+            "  background: rgba(143, 124, 255, 0.28);"
+            "  border: 1px solid rgba(167, 139, 250, 0.72);"
+            "  color: #f4f0ff;"
+            "}"
+        )
         self.active_list.itemSelectionChanged.connect(self._sync_buttons)
         layout.addWidget(self.active_list, stretch=1)
 

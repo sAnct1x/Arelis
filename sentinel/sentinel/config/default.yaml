@@ -17,9 +17,9 @@ ui:
 swarm:
   max_total_units: 64
   initial_pools:
-    harvester: 8
-    warden: 6
-    sanitizer: 4
+    harvester: 0
+    warden: 4
+    sanitizer: 2
     tripwire: 4
   auto_scale: true
   default_tier: "mk1"

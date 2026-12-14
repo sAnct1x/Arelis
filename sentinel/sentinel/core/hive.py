@@ -128,11 +128,11 @@ class SwarmHive:
         self.host_telemetry: dict[str, Any] = self._collect_host_telemetry()
         self._pending_merkle_verdict: dict[str, Any] | None = None
 
-        # Spawn initial pools per caste
+        # Spawn initial defensive pools per caste; harvesters spin up on demand
         initial_pools = swarm_cfg.get("initial_pools") or {
-            "harvester": 8,
-            "warden": 6,
-            "sanitizer": 4,
+            "harvester": 0,
+            "warden": 4,
+            "sanitizer": 2,
             "tripwire": 4,
         }
         for caste_id, count in initial_pools.items():

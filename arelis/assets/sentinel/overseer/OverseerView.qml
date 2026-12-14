@@ -18,6 +18,40 @@ Item {
             event.accepted = true
         }
     }
+    Keys.onPressed: function (event) {
+        if (event.accepted || root.coreMode || root.cameraMode === "core")
+            return
+        var step = Math.max(1.5, root.cameraDistance * 0.04)
+        var yaw = root.cameraYaw * Math.PI / 180
+        var fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw)
+        var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw)
+        var clampT = function (v) { return Math.max(-120, Math.min(120, v)) }
+        if (event.key === Qt.Key_W || event.key === Qt.Key_Up) {
+            root.cameraMode = "free"
+            root.cameraTargetX = clampT(root.cameraTargetX + fwdX * step)
+            root.cameraTargetZ = clampT(root.cameraTargetZ + fwdZ * step)
+            event.accepted = true
+        } else if (event.key === Qt.Key_S || event.key === Qt.Key_Down) {
+            root.cameraMode = "free"
+            root.cameraTargetX = clampT(root.cameraTargetX - fwdX * step)
+            root.cameraTargetZ = clampT(root.cameraTargetZ - fwdZ * step)
+            event.accepted = true
+        } else if (event.key === Qt.Key_D || event.key === Qt.Key_Right) {
+            root.cameraMode = "free"
+            root.cameraTargetX = clampT(root.cameraTargetX + rightX * step)
+            root.cameraTargetZ = clampT(root.cameraTargetZ + rightZ * step)
+            event.accepted = true
+        } else if (event.key === Qt.Key_A || event.key === Qt.Key_Left) {
+            root.cameraMode = "free"
+            root.cameraTargetX = clampT(root.cameraTargetX - rightX * step)
+            root.cameraTargetZ = clampT(root.cameraTargetZ - rightZ * step)
+            event.accepted = true
+        } else if (event.key === Qt.Key_R) {
+            root.cameraYaw = 0
+            root.fitSwarm()
+            event.accepted = true
+        }
+    }
     readonly property alias sceneView: view
     readonly property alias sceneCam: cam
     readonly property alias unitTexData: swarmNode.unitTexData
@@ -38,6 +72,7 @@ Item {
     property real zoomZ: 0
     property real cameraDistance: 126.4
     property real cameraPitch: 31.6864
+    property real cameraYaw: 0
     property real cameraTargetX: 0
     property real cameraTargetY: -6
     property real cameraTargetZ: -3
@@ -619,6 +654,58 @@ Item {
                 event.accepted = true
             }
         }
+        DragHandler {
+            id: orbitDrag
+            acceptedButtons: Qt.LeftButton
+            target: null
+            property real _lastX: 0
+            property real _lastY: 0
+            onActiveChanged: {
+                if (active) {
+                    _lastX = translation.x
+                    _lastY = translation.y
+                }
+            }
+            onTranslationChanged: {
+                if (!active || root.coreMode || root.cameraMode === "core")
+                    return
+                var dx = translation.x - _lastX
+                var dy = translation.y - _lastY
+                _lastX = translation.x
+                _lastY = translation.y
+                root.cameraMode = "free"
+                root.cameraYaw = root.cameraYaw - dx * 0.35
+                root.cameraPitch = Math.max(8.0, Math.min(84.0, root.cameraPitch + dy * 0.28))
+            }
+        }
+        DragHandler {
+            id: panDrag
+            acceptedButtons: Qt.RightButton | Qt.MiddleButton
+            target: null
+            property real _lastX: 0
+            property real _lastY: 0
+            onActiveChanged: {
+                if (active) {
+                    _lastX = translation.x
+                    _lastY = translation.y
+                }
+            }
+            onTranslationChanged: {
+                if (!active || root.coreMode || root.cameraMode === "core")
+                    return
+                var dx = translation.x - _lastX
+                var dy = translation.y - _lastY
+                _lastX = translation.x
+                _lastY = translation.y
+                var scale = Math.max(0.05, root.cameraDistance * 0.0022)
+                var yaw = root.cameraYaw * Math.PI / 180
+                var rightX = Math.cos(yaw), rightZ = -Math.sin(yaw)
+                var fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw)
+                root.cameraMode = "free"
+                root.cameraTargetX = Math.max(-120, Math.min(120, root.cameraTargetX - rightX * dx * scale + fwdX * dy * scale))
+                root.cameraTargetZ = Math.max(-120, Math.min(120, root.cameraTargetZ - rightZ * dx * scale + fwdZ * dy * scale))
+            }
+        }
         TapHandler {
             acceptedButtons: Qt.LeftButton
             grabPermissions: PointerHandler.CanTakeOverFromItems | PointerHandler.ApprovesTakeOverByAnything
@@ -691,14 +778,18 @@ Item {
             position: {
                 const d = root.cameraDistance
                 const pitch = root.cameraPitch * Math.PI / 180
+                const yaw = root.cameraYaw * Math.PI / 180
+                const horiz = Math.cos(pitch) * d
                 const sh = root.lensShiftOffset()
                 return Qt.vector3d(
-                    root.cameraTargetX + sh.x,
+                    root.cameraTargetX + Math.sin(yaw) * horiz + sh.x,
                     root.cameraTargetY + Math.sin(pitch) * d + sh.y,
-                    root.cameraTargetZ + Math.cos(pitch) * d + sh.z
+                    root.cameraTargetZ + Math.cos(yaw) * horiz + sh.z
                 )
             }
             eulerRotation.x: -root.cameraPitch
+            eulerRotation.y: root.cameraYaw
+            eulerRotation.z: 0
             onPositionChanged: root.projectSourceLabels()
             onEulerRotationChanged: root.projectSourceLabels()
         }

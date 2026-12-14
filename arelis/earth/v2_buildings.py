@@ -20,14 +20,52 @@ GLOBE_RADIUS = 500.0
 OSMBUILDINGS_TILE_FMT = "https://data.osmbuildings.org/0.2/59fcc2e8/tile/15/{x}/{y}.json"
 
 
-def _lla_vec(lat_deg: float, lon_deg: float, alt_m: float) -> np.ndarray:
-    lat = math.radians(lat_deg)
-    lon = math.radians(lon_deg)
-    r = GLOBE_RADIUS * (1.0 + (alt_m / 1000.0) / EARTH_RADIUS_KM)
+def _sphere_grid_vec(
+    r_idx: int, c_idx: int, radius: float, lon_segs: int, lat_segs: int
+) -> np.ndarray:
+    lat = -0.5 * math.pi + (r_idx / float(lat_segs)) * math.pi
+    lon = -math.pi + (c_idx / float(lon_segs)) * (2.0 * math.pi)
     cl = math.cos(lat)
     return np.array(
-        [r * cl * math.sin(lon), r * math.sin(lat), r * cl * math.cos(lon)], dtype=np.float32
+        [radius * cl * math.sin(lon), radius * math.sin(lat), radius * cl * math.cos(lon)],
+        dtype=np.float32,
     )
+
+
+def sphere_mesh_surface_vec(
+    lat_deg: float,
+    lon_deg: float,
+    *,
+    radius: float = GLOBE_RADIUS,
+    lon_segs: int = 256,
+    lat_segs: int = 128,
+) -> np.ndarray:
+    """Exact interpolated 3D surface point on EarthSphereGeometry's triangle mesh."""
+    lat_rad = math.radians(max(-90.0, min(90.0, float(lat_deg))))
+    lon_wrapped = ((float(lon_deg) + 180.0) % 360.0) - 180.0
+    lon_rad = math.radians(lon_wrapped)
+    fx = ((lon_rad + math.pi) / (2.0 * math.pi)) * lon_segs
+    fy = ((lat_rad + 0.5 * math.pi) / math.pi) * lat_segs
+    c = min(lon_segs - 1, max(0, math.floor(fx)))
+    r = min(lat_segs - 1, max(0, math.floor(fy)))
+    u = max(0.0, min(1.0, fx - c))
+    v = max(0.0, min(1.0, fy - r))
+    v00 = _sphere_grid_vec(r, c, radius, lon_segs, lat_segs)
+    v10 = _sphere_grid_vec(r, c + 1, radius, lon_segs, lat_segs)
+    v01 = _sphere_grid_vec(r + 1, c, radius, lon_segs, lat_segs)
+    v11 = _sphere_grid_vec(r + 1, c + 1, radius, lon_segs, lat_segs)
+    if u >= v:
+        out = (1.0 - u) * v00 + (u - v) * v10 + v * v11
+    else:
+        out = (1.0 - v) * v00 + u * v11 + (v - u) * v01
+    return np.asarray(out, dtype=np.float32)
+
+
+def _lla_vec(lat_deg: float, lon_deg: float, alt_m: float) -> np.ndarray:
+    surf = sphere_mesh_surface_vec(lat_deg, lon_deg, radius=GLOBE_RADIUS)
+    norm = surf / max(1e-6, float(np.linalg.norm(surf)))
+    delta = GLOBE_RADIUS * ((alt_m / 1000.0) / EARTH_RADIUS_KM)
+    return np.asarray(surf + norm * delta, dtype=np.float32)
 
 
 def _parse_height_m(props: dict[str, Any]) -> float:
@@ -63,17 +101,17 @@ def build_extruded_mesh(footprints: list[tuple[list[tuple[float, float]], float]
         pts = ring[:-1] if (len(ring) > 3 and ring[0] == ring[-1]) else ring
         if len(pts) < 3:
             continue
-        # Anchor base slightly below sphere chord (-15m) so buildings never float on curved mesh
-        h_vis = max(18.0, height_m * 1.6)
-        base_v = [_lla_vec(la, lo, -15.0) for la, lo in pts]
+        # Anchor base directly on the 256x128 mesh surface (-5m along normal for flush seating)
+        h_vis = max(12.0, height_m * 1.35)
+        base_v = [_lla_vec(la, lo, -5.0) for la, lo in pts]
         top_v = [_lla_vec(la, lo, h_vis) for la, lo in pts]
 
         tall = min(1.0, height_m / 200.0)
         wall_col = np.array(
-            [0.22 + 0.28 * tall, 0.38 + 0.42 * tall, 0.52 + 0.44 * tall], dtype=np.float32
+            [0.54 + 0.18 * tall, 0.56 + 0.18 * tall, 0.60 + 0.18 * tall], dtype=np.float32
         )
         roof_col = np.array(
-            [0.32 + 0.30 * tall, 0.58 + 0.36 * tall, 0.78 + 0.22 * tall], dtype=np.float32
+            [0.40 + 0.14 * tall, 0.42 + 0.14 * tall, 0.46 + 0.14 * tall], dtype=np.float32
         )
 
         n_pts = len(pts)
