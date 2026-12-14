@@ -21,10 +21,11 @@ from dataclasses import dataclass
 # Includes the double-r "Arrelis" it actually writes. Excludes cousins that
 # match ordinary speech ("or Ellis", "air Elise").
 _NAME = (
-    r"(?:airelyse|airelease|aurelyse|aurelis|arellis|"
-    r"arelyse|areliss|arelis|arilis|arillis|"
-    r"arrellis|arreliss|arrelis|"
-    r"arrelas|arella|rellis|relics|relus|relis|arlus)"
+    r"(?:airelyse|airelease|aurelyse|aurelis|aurelus|arellis|"
+    r"arelyse|areliss|arelis|arelus|arilis|arillis|"
+    r"arrellis|arreliss|arrelus|arrelis|"
+    r"arrelas|arella|rellis|relics|relus|relis|arlus|"
+    r"erelis|erelus)"
 )
 
 # Junk Whisper often sticks before the greeting on noisy/long clips.
@@ -65,9 +66,9 @@ _WAKE_ANYWHERE = re.compile(
 # Soft hint that Whisper heard the compound phrase but match_wake still failed.
 _NAME_HINT = re.compile(
     r"(?i)\b(?:hey|hay|pay|hair|hier|hayer|haigha|heiga|here)\s+"
-    r"(?:(?:a|are)\s+)?(?:airelyse|airelease|aurelis|aurelyse|"
-    r"arellis|arelyse|areliss|arelis|arilis|arillis|arrellis|arrelis|"
-    r"arrelas|arella|rellis|relics|relus|relis|arlus)\b"
+    r"(?:(?:a|are)\s+)?(?:airelyse|airelease|aurelis|aurelyse|aurelus|"
+    r"arellis|arelyse|areliss|arelis|arelus|arilis|arillis|arrellis|arrelus|arrelis|"
+    r"arrelas|arella|rellis|relics|relus|relis|arlus|erelis|erelus)\b"
     r"|\bher\s+(?:relus|relics|relis|arlus)\b"
     r"|\b(?:haigaretllus|hierrallelus|hierrallus|hierarlus|"
     r"hayorellus|hayorlus|hiarlus|pyrallus|harlus)\b"

@@ -185,6 +185,15 @@ async def test_prepare_turn_wires_sections_expected_tools_budget_and_history(mon
     )
     monkeypatch.setattr(
         subject,
+        "append_spoken_delivery_policy",
+        lambda messages, *_a, **_k: (
+            messages.append({"role": "system", "content": "SPOKEN_DELIVERY"})
+            if _k.get("speak")
+            else None
+        ),
+    )
+    monkeypatch.setattr(
+        subject,
         "append_volatile_operating_context",
         lambda messages, *_a, **_k: messages.append(
             {"role": "system", "content": "VOLATILE_OPERATING"}

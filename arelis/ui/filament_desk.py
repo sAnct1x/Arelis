@@ -197,11 +197,37 @@ class FilamentDesk:
         return _layout.is_spanned(self)
 
     def _filament_toggle_span(self) -> None:
-        """Maximize snaps back to the chosen 1 / 2 / 3. It does not cycle
-        desks and it does not fullscreen, F11 follows the HWND left."""
+        """Toggle between the chosen 1 / 2 / 3 desk span and a normal resizable window."""
         w = self.window
-        if w.isFullScreen() or w.isMaximized():
-            w.showNormal()
+        scr = w.screen() or QApplication.primaryScreen()
+        avail = scr.availableGeometry() if scr is not None else QRect(0, 0, 1280, 800)
+        fills_desk = (
+            w.width() >= int(avail.width() * 0.92)
+            and w.height() >= int(avail.height() * 0.92)
+        )
+        if w.isFullScreen() or w.isMaximized() or self._filament_is_spanned() or fills_desk:
+            if w.isFullScreen() or w.isMaximized():
+                w.showNormal()
+            saved = getattr(w, "_filament_restore_geo", None)
+            if (
+                isinstance(saved, QRect)
+                and saved.isValid()
+                and saved.width() < int(avail.width() * 0.92)
+            ):
+                dest = QRect(saved)
+            else:
+                rw = max(720, int(avail.width() * 0.78))
+                rh = max(540, int(avail.height() * 0.80))
+                dest = QRect(
+                    avail.x() + (avail.width() - rw) // 2,
+                    avail.y() + (avail.height() - rh) // 2,
+                    rw,
+                    rh,
+                )
+            w.setGeometry(dest)
+            self._filament_apply_shape()
+            return
+        w._filament_restore_geo = QRect(w.geometry())
         self._filament_place_entity()
 
     def _filament_apply_shape(self) -> None:

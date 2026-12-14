@@ -46,6 +46,7 @@ class _ComposerLineEdit(QPlainTextEdit):
 
     returnPressed = Signal()  # noqa: N815 — Qt signal
     image_paste_requested = Signal()
+    files_paste_requested = Signal(list)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -104,6 +105,12 @@ class _ComposerLineEdit(QPlainTextEdit):
         if event.matches(QKeySequence.StandardKey.Paste):
             clipboard = QApplication.clipboard()
             mime = clipboard.mimeData() if clipboard is not None else None
+            if mime is not None and mime.hasUrls():
+                paths = [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
+                if paths:
+                    self.files_paste_requested.emit(paths)
+                    event.accept()
+                    return
             if mime is not None and mime.hasImage():
                 self.image_paste_requested.emit()
                 event.accept()

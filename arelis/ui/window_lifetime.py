@@ -186,6 +186,18 @@ class WindowLifetime:
         # this thread is blocked. Writes and park share the leftover #384
         # deadline after exec() returns. Shutdown also stops inbound.
         self._park_floating_docks()
+        chat_tile = getattr(self, "_filament_chat_tile", None)
+        if chat_tile is not None:
+            try:
+                chat_tile.hide()
+            except RuntimeError:
+                pass
+        for tile in (getattr(self, "_filament_tiles", None) or {}).values():
+            if tile is not None:
+                try:
+                    tile.hide()
+                except RuntimeError:
+                    pass
         if self._tray is not None:
             try:
                 self._tray.hide()

@@ -28,11 +28,11 @@ from arelis.core.json_tools import ThinkingStripper
 
 
 def _tool_arg_progress_line(name: str, chars: int) -> str:
-    count = str(chars)
+    del chars
     label = _TOOL_ARG_LABELS.get(name)
     if label:
-        return f"Writing {label}, {count} characters so far"
-    return f"Still writing, {count} characters so far"
+        return f"Writing {label}…"
+    return ""
 
 
 def should_redirect_wander_to_sms(

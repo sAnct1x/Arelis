@@ -43,6 +43,7 @@ from arelis.core.prompt_sections import (
     append_clock,
     append_plan_and_lessons,
     append_preflight_guidance,
+    append_spoken_delivery_policy,
     append_stable_delivery_context,
     append_stable_operating_context,
     append_stopped_turn_note,
@@ -666,7 +667,7 @@ async def prepare_turn(
         loop,
         active_room=active_room,
     )
-    append_stable_delivery_context(system_messages, loop, speak=speak)
+    append_stable_delivery_context(system_messages, loop, speak=False)
     turn_tail: list[dict[str, str]] = []
     append_stopped_turn_note(turn_tail, stopped_ask)
     drafts = _reconstruct_turn_drafts(loop, text)
@@ -778,6 +779,7 @@ async def prepare_turn(
     retrieved = await memories_prompt_for_turn(loop, text)
     if retrieved:
         turn_tail.append({"role": "system", "content": retrieved})
+    append_spoken_delivery_policy(turn_tail, loop, speak=speak)
     append_clock(turn_tail, loop)
     num_ctx, tool_reserve_chars = await _context_limits(
         loop,

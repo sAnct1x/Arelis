@@ -156,6 +156,7 @@ class ConversationStage(_ConversationComposerMixin, _ConversationVoiceMixin, Gla
         self.input.setAccessibleDescription("message box")
         self.input.setFixedHeight(METRICS["control"])
         self.input.image_paste_requested.connect(self._paste_clipboard_image)
+        self.input.files_paste_requested.connect(self._stage_pasted_paths)
         self.input.textChanged.connect(self._on_composer_text)
 
         # Two independent latching controls, not one overloaded button.
@@ -378,6 +379,9 @@ class ConversationStage(_ConversationComposerMixin, _ConversationVoiceMixin, Gla
         if result.ok:
             self.attach_bar.add_many([a.as_dict() for a in result.ok])
             self._place_parked_orbit()
+
+    def _stage_pasted_paths(self, paths: list[str]) -> None:
+        self._stage_paths([Path(p) for p in paths if str(p).strip()])
 
     def _stage_paths(self, paths: list[Path]) -> None:
         if not paths:

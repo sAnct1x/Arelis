@@ -442,8 +442,8 @@ class RealitySolarController(QObject):
         self._selected_name = name
         self._system.lock = name
         if name == "Sun":
-            target_d = 26.0 * AU_M
-            yaw, pitch = 34.0, 28.0
+            target_d = max(body.radius * 10.0, 0.08 * AU_M)
+            yaw, pitch = 28.0, 18.0
         elif body.kind == "star":
             target_d = max(body.radius * 8.0, 0.4 * AU_M)
             yaw, pitch = 34.0, 22.0
@@ -462,7 +462,15 @@ class RealitySolarController(QObject):
 
     @Slot()
     def frameOverview(self) -> None:
-        self.flyToBody("Sun")
+        if self._system is None:
+            return
+        self._focus_name = "Sun"
+        self._selected_name = "Sun"
+        self._system.lock = "Sun"
+        target_d = 26.0 * AU_M
+        self._cam_dist_m = target_d
+        self.cameraFlyRequested.emit(target_d, 34.0, 28.0)
+        self._rebuild_frame_payload(force_orbits=True)
 
     @Slot()
     def togglePlay(self) -> None:

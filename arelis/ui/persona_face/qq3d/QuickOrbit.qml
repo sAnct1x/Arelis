@@ -103,6 +103,8 @@ Item {
             time = s[0];
             clockErr = 0;
             synced = true;
+        } else if (Math.abs(s[0] - time) < 0.15) {
+            clockErr = 0;
         } else {
             clockErr = s[0] - time;
         }
@@ -248,7 +250,7 @@ Item {
     }
     Layer {
         objectName: "orbitDust"
-        opacity: 0.08
+        opacity: 0.02
         mesh: GridMesh { resolution: Qt.size(4 * 1100 - 1, 1) }
         vertexShader: orbit.sh("dust.vert.qsb")
         fragmentShader: orbit.sh("dust.frag.qsb")

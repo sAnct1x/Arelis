@@ -319,6 +319,10 @@ class WorldWindow(QWidget):
         self._rim_pulse.start()
         self._sync.start()
         self._sync_heading()
+        qs = getattr(self.parentWidget(), "_quick_surface", None)
+        pause_fn = getattr(qs, "set_paused", None)
+        if callable(pause_fn):
+            pause_fn(True)
 
     def changeEvent(self, event) -> None:  # type: ignore[override]
         super().changeEvent(event)
@@ -333,6 +337,10 @@ class WorldWindow(QWidget):
         self.pause.hide()
         self._rim_pulse.stop()
         self._sync.stop()
+        qs = getattr(self.parentWidget(), "_quick_surface", None)
+        pause_fn = getattr(qs, "set_paused", None)
+        if callable(pause_fn):
+            pause_fn(False)
         super().hideEvent(event)
 
     def closeEvent(self, event) -> None:  # type: ignore[override]

@@ -22,7 +22,17 @@ import logging
 import os
 import time
 
-from PySide6.QtCore import QCoreApplication, QEvent, QPointF, QRectF, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import (
+    QCoreApplication,
+    QEvent,
+    QObject,
+    QPointF,
+    QRectF,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+)
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QWidget
 
@@ -202,6 +212,7 @@ def _quick_widget_class():
             from arelis.ui.persona_face.aether_fluid import AetherFluidWorker
 
             self._fluid_aura_boost = 0.0
+            self._paused = False
             self._aura_decay_timer = QTimer(self)
             self._aura_decay_timer.setSingleShot(True)
             self._aura_decay_timer.setInterval(12_000)
@@ -336,12 +347,27 @@ def _quick_widget_class():
 
         def _sync_fluid_state(self) -> None:
             self._sync_fluid_anchors()
-            if bool(self.orbit_state.active) and self.isVisible():
+            active = bool(self.orbit_state.active)
+            if not getattr(self, "_paused", False) and active and self.isVisible():
                 self._fluid.start()
             else:
                 self._fluid.stop()
-                if not bool(self.orbit_state.active):
+                if not active:
                     self.set_fluid(None)
+
+        def set_paused(self, paused: bool) -> None:
+            """Pause/resume background Filament shader & fluid updates when occluded."""
+            want = bool(paused)
+            if getattr(self, "_paused", False) == want:
+                return
+            self._paused = want
+            root = self.rootObject()
+            if root is not None:
+                root.setProperty("presenceTick", 0.0 if want else 1.0)
+                orbit = root.findChild(QObject, "orbitGpu")
+                if orbit is not None:
+                    orbit.setProperty("clockRunning", not want)
+            self._sync_fluid_state()
 
         def set_fluid_aura(self, aura: float | None) -> None:
             """Apply an embodied presence aura boost (0.0..1.5) to the fluid shaders and solver."""

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, QPoint, QRect, Qt, QTimer, Signal
+from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
     QHBoxLayout,
@@ -266,6 +268,7 @@ class FilamentChatWindow(QWidget):
 
         seal_tool_window(self, round_corners=True)
         self.setMouseTracking(True)
+        self.setAcceptDrops(True)
         self._drag: QPoint | None = None
 
         outer = QVBoxLayout(self)
@@ -398,6 +401,34 @@ class FilamentChatWindow(QWidget):
         if event.type() == QEvent.Type.MouseButtonRelease:
             self._drag = None
         return super().eventFilter(obj, event)
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:  # type: ignore[override]
+        mime = event.mimeData()
+        if mime is not None and mime.hasUrls() and any(u.isLocalFile() for u in mime.urls()):
+            event.acceptProposedAction()
+            return
+        event.ignore()
+
+    def dropEvent(self, event: QDropEvent) -> None:  # type: ignore[override]
+        mime = event.mimeData()
+        if mime is None or not mime.hasUrls():
+            event.ignore()
+            return
+        paths = [Path(u.toLocalFile()) for u in mime.urls() if u.isLocalFile()]
+        if not paths:
+            event.ignore()
+            return
+        conv = getattr(self.parentWidget(), "conversation", None)
+        if conv is None:
+            from arelis.ui.panels.conversation import ConversationPanel
+
+            conv = self.findChild(ConversationPanel)
+        stage = getattr(conv, "_stage_paths", None)
+        if callable(stage):
+            stage(paths)
+            event.acceptProposedAction()
+            return
+        event.ignore()
 
     def closeEvent(self, event) -> None:  # type: ignore[override]
         self.closed.emit()

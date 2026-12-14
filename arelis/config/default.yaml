@@ -664,7 +664,7 @@ voice:
     threshold: 0.5
     cooldown_ms: 1500
     model_path: ""
-    silence_ms: 900
+    silence_ms: 500
     speech_level: 0.03
     max_utterance_s: 8
 

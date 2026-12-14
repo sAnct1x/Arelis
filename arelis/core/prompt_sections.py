@@ -209,6 +209,29 @@ def append_operating_context(
     )
 
 
+def append_spoken_delivery_policy(
+    messages: list[dict[str, str]],
+    loop: Any,
+    *,
+    speak: bool,
+) -> None:
+    """Append spoken formatting instructions when ``speak`` is active.
+
+    Placed in the turn tail inside ``prepare_turn`` so switching between typed
+    and voice turns never invalidates the cached pre-history prompt prefix.
+    """
+    if not speak:
+        return
+    from arelis.talk_language import spoken_policy
+
+    messages.append(
+        {
+            "role": "system",
+            "content": spoken_policy(loop.config.get("_reply_language")),
+        }
+    )
+
+
 def append_stable_delivery_context(
     messages: list[dict[str, str]],
     loop: Any,
@@ -221,15 +244,7 @@ def append_stable_delivery_context(
     theme changes, so they belong in the cached prefix. The clock still
     goes after history, via append_clock.
     """
-    if speak:
-        from arelis.talk_language import spoken_policy
-
-        messages.append(
-            {
-                "role": "system",
-                "content": spoken_policy(loop.config.get("_reply_language")),
-            }
-        )
+    append_spoken_delivery_policy(messages, loop, speak=speak)
     from arelis.talk_language import reply_instruction
 
     lang_note = reply_instruction(loop.config.get("_reply_language"))

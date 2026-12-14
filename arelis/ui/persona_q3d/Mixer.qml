@@ -277,6 +277,17 @@ QtObject {
         // Smooth cubic Hermite ease so state transitions feel weightless and fluid
         var w = _idleAmt * _idleAmt * (3.0 - 2.0 * _idleAmt)
 
+        // 0. Calm excessive Mixamo idle hip weight-shifting so standing posture looks poised
+        if (w > 0.01) {
+            var dampW = 0.55 * w
+            if (_hip >= 0 && _bones[_hip] && _bones[_hip].rest) {
+                pose[_hip] = mixValue(pose[_hip], _bones[_hip].rest, dampW)
+            }
+            if (_hipPos >= 0 && _bones[_hipPos] && _bones[_hipPos].rest) {
+                pose[_hipPos] = mixValue(pose[_hipPos], _bones[_hipPos].rest, dampW)
+            }
+        }
+
         // 1. Relaxed shoulder/arm poise + slow 0.22 Hz breathing lift on clavicles/arms (lower body moves freely)
         var f = model && model.sceneRotation ? model.sceneRotation : Qt.quaternion(1, 0, 0, 0)
         var fq = Qt.quaternion(f.scalar, f.x, f.y, f.z)
