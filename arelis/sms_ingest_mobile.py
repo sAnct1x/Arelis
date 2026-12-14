@@ -565,12 +565,15 @@ def handle_mobile_turn(handler: Any, server: Any, data: dict[str, Any]) -> None:
     if session_id:
         payload["session_id"] = session_id
     if session_id and current and session_id != current:
+        server.mobile.set_foreign_seat(session_id)
         try:
             result = await_session_load(server, {"session_id": session_id, "silent": True})
         except Exception as exc:
+            server.mobile.set_foreign_seat("")
             handler._reply(500, {"ok": False, "error": str(exc)})
             return
         if not result.get("ok"):
+            server.mobile.set_foreign_seat("")
             err = str(result.get("error") or "Could not open that chat.")
             gone = "no conversation" in err.lower()
             handler._reply(
@@ -599,6 +602,8 @@ def handle_mobile_turn(handler: Any, server: Any, data: dict[str, Any]) -> None:
             except Exception:
                 # session restore failed, already erroring out
                 pass
+            finally:
+                server.mobile.set_foreign_seat("")
         handler._reply(500, {"ok": False, "error": str(exc)})
         return
     handler.protocol_version = "HTTP/1.0"
@@ -626,3 +631,5 @@ def handle_mobile_turn(handler: Any, server: Any, data: dict[str, Any]) -> None:
                 await_session_load(server, {"session_id": restore_id, "silent": True})
             except Exception:
                 log.exception("restore pc seat after phone turn failed")
+            finally:
+                server.mobile.set_foreign_seat("")

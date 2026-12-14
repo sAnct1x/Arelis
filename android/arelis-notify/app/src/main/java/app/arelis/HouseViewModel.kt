@@ -214,6 +214,15 @@ class HouseViewModel(application: Application) : AndroidViewModel(application) {
     private fun handleSseEvent(event: String, data: JSONObject, route: HouseRoute) {
         when (event) {
             "snapshot" -> {
+                if (data.optBoolean("missing_chat")) {
+                    val prior = prefs.focusChat
+                    prefs.focusChat = ""
+                    adoptFocus()
+                    if (prefs.focusChat.isNotBlank() && prefs.focusChat != prior) {
+                        wakeStream()
+                        return
+                    }
+                }
                 applyHouseSnapshot(data, route)
                 maybeRefreshMemorySilently()
             }

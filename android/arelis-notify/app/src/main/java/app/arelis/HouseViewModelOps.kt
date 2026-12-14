@@ -109,6 +109,7 @@ internal fun HouseViewModel.adoptFocus() {
         wantFreshSeat = false
         return
     }
+    if (prefs.focusChat.isNotBlank()) return
     val listed = runCatching { c.listChats() }.getOrNull()
     val chats = mutableListOf<ChatHint>()
     val arr = listed?.optJSONArray("chats")
@@ -233,6 +234,9 @@ fun HouseViewModel.openChat(action: String, id: String = "") {
             val place = body.optJSONObject("place")?.optJSONObject("room")
             _state.update { s ->
                 val nextBubbles = if (transcript != null) parseBubbles(transcript) else s.bubbles
+                if (action == "new" || (chatId.isNotBlank() && chatId != prefs.focusChat)) {
+                    gemma.resetTalk()
+                }
                 if (chatId.isNotBlank()) prefs.focusChat = chatId
                 pocket.replace(chatId, talkLines(nextBubbles))
                 s.copy(
@@ -694,10 +698,16 @@ fun HouseViewModel.applyTicket(raw: String) {
 }
 
 private fun HouseViewModel.pairNow(ticket: PairTicket) {
+    val targets = ticket.lanUrls.ifEmpty { ticket.urls }
+    if (needsWifiToPair(targets, onWifi(app))) {
+        throw IllegalStateException(
+            "Phone is on mobile data, not Wi-Fi. Connect to the same Wi-Fi as your PC and scan again.",
+        )
+    }
     val listen = waitForListenUrl(800) ?: listenUrlFor(app, prefs.listenPort) ?: ""
     if (listen.isNotBlank()) prefs.listenUrl = listen
     var last: Exception? = null
-    for (url in ticket.lanUrls.ifEmpty { ticket.urls }) {
+    for (url in targets) {
         prefs.baseUrl = url
         try {
             tryPair(url, ticket, listen)

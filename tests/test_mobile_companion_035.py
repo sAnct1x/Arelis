@@ -199,3 +199,95 @@ async def test_tailscale_remote_ipv4_detection_and_status(monkeypatch) -> None:
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
+
+
+@pytest.mark.asyncio
+async def test_new_chat_snapshot_and_foreign_seat_isolation() -> None:
+    bus, task, server, base = await _serve()
+    current_id = "pc-old"
+    sessions = {
+        "pc-old": {"id": "pc-old", "title": "Old chat", "started_at": "2026-12-13", "room_id": ""},
+    }
+    transcripts = {
+        "pc-old": [{"role": "user", "text": "hello pc", "glances": []}],
+    }
+
+    def mint_chat() -> dict:
+        sessions["phone-new"] = {
+            "id": "phone-new",
+            "title": "",
+            "started_at": "2026-12-14",
+            "room_id": "",
+        }
+        transcripts["phone-new"] = []
+        return {
+            "chat": sessions["phone-new"],
+            "transcript": [],
+            "place": {"workspace": "Arelis", "roots": [], "room": None},
+        }
+
+    def view_chat(sid: str) -> dict | None:
+        if sid not in sessions:
+            return None
+        return {
+            "chat": sessions[sid],
+            "transcript": list(transcripts.get(sid, [])),
+            "place": {"workspace": "Arelis", "roots": [], "room": None},
+        }
+
+    server.mobile.bind(
+        session_ready=lambda: True,
+        chats=lambda: [sessions["pc-old"]],  # excludes empty phone-new
+        current_chat=lambda: sessions[current_id],
+        view_chat=view_chat,
+        mint_chat=mint_chat,
+    )
+    server.mobile.replace_transcript([{"role": "user", "content": "hello pc"}])
+    sub = server.mobile.subscribe_events()
+    try:
+        async with httpx.AsyncClient() as client:
+            created = await client.post(
+                f"{base}/mobile/chat",
+                headers={"X-Arelis-Token": "test-token"},
+                json={"action": "new"},
+            )
+            assert created.status_code == 200
+            body = created.json()
+            assert body["chat"]["id"] == "phone-new"
+            assert body["missing_chat"] is False
+            assert body["transcript"] == []
+
+            async with client.stream(
+                "GET",
+                f"{base}/mobile/events?chat=phone-new",
+                headers={"X-Arelis-Token": "test-token"},
+            ) as resp:
+                assert resp.status_code == 200
+                lines = resp.aiter_lines()
+                ev_line = await anext(lines)
+                data_line = await anext(lines)
+                assert ev_line == "event: snapshot"
+                snap = json.loads(data_line.removeprefix("data: "))
+                assert snap["chat"]["id"] == "phone-new"
+                assert snap["missing_chat"] is False
+                assert snap["transcript"] == []
+
+        # While PC seat is temporarily borrowed for a foreign phone turn,
+        # status(focus="phone-new") must still read phone-new via view_chat,
+        # and silent SESSION_LOADED must not broadcast SSE refresh.
+        current_id = "phone-new"
+        server.mobile.set_foreign_seat("phone-new")
+        server.mobile.observe(
+            Event(
+                EventType.SESSION_LOADED,
+                {"ok": True, "silent": True, "session_id": "phone-new"},
+            )
+        )
+        assert sub.empty()
+        foreign_snap = server.mobile.status(focus="phone-new")
+        assert foreign_snap["chat"]["id"] == "phone-new"
+        assert foreign_snap["transcript"] == []
+    finally:
+        server.mobile.set_foreign_seat("")
+        server.mobile.unsubscribe_events(sub)
+        await _stop(bus, task, server)

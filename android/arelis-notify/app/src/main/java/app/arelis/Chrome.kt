@@ -84,6 +84,8 @@ fun BrandMark(
     confirm: Boolean = false,
     warmup: Boolean = false,
     modifier: Modifier = Modifier,
+    subtitleMaxLines: Int = 1,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier.fillMaxWidth(),
@@ -105,9 +107,13 @@ fun BrandMark(
                 subtitle,
                 color = Campfire.hint,
                 fontSize = 13.sp,
-                maxLines = 1,
+                maxLines = subtitleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
+        }
+        if (trailing != null) {
+            Spacer(Modifier.width(8.dp))
+            trailing()
         }
     }
 }

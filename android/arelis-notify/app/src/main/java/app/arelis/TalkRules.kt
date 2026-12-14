@@ -5,6 +5,9 @@ package app.arelis
 fun readyToTalk(baseUrl: String, token: String): Boolean =
     baseUrl.isNotBlank() && token.isNotBlank()
 
+fun needsWifiToPair(urls: List<String>, onWifi: Boolean): Boolean =
+    !onWifi && urls.isNotEmpty() && urls.none { isTailscaleHost(hostOf(it).orEmpty()) }
+
 fun shouldPingNotice(kind: String): Boolean = kind != "sms" && kind != "email"
 
 fun toggleVoiceMode(current: String, tapped: String): String =

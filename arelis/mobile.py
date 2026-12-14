@@ -115,6 +115,11 @@ class MobileHub:
         self._turn_speak = False
         self._turn_language = ""
         self._confirm_session_id = ""
+        self._foreign_seat_id = ""
+
+    def set_foreign_seat(self, session_id: str) -> None:
+        with self._lock:
+            self._foreign_seat_id = str(session_id or "").strip()
 
     def bind(
         self,
@@ -225,6 +230,7 @@ class MobileHub:
                 {"role": b.role, "text": b.text, "glances": list(b.glances)}
                 for b in list(self.transcript)
             ]
+            foreign_seat = self._foreign_seat_id
         ready = self.session_ready()
         place: dict[str, Any] = {}
         if self.place_fn is not None:
@@ -237,7 +243,7 @@ class MobileHub:
         wanted = (focus or "").strip()
         pc_id = str(chat.get("id") or "")
         missing_chat = False
-        if wanted and wanted != pc_id:
+        if wanted and (wanted != pc_id or wanted == foreign_seat):
             viewed: dict[str, Any] | None = None
             if self.view_chat_fn is not None:
                 try:
@@ -541,7 +547,10 @@ class MobileHub:
         """Mirror bus events for status, glances, and an in-flight turn stream."""
         payload = event.payload or {}
         if event.type == EventType.SESSION_LOADED:
-            if payload.get("ok") and not payload.get("silent"):
+            if payload.get("silent"):
+                self._emit_load(dict(payload) if isinstance(payload, dict) else {})
+                return
+            if payload.get("ok"):
                 messages = payload.get("messages") or []
                 if isinstance(messages, list):
                     self.replace_transcript(messages)

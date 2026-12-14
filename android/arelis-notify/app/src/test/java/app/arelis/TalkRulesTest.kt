@@ -206,4 +206,16 @@ class TalkRulesTest {
         assertFalse(isTailscaleHost("192.168.1.40"))
         assertFalse(isTailscaleHost("100.128.0.1"))
     }
+
+    @Test
+    fun wifiPairingCheckAndTimeoutCopyAreClear() {
+        assertTrue(needsWifiToPair(listOf("http://192.168.86.248:8765"), onWifi = false))
+        assertFalse(needsWifiToPair(listOf("http://192.168.86.248:8765"), onWifi = true))
+        assertFalse(needsWifiToPair(listOf("http://100.88.12.34:8765"), onWifi = false))
+        val msg = ArelisClient.explainConnectFailure(
+            java.net.SocketTimeoutException("timeout"),
+            "http://192.168.86.248:8765",
+        )
+        assertTrue(msg.contains("Wi-Fi"))
+    }
 }

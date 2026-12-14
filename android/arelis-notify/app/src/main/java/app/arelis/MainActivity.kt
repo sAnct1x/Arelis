@@ -202,6 +202,7 @@ class MainActivity : ComponentActivity() {
                         onStop = { vm.cancelTurn() },
                         onSettings = { vm.setScreen("settings") },
                         onChats = { vm.loadChats() },
+                        onNewChat = { vm.openChat("new") },
                         onMemory = { vm.loadMemory() },
                         onFiles = { vm.loadFiles("workspace", "") },
                         onAttach = { kind ->

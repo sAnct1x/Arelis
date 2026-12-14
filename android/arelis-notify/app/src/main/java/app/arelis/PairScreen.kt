@@ -34,7 +34,7 @@ fun PairScreen(
             GhostLink("← back", onBack)
             Spacer(Modifier.height(12.dp))
         }
-        BrandMark(subtitle = headline, mode = HouseMode.Pairing)
+        BrandMark(subtitle = headline, mode = HouseMode.Pairing, subtitleMaxLines = 3)
         Spacer(Modifier.height(8.dp))
         Text(
             "Same Wi-Fi as the PC. Scan once. The phone finds the house again after you leave and come back. No new QR for a DHCP move.",

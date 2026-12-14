@@ -677,7 +677,7 @@ class ArelisClient(
                 is ConnectException ->
                     "Cannot reach $baseUrl. Is Arelis open on the PC, same Wi-Fi, firewall allowing the port?"
                 is SocketTimeoutException ->
-                    "Timed out reaching $baseUrl. PC asleep? Guest Wi-Fi?"
+                    "Timed out reaching $baseUrl. Same Wi-Fi as the PC? PC asleep? Firewall blocking the port?"
                 is UnknownHostException ->
                     "Unknown host in $baseUrl."
                 else ->

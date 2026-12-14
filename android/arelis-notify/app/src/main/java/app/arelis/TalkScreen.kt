@@ -84,6 +84,7 @@ fun TalkScreen(
     onStop: () -> Unit = {},
     onSettings: () -> Unit,
     onChats: () -> Unit,
+    onNewChat: () -> Unit = {},
     onMemory: () -> Unit = {},
     onFiles: () -> Unit,
     onAttach: (String) -> Unit,
@@ -145,6 +146,7 @@ fun TalkScreen(
                         subtitle = subtitle,
                         showGemma = false,
                         onChats = onChats,
+                        onNewChat = onNewChat,
                         onMemory = onMemory,
                         onFiles = onFiles,
                         onSettings = onSettings,
@@ -193,6 +195,7 @@ fun TalkScreen(
                 subtitle = subtitle,
                 showGemma = true,
                 onChats = onChats,
+                onNewChat = onNewChat,
                 onMemory = onMemory,
                 onFiles = onFiles,
                 onSettings = onSettings,
@@ -344,6 +347,7 @@ private fun TalkTopBar(
     subtitle: String,
     showGemma: Boolean = true,
     onChats: () -> Unit,
+    onNewChat: () -> Unit = {},
     onMemory: () -> Unit = {},
     onFiles: () -> Unit,
     onSettings: () -> Unit,
@@ -362,6 +366,11 @@ private fun TalkTopBar(
             mode = state.mode,
             confirm = state.allow != null,
             warmup = state.warmup,
+            trailing = if (state.bubbles.isNotEmpty() && !state.busy) {
+                { GhostLink("+ new", onNewChat) }
+            } else {
+                null
+            },
         )
         Row(
             Modifier.fillMaxWidth(),
