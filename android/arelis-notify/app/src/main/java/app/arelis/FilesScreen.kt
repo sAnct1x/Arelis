@@ -44,10 +44,12 @@ fun FilesScreen(
 ) {
     EmberScreen {
         ScreenTop(title = label.ifBlank { "files" }, onBack = onBack)
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LatchChip(roomName.ifBlank { "room" }, scope == "room") { onScope("room") }
-            LatchChip("workspace", scope == "workspace") { onScope("workspace") }
+        if (roomName.isNotBlank()) {
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LatchChip(roomName, scope == "room") { onScope("room") }
+                LatchChip("workspace", scope == "workspace") { onScope("workspace") }
+            }
         }
         if (canUp) {
             Spacer(Modifier.height(10.dp))
@@ -64,7 +66,7 @@ fun FilesScreen(
                 Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                EmptyHint("nothing here", "Room files when you're in a room. Workspace is the rest.")
+                EmptyHint("nothing here", "Files in your active PC workspace show up here.")
             }
         } else {
             LazyColumn(

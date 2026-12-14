@@ -6,7 +6,22 @@ data class ChatBubble(
     val text: String,
     val glances: List<GlanceCard> = emptyList(),
     val streaming: Boolean = false,
+    val status: String = "",
 )
+
+data class FactRow(
+    val id: Int,
+    val text: String,
+    val source: String = "",
+    val createdAt: String = "",
+)
+
+enum class HouseRoute {
+    NONE,
+    LAN,
+    REMOTE,
+    RELAY,
+}
 
 data class GlanceCard(
     val id: String,
@@ -56,6 +71,7 @@ fun talkSubtitle(
     confirm: Boolean,
     roomName: String,
     gemma: GemmaUi,
+    route: HouseRoute = HouseRoute.LAN,
 ): String {
     if (mode == HouseMode.OnThePhone) {
         return when {
@@ -65,7 +81,8 @@ fun talkSubtitle(
         }
     }
     val base = houseModeLabel(mode, warmup, confirm)
-    return if (roomName.isNotBlank() && mode == HouseMode.AtTheHouse) "$base · $roomName" else base
+    val withRoom = if (roomName.isNotBlank() && mode == HouseMode.AtTheHouse) "$base · $roomName" else base
+    return if (mode == HouseMode.AtTheHouse && route == HouseRoute.REMOTE) "$withRoom · remote" else withRoom
 }
 
 fun phoneIdleBody(mode: HouseMode, gemma: GemmaUi): String {
@@ -182,4 +199,19 @@ fun gemmaHistoryBlock(lines: List<TalkLine>, maxChars: Int = 3200): String {
     var text = body.toString().trim()
     if (text.length > maxChars) text = text.takeLast(maxChars)
     return "\n\nThis is the conversation so far. Continue it. Do not restart or greet as if this is new.\n\n$text"
+}
+
+fun gemmaMemoryBlock(facts: List<String>, maxChars: Int = 900): String {
+    if (facts.isEmpty()) return ""
+    val lines = StringBuilder()
+    for (raw in facts) {
+        val clean = raw.trim()
+        if (clean.isEmpty()) continue
+        val next = "- $clean\n"
+        if (lines.length + next.length > maxChars) break
+        lines.append(next)
+    }
+    val body = lines.toString().trim()
+    if (body.isEmpty()) return ""
+    return "\n\nDurable facts about the user (synced from the house):\n$body"
 }

@@ -180,3 +180,20 @@ fun SendMark(busy: Boolean, modifier: Modifier = Modifier) {
         drawCircle(Color(0xFFFAE8DC), radius = s * 0.055f, center = Offset(s * 0.78f, s * 0.24f))
     }
 }
+
+@Composable
+fun StopMark(modifier: Modifier = Modifier) {
+    val tint = Campfire.danger
+    Canvas(modifier.size(Ember.mark)) {
+        val s = size.minDimension
+        drawCircle(tint.copy(alpha = 0.14f), radius = s * 0.48f)
+        val side = s * 0.38f
+        val pad = (s - side) * 0.5f
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(pad, pad),
+            size = Size(side, side),
+            cornerRadius = CornerRadius(s * 0.08f, s * 0.08f),
+        )
+    }
+}

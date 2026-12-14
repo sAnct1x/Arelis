@@ -30,19 +30,19 @@ data class ThemeMenu(val id: String, val label: String)
 object DeskThemes {
     const val FOLLOW = "system"
 
-    /** Desktop DEFAULT_THEME. No light palette exists. */
-    const val LIGHT = "sodium"
+    /** Desktop DEFAULT_THEME (filament Aether Violet). */
+    const val LIGHT = "filament"
 
-    /** Desktop alias "dark" resolves to sodium, not night. */
-    const val DARK = "sodium"
+    /** Desktop DEFAULT_THEME on dark mode is filament as well. */
+    const val DARK = "filament"
 
-    val ids = listOf("sodium", "filament", "night")
+    val ids = listOf("filament", "sodium", "night")
 
     val menu = listOf(
         ThemeMenu(FOLLOW, "Follow system"),
-        ThemeMenu("sodium", "sodium"),
-        ThemeMenu("filament", "filament"),
-        ThemeMenu("night", "night"),
+        ThemeMenu("filament", "Filament"),
+        ThemeMenu("sodium", "Sodium (legacy)"),
+        ThemeMenu("night", "Night (legacy)"),
     )
 
     val sodium = DeskPalette(
@@ -65,20 +65,20 @@ object DeskThemes {
 
     val filament = DeskPalette(
         id = "filament",
-        bg0 = 0xFF07080B,
-        bg1 = 0xFF101218,
-        bg2 = 0xFF181C24,
-        well = 0xFF1C1E26,
-        raised = 0xFF24262E,
-        accent = 0xFFC4A06A,
-        accent2 = 0xFFE4C896,
-        text = 0xFFE8D4B0,
-        hint = 0xFFD4B888,
-        dim = 0xFFA88858,
-        coal = 0xFF7A6240,
+        bg0 = 0xFF08050D,
+        bg1 = 0xFF120A1D,
+        bg2 = 0xFF1C102D,
+        well = 0xFF1E1131,
+        raised = 0xFF26153D,
+        accent = 0xFFA473F0,
+        accent2 = 0xFFD2B9F8,
+        text = 0xFFE8DCFB,
+        hint = 0xFFCDB2F7,
+        dim = 0xFFA16FEA,
+        coal = 0xFF7B57B8,
         danger = 0xFFF0A0A8,
-        rim = 0x6EC4A06A,
-        codeFill = 0xB40C0E12,
+        rim = 0x6EA473F0,
+        codeFill = 0xB40E0816,
     )
 
     val night = DeskPalette(
@@ -100,8 +100,8 @@ object DeskThemes {
     )
 
     val byId = mapOf(
-        "sodium" to sodium,
         "filament" to filament,
+        "sodium" to sodium,
         "night" to night,
     )
 

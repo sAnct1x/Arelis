@@ -179,4 +179,27 @@ class TalkRulesTest {
         assertTrue(isImageAttach("x", "image/jpeg"))
         assertFalse(isImageAttach("notes.pdf", "application/pdf"))
     }
+
+    @Test
+    fun remoteRouteSubtitleAndMemoryMirrorWorkWithoutDevice() {
+        assertEquals(
+            "at the house · remote",
+            talkSubtitle(HouseMode.AtTheHouse, false, false, "", GemmaUi(ready = true), HouseRoute.REMOTE),
+        )
+        val block = gemmaMemoryBlock(listOf("Lives in Columbus", "Prefers pytest -q"))
+        assertTrue(block.contains("Lives in Columbus"))
+        assertTrue(block.contains("Prefers pytest -q"))
+        assertEquals("", gemmaMemoryBlock(emptyList()))
+        assertEquals(
+            "https://pc.tail.ts.net:8765",
+            ArelisClient.normalizeBaseUrl("https://pc.tail.ts.net:8765/mobile/events"),
+        )
+        assertEquals(
+            "http://10.0.0.2:8765",
+            ArelisClient.normalizeBaseUrl("http://10.0.0.2:8765/mobile/cancel"),
+        )
+        assertTrue(GemmaEngine.present())
+        val bubble = ChatBubble(id = "1", role = "assistant", text = "", streaming = true, status = "using web_search…")
+        assertEquals("using web_search…", bubble.status)
+    }
 }

@@ -100,6 +100,23 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_APP_LATER, 0)
         set(value) = sp.edit().putInt(KEY_APP_LATER, value).apply()
 
+    /** Tailscale / WireGuard / VPN URL for the house outside LAN Wi-Fi. */
+    var remoteUrl: String
+        get() = sp.getString(KEY_REMOTE_URL, "")?.trim()?.trimEnd('/').orEmpty()
+        set(value) = sp.edit().putString(KEY_REMOTE_URL, ArelisClient.normalizeBaseUrl(value)).apply()
+
+    /** Mirrored active memory facts for offline Gemma turns (max 24). */
+    var cachedFacts: List<String>
+        get() = (sp.getString(KEY_CACHED_FACTS, "") ?: "")
+            .split('\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(24)
+        set(value) = sp.edit().putString(
+            KEY_CACHED_FACTS,
+            value.map { it.replace('\n', ' ').trim() }.filter { it.isNotEmpty() }.distinct().take(24).joinToString("\n"),
+        ).apply()
+
     companion object {
         private const val PREFS = "arelis"
         private const val KEY_URL = "base_url"
@@ -120,5 +137,7 @@ class Prefs(context: Context) {
         private const val KEY_LANG = "talk_language"
         private const val KEY_THEME = "theme"
         private const val KEY_APP_LATER = "companion_later_code"
+        private const val KEY_REMOTE_URL = "remote_url"
+        private const val KEY_CACHED_FACTS = "cached_facts"
     }
 }

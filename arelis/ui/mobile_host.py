@@ -57,20 +57,10 @@ def bind_mobile_hub(window) -> None:
             return None
 
     def place() -> dict:
-        rooms = window.config.get("_rooms")
-        room = getattr(rooms, "active", None) if rooms is not None else None
         return {
             "workspace": window.workspace_roots.active,
             "roots": window.workspace_roots.names(),
-            "room": (
-                {
-                    "id": room.id,
-                    "name": room.name,
-                    "root": room.root,
-                }
-                if room is not None
-                else None
-            ),
+            "room": None,
         }
 
     def list_files(scope: str, rel: str, room_id: str = "") -> dict:
@@ -134,6 +124,44 @@ def bind_mobile_hub(window) -> None:
             "room_id": str(row.get("room_id") or ""),
         }
 
+    def search_chats(query: str) -> list:
+        store = window.store
+        if store is None:
+            return []
+        current = str(store.session_id or "")
+        rows = store.search_sessions(query, limit=80)
+        return [
+            {
+                "id": str(row.get("id") or ""),
+                "started_at": str(row.get("started_at") or ""),
+                "title": str(row.get("title") or ""),
+                "room_id": str(row.get("room_id") or ""),
+            }
+            for row in rows
+            if keep_history_row(row, current_id=current)
+        ]
+
+    def memory_list() -> list:
+        store = window.store
+        if store is None:
+            return []
+        return store.list_facts(status="active", limit=60)
+
+    def memory_mutate(action: str, text: str, fact_id: int) -> dict:
+        store = window.store
+        if store is None:
+            return {"ok": False, "error": "Memory store unavailable"}
+        if action == "add" and text.strip():
+            fid = store.add_fact(text.strip(), source="mobile", status="active")
+            return {"ok": fid is not None, "id": fid or 0}
+        if action == "forget":
+            if fact_id > 0:
+                changed = store.set_fact_status(fact_id, "rejected")
+                return {"ok": bool(changed)}
+            count = store.forget_fact(text)
+            return {"ok": count > 0, "count": count}
+        return {"ok": False, "error": "unknown action"}
+
     def view_chat(sid: str) -> dict | None:
         store = window.store
         if store is None:
@@ -195,6 +223,9 @@ def bind_mobile_hub(window) -> None:
         open_file=open_file,
         place=place,
         chats=list_chats,
+        search_chats=search_chats,
+        memory_list=memory_list,
+        memory_mutate=memory_mutate,
         current_chat=current_chat,
         view_chat=view_chat,
         mint_chat=mint_chat,

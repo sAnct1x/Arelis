@@ -38,6 +38,9 @@ object TalkLanguage {
     fun instruction(raw: String): String {
         val lang = of(raw)
         if (lang.code == DEFAULT) return ""
+        if (lang.code == "zh") {
+            return "The user is writing in Simplified Chinese (简体中文). Reply in Simplified Chinese. Do not switch languages unless they clearly ask."
+        }
         return "The user is writing in ${lang.native}. Reply in ${lang.native}. Do not switch languages unless they clearly ask."
     }
 

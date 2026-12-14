@@ -65,12 +65,13 @@ from this repo, turn Protect back on.
 
 ## Notes
 
-- Status is **at the house** or **on the phone**. Honest: Gemma can
-  talk and look at a photo. She cannot mail, text, or open PC files.
+- Status is **at the house**, **at the house · remote** (over Tailscale / WireGuard), or **on the phone**. Honest: Gemma can
+  talk and look at a photo (plus a read-only mirror of your active facts). She cannot mail, text, or open PC files offline.
+- Uses SSE (`/mobile/events`) for instant Allow cards and live updates, typed LiteRT-LM `0.13.1` on Kotlin `2.0.21`, Filament default styling, live tool status, turn cancel (`Stop`), chat search, and Memory fact viewing/editing.
 - Arelis pings only for Allow waiting and finished jobs — never for a
   text or an email. Google already did that.
-- Do not expose ingest to the public internet. Allow TCP 8765 on the PC
-  firewall from your LAN. UDP 18765 (outbound broadcast) lets the phone
+- Do not expose ingest directly to the public internet. Allow TCP 8765 on the PC
+  firewall from your LAN or private VPN/Tailscale interface. UDP 18765 (outbound broadcast) lets the phone
   find this PC after DHCP without a new QR.
 - Gemma is an install option after pair (~2.6 GB). Wait for Wi-Fi, or
   use mobile data on purpose. Not stuffed in the APK, and not a surprise

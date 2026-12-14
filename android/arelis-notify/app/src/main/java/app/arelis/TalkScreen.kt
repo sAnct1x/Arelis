@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 
 data class TalkUi(
     val mode: HouseMode,
+    val route: HouseRoute = HouseRoute.LAN,
     val warmup: Boolean,
     val busy: Boolean,
     val draft: String,
@@ -64,6 +65,8 @@ data class TalkUi(
     val allowBusy: Boolean = false,
     val previewJpeg: ByteArray?,
     val attachName: String = "",
+    val glanceImage: ByteArray? = null,
+    val glanceTitle: String = "",
     val gemma: GemmaUi,
     val companion: CompanionUpdateUi = CompanionUpdateUi(),
     val error: String,
@@ -78,11 +81,15 @@ fun TalkScreen(
     state: TalkUi,
     onDraft: (String) -> Unit,
     onSend: () -> Unit,
+    onStop: () -> Unit = {},
     onSettings: () -> Unit,
     onChats: () -> Unit,
+    onMemory: () -> Unit = {},
     onFiles: () -> Unit,
     onAttach: (String) -> Unit,
     onClearAttach: () -> Unit,
+    onDismissGlance: () -> Unit = {},
+    onShareGlance: () -> Unit = {},
     onDictate: () -> Unit,
     onTalk: () -> Unit,
     onAllow: () -> Unit,
@@ -109,10 +116,12 @@ fun TalkScreen(
         state.allow != null,
         state.roomName,
         state.gemma,
+        state.route,
     )
     val idle = state.bubbles.isEmpty()
     var attachOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = attachOpen) { attachOpen = false }
+    BackHandler(enabled = state.glanceImage != null) { onDismissGlance() }
     HintImeLanguage(state.languageTag)
     Box(Modifier.fillMaxSize()) {
     EmberScreen {
@@ -136,6 +145,7 @@ fun TalkScreen(
                         subtitle = subtitle,
                         showGemma = false,
                         onChats = onChats,
+                        onMemory = onMemory,
                         onFiles = onFiles,
                         onSettings = onSettings,
                         onGemmaInstall = onGemmaInstall,
@@ -167,6 +177,7 @@ fun TalkScreen(
                         state = state,
                         onDraft = onDraft,
                         onSend = onSend,
+                        onStop = onStop,
                         onAttach = { attachOpen = true },
                         onClearAttach = onClearAttach,
                         onDictate = onDictate,
@@ -182,6 +193,7 @@ fun TalkScreen(
                 subtitle = subtitle,
                 showGemma = true,
                 onChats = onChats,
+                onMemory = onMemory,
                 onFiles = onFiles,
                 onSettings = onSettings,
                 onGemmaInstall = onGemmaInstall,
@@ -207,6 +219,7 @@ fun TalkScreen(
                 state = state,
                 onDraft = onDraft,
                 onSend = onSend,
+                onStop = onStop,
                 onAttach = { attachOpen = true },
                 onClearAttach = onClearAttach,
                 onDictate = onDictate,
@@ -220,7 +233,7 @@ fun TalkScreen(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color(0xCC160D07))
+                    .background(Campfire.bg0.copy(alpha = 0.82f))
                     .clickable { attachOpen = false },
             )
             Column(
@@ -248,6 +261,53 @@ fun TalkScreen(
                     },
                     onDismiss = { attachOpen = false },
                 )
+            }
+        }
+        state.glanceImage?.let { imgBytes ->
+            val bmp = remember(imgBytes) { BitmapFactory.decodeByteArray(imgBytes, 0, imgBytes.size) }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Campfire.bg0.copy(alpha = 0.94f))
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = onDismissGlance,
+                    )
+                    .padding(horizontal = Ember.screenX, vertical = 28.dp),
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            state.glanceTitle.ifBlank { "image" },
+                            color = Campfire.hint,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            GhostLink("share", onShareGlance)
+                            GhostLink("close", onDismissGlance)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = state.glanceTitle.ifBlank { "preview" },
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(EmberShape),
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -284,6 +344,7 @@ private fun TalkTopBar(
     subtitle: String,
     showGemma: Boolean = true,
     onChats: () -> Unit,
+    onMemory: () -> Unit = {},
     onFiles: () -> Unit,
     onSettings: () -> Unit,
     onGemmaInstall: () -> Unit,
@@ -308,6 +369,7 @@ private fun TalkTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NavLink("chats", onChats)
+            NavLink("memory", onMemory)
             NavLink("files", onFiles)
             NavLink("settings", onSettings)
         }
@@ -349,6 +411,7 @@ private fun TalkComposer(
     state: TalkUi,
     onDraft: (String) -> Unit,
     onSend: () -> Unit,
+    onStop: () -> Unit = {},
     onAttach: () -> Unit,
     onClearAttach: () -> Unit,
     onDictate: () -> Unit,
@@ -470,12 +533,12 @@ private fun TalkComposer(
         )
         IconLatch(
             on = false,
-            description = "send",
-            onClick = onSend,
-            enabled = !state.busy,
+            description = if (state.busy) "stop" else "send",
+            onClick = if (state.busy) onStop else onSend,
+            enabled = true,
             filled = true,
         ) {
-            SendMark(busy = state.busy)
+            if (state.busy) StopMark() else SendMark(busy = false)
         }
     }
 }
@@ -659,37 +722,47 @@ private fun BubbleView(bubble: ChatBubble, onGlance: (GlanceCard) -> Unit) {
                 )
                 .padding(horizontal = 16.dp, vertical = 12.dp)
             val bubbleText = bubble.text.ifBlank { if (bubble.streaming) "…" else "" }
-            if (mine || bubble.streaming || bubbleText.isEmpty()) {
-                Text(
-                    text = bubbleText,
-                    color = Campfire.text,
-                    fontSize = 16.sp,
-                    lineHeight = 22.sp,
-                    overflow = TextOverflow.Clip,
-                    modifier = bubbleMod,
-                )
-            } else {
-                val ink = Campfire.palette.ink()
-                val annotated = formatReply(bubble.text, ink).toAnnotatedString()
-                val context = LocalContext.current
-                var layout by remember(bubble.text) { mutableStateOf<TextLayoutResult?>(null) }
-                SelectionContainer {
+            Column(modifier = bubbleMod) {
+                if (bubble.streaming && bubble.status.isNotBlank()) {
                     Text(
-                        text = annotated,
+                        text = bubble.status,
+                        color = Campfire.hint,
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (mine || bubble.streaming || bubbleText.isEmpty()) {
+                    Text(
+                        text = bubbleText,
                         color = Campfire.text,
                         fontSize = 16.sp,
                         lineHeight = 22.sp,
                         overflow = TextOverflow.Clip,
-                        onTextLayout = { layout = it },
-                        modifier = bubbleMod.pointerInput(annotated) {
-                            detectTapGestures { pos ->
-                                val offset = layout?.getOffsetForPosition(pos) ?: return@detectTapGestures
-                                annotated.getStringAnnotations("URL", offset, offset)
-                                    .firstOrNull()
-                                    ?.let { openReplyLink(context, it.item) }
-                            }
-                        },
                     )
+                } else {
+                    val ink = Campfire.palette.ink()
+                    val annotated = formatReply(bubble.text, ink).toAnnotatedString()
+                    val context = LocalContext.current
+                    var layout by remember(bubble.text) { mutableStateOf<TextLayoutResult?>(null) }
+                    SelectionContainer {
+                        Text(
+                            text = annotated,
+                            color = Campfire.text,
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                            overflow = TextOverflow.Clip,
+                            onTextLayout = { layout = it },
+                            modifier = Modifier.pointerInput(annotated) {
+                                detectTapGestures { pos ->
+                                    val offset = layout?.getOffsetForPosition(pos) ?: return@detectTapGestures
+                                    annotated.getStringAnnotations("URL", offset, offset)
+                                        .firstOrNull()
+                                        ?.let { openReplyLink(context, it.item) }
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }

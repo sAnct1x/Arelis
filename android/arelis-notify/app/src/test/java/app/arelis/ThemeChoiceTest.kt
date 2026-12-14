@@ -8,7 +8,7 @@ import org.junit.Test
 class ThemeChoiceTest {
     @Test
     fun everyDesktopThemeExists() {
-        assertEquals(listOf("sodium", "filament", "night"), DeskThemes.ids)
+        assertEquals(listOf("filament", "sodium", "night"), DeskThemes.ids)
         for (id in DeskThemes.ids) {
             val palette = DeskThemes.byId.getValue(id)
             assertEquals(id, palette.id)
@@ -32,10 +32,12 @@ class ThemeChoiceTest {
 
     @Test
     fun followSystemPicksTheDesktopDefaults() {
-        assertEquals("sodium", DeskThemes.resolvedId(DeskThemes.FOLLOW, systemDark = false))
-        assertEquals("sodium", DeskThemes.resolvedId(DeskThemes.FOLLOW, systemDark = true))
-        assertEquals("sodium", DeskThemes.palette(DeskThemes.FOLLOW, systemDark = false).id)
-        assertEquals("sodium", DeskThemes.palette(DeskThemes.FOLLOW, systemDark = true).id)
+        assertEquals("filament", DeskThemes.resolvedId(DeskThemes.FOLLOW, systemDark = false))
+        assertEquals("filament", DeskThemes.resolvedId(DeskThemes.FOLLOW, systemDark = true))
+        assertEquals("filament", DeskThemes.palette(DeskThemes.FOLLOW, systemDark = false).id)
+        assertEquals("filament", DeskThemes.palette(DeskThemes.FOLLOW, systemDark = true).id)
+        assertEquals(0xFF08050DL, DeskThemes.filament.bg0)
+        assertEquals(0xFFA473F0L, DeskThemes.filament.accent)
     }
 
     @Test

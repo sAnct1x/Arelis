@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 
 /** Colours of the room that is on screen. Screens read these and repaint. */
 object Campfire {
-    private var active by mutableStateOf(DeskThemes.sodium)
+    private var active by mutableStateOf(DeskThemes.filament)
 
     fun apply(palette: DeskPalette) {
         active = palette

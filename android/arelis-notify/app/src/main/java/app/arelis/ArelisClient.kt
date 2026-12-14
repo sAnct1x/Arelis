@@ -17,17 +17,29 @@ class ArelisClient(
     private val token: String,
     relayUrl: String = "",
     instance: String = "",
+    remoteUrl: String = "",
 ) {
     private val baseUrl = normalizeBaseUrl(baseUrl)
+    private val remoteUrl = normalizeBaseUrl(remoteUrl)
     private val relay: RelayTransport? =
         if (relayUrl.isNotBlank() && instance.isNotBlank()) {
             RelayTransport(relayUrl, token, instance)
         } else {
             null
         }
-    private val lanConnectMs = if (relay != null) 1_500L else 8_000L
+    @Volatile
+    var lastRoute: HouseRoute = HouseRoute.NONE
+        private set
+
+    private val hasFallback = this.remoteUrl.isNotBlank() || relay != null
+    private val lanConnectMs = if (hasFallback) 1_500L else 8_000L
     private val http = OkHttpClient.Builder()
         .connectTimeout(lanConnectMs, TimeUnit.MILLISECONDS)
+        .readTimeout(12, TimeUnit.SECONDS)
+        .writeTimeout(12, TimeUnit.SECONDS)
+        .build()
+    private val remoteHttp = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(12, TimeUnit.SECONDS)
         .writeTimeout(12, TimeUnit.SECONDS)
         .build()
@@ -35,6 +47,21 @@ class ArelisClient(
         .connectTimeout(lanConnectMs, TimeUnit.MILLISECONDS)
         .readTimeout(10, TimeUnit.MINUTES)
         .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+    private val longRemoteHttp = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.MINUTES)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+    private val sseHttp = OkHttpClient.Builder()
+        .connectTimeout(lanConnectMs, TimeUnit.MILLISECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(12, TimeUnit.SECONDS)
+        .build()
+    private val remoteSseHttp = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(12, TimeUnit.SECONDS)
         .build()
     private val packHttp = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS)
@@ -289,9 +316,15 @@ class ArelisClient(
         return JSONObject(body.ifBlank { "{}" })
     }
 
-    fun listChats(): JSONObject {
+    fun listChats(query: String = ""): JSONObject {
+        val q = query.trim()
+        val url = if (q.isEmpty()) {
+            "$baseUrl/mobile/chats"
+        } else {
+            "$baseUrl/mobile/chats?q=${URLEncoder.encode(q, Charsets.UTF_8.name())}"
+        }
         val req = Request.Builder()
-            .url("$baseUrl/mobile/chats")
+            .url(url)
             .header("X-Arelis-Token", token)
             .get()
             .build()
@@ -300,6 +333,108 @@ class ArelisClient(
         if (code == 503) throw IllegalStateException("Chats wait until the house is back.")
         if (code !in 200..299) failHouse(code, body)
         return JSONObject(body.ifBlank { "{}" })
+    }
+
+    fun memory(): JSONObject {
+        val req = Request.Builder()
+            .url("$baseUrl/mobile/memory")
+            .header("X-Arelis-Token", token)
+            .get()
+            .build()
+        val (code, bytes, _) = unary(req)
+        val body = String(bytes, Charsets.UTF_8)
+        if (code == 503) throw IllegalStateException("Memory waits until the house is back.")
+        if (code !in 200..299) failHouse(code, body)
+        return JSONObject(body.ifBlank { "{}" })
+    }
+
+    fun mutateMemory(action: String, text: String = "", id: Int = 0): JSONObject {
+        val json = JSONObject().put("action", action)
+        if (text.isNotBlank()) json.put("text", text)
+        if (id > 0) json.put("id", id)
+        val req = Request.Builder()
+            .url("$baseUrl/mobile/memory")
+            .header("X-Arelis-Token", token)
+            .header("Content-Type", "application/json")
+            .post(json.toString().toRequestBody(JSON))
+            .build()
+        val (code, bytes, _) = unary(req)
+        val body = String(bytes, Charsets.UTF_8)
+        if (code == 503) throw IllegalStateException("Memory waits until the house is back.")
+        if (code !in 200..299) failHouse(code, body)
+        return JSONObject(body.ifBlank { "{}" })
+    }
+
+    fun cancelTurn(): JSONObject {
+        val req = Request.Builder()
+            .url("$baseUrl/mobile/cancel")
+            .header("X-Arelis-Token", token)
+            .header("Content-Type", "application/json")
+            .post("{}".toRequestBody(JSON))
+            .build()
+        val (code, bytes, _) = unary(req)
+        val body = String(bytes, Charsets.UTF_8)
+        if (code !in 200..299) failHouse(code, body)
+        return JSONObject(body.ifBlank { "{}" })
+    }
+
+    fun streamEvents(
+        focusChat: String,
+        onCall: (okhttp3.Call) -> Unit,
+        onEvent: (String, JSONObject) -> Unit,
+    ) {
+        val path = if (focusChat.isBlank()) {
+            "/mobile/events"
+        } else {
+            "/mobile/events?chat=${URLEncoder.encode(focusChat, Charsets.UTF_8.name())}"
+        }
+        val lanReq = Request.Builder()
+            .url("$baseUrl$path")
+            .header("X-Arelis-Token", token)
+            .header("Accept", "text/event-stream")
+            .get()
+            .build()
+        fun consume(client: OkHttpClient, req: Request, route: HouseRoute) {
+            val call = client.newCall(req)
+            onCall(call)
+            call.execute().use { resp ->
+                if (resp.code == 401) throw IllegalStateException("Token does not match this Arelis.")
+                if (!resp.isSuccessful) failHouse(resp.code, resp.body?.string().orEmpty())
+                lastRoute = route
+                val reader = resp.body?.byteStream()?.bufferedReader() ?: return
+                var eventName = "message"
+                val dataBuf = StringBuilder()
+                while (true) {
+                    val line = reader.readLine() ?: break
+                    if (line.isEmpty()) {
+                        if (dataBuf.isNotEmpty()) {
+                            val json = runCatching { JSONObject(dataBuf.toString()) }.getOrNull()
+                            if (json != null) onEvent(eventName, json)
+                            dataBuf.setLength(0)
+                        }
+                        eventName = "message"
+                        continue
+                    }
+                    if (line.startsWith(":")) continue
+                    when {
+                        line.startsWith("event:") -> eventName = line.removePrefix("event:").trim()
+                        line.startsWith("data:") -> {
+                            if (dataBuf.isNotEmpty()) dataBuf.append('\n')
+                            dataBuf.append(line.removePrefix("data:").trimStart())
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            consume(sseHttp, lanReq, HouseRoute.LAN)
+        } catch (exc: IOException) {
+            if (remoteUrl.isNotBlank() && !exc.message.orEmpty().contains("Canceled", ignoreCase = true)) {
+                consume(remoteSseHttp, replaceBase(lanReq, remoteUrl), HouseRoute.REMOTE)
+            } else {
+                throw exc
+            }
+        }
     }
 
     fun switchChat(action: String, id: String = ""): JSONObject {
@@ -406,8 +541,8 @@ class ArelisClient(
             .header("Content-Type", "application/json")
             .post(payload.toRequestBody(JSON))
             .build()
-        try {
-            longHttp.newCall(req).execute().use { resp ->
+        fun runTurn(client: OkHttpClient, callReq: Request, route: HouseRoute) {
+            client.newCall(callReq).execute().use { resp ->
                 if (resp.code == 401) throw IllegalStateException("Token does not match this Arelis.")
                 if (resp.code == 503) {
                     throw IllegalStateException(
@@ -419,6 +554,7 @@ class ArelisClient(
                 if (!resp.isSuccessful) {
                     failHouse(resp.code, resp.body?.string().orEmpty())
                 }
+                lastRoute = route
                 val stream = resp.body?.byteStream() ?: return
                 stream.bufferedReader().use { reader ->
                     while (true) {
@@ -428,11 +564,29 @@ class ArelisClient(
                     }
                 }
             }
-        } catch (exc: IOException) {
-            val r = relay ?: throw IOException(explainConnectFailure(exc, baseUrl), exc)
+        }
+        try {
+            runTurn(longHttp, req, HouseRoute.LAN)
+        } catch (lanExc: IOException) {
+            if (remoteUrl.isNotBlank()) {
+                try {
+                    runTurn(longRemoteHttp, replaceBase(req, remoteUrl), HouseRoute.REMOTE)
+                    return
+                } catch (remExc: IOException) {
+                    val r = relay ?: throw IOException(explainConnectFailure(remExc, remoteUrl), remExc)
+                    lastRoute = HouseRoute.RELAY
+                    r.streamTurn(payload, onLine)
+                    return
+                }
+            }
+            val r = relay ?: throw IOException(explainConnectFailure(lanExc, baseUrl), lanExc)
+            lastRoute = HouseRoute.RELAY
             r.streamTurn(payload, onLine)
         }
     }
+
+    private fun replaceBase(req: Request, targetBase: String): Request =
+        req.newBuilder().url(targetBase.trimEnd('/') + pathOf(req)).build()
 
     private fun pathOf(req: Request): String {
         val q = req.url.encodedQuery
@@ -454,11 +608,27 @@ class ArelisClient(
     private fun unary(req: Request): Triple<Int, ByteArray, String> {
         try {
             http.newCall(req).execute().use { resp ->
+                lastRoute = HouseRoute.LAN
                 val bytes = resp.body?.bytes() ?: ByteArray(0)
                 return Triple(resp.code, bytes, resp.header("Content-Type") ?: "")
             }
-        } catch (exc: IOException) {
-            val r = relay ?: throw IOException(explainConnectFailure(exc, baseUrl), exc)
+        } catch (lanExc: IOException) {
+            if (remoteUrl.isNotBlank()) {
+                try {
+                    remoteHttp.newCall(replaceBase(req, remoteUrl)).execute().use { resp ->
+                        lastRoute = HouseRoute.REMOTE
+                        val bytes = resp.body?.bytes() ?: ByteArray(0)
+                        return Triple(resp.code, bytes, resp.header("Content-Type") ?: "")
+                    }
+                } catch (remExc: IOException) {
+                    val r = relay ?: throw IOException(explainConnectFailure(remExc, remoteUrl), remExc)
+                    lastRoute = HouseRoute.RELAY
+                    val u = r.unary(req.method, pathOf(req), bodyOf(req))
+                    return Triple(u.code, u.body, u.contentType)
+                }
+            }
+            val r = relay ?: throw IOException(explainConnectFailure(lanExc, baseUrl), lanExc)
+            lastRoute = HouseRoute.RELAY
             val u = r.unary(req.method, pathOf(req), bodyOf(req))
             return Triple(u.code, u.body, u.contentType)
         }
@@ -468,7 +638,7 @@ class ArelisClient(
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         fun fromPrefs(prefs: Prefs): ArelisClient =
-            ArelisClient(prefs.baseUrl, prefs.token, prefs.relayUrl, prefs.instanceId)
+            ArelisClient(prefs.baseUrl, prefs.token, prefs.relayUrl, prefs.instanceId, prefs.remoteUrl)
 
         fun normalizeBaseUrl(url: String): String {
             var value = url.trim()
@@ -483,6 +653,10 @@ class ArelisClient(
                 "/inbound/pair",
                 "/inbound",
                 "/mobile/status",
+                "/mobile/events",
+                "/mobile/chats",
+                "/mobile/cancel",
+                "/mobile/memory",
                 "/mobile/turn",
                 "/companion/manifest",
                 "/companion/apk",

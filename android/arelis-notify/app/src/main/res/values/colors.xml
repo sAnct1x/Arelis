@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="void_bg">#100d0b</color>
-    <color name="accent">#ff7a22</color>
-    <color name="ivory">#f8f1ea</color>
+    <color name="void_bg">#08050d</color>
+    <color name="accent">#a473f0</color>
+    <color name="ivory">#e8dcfb</color>
 </resources>

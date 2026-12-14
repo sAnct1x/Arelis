@@ -13,11 +13,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,6 +40,8 @@ fun HistoryScreen(
     items: List<ChatRow>,
     error: String,
     busy: Boolean,
+    query: String = "",
+    onQueryChange: (String) -> Unit = {},
     onPhone: Boolean = false,
     onBack: () -> Unit,
     onNew: () -> Unit,
@@ -42,7 +49,37 @@ fun HistoryScreen(
 ) {
     EmberScreen {
         ScreenTop(title = "chats", onBack = onBack, backLabel = "← talk")
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
+        if (!onPhone) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(EmberShape)
+                    .background(Campfire.well)
+                    .border(1.dp, Campfire.rim, EmberShape)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = TextStyle(color = Campfire.text, fontSize = 15.sp),
+                    cursorBrush = SolidColor(Campfire.accent),
+                    modifier = Modifier.weight(1f),
+                    decorationBox = { inner ->
+                        if (query.isEmpty()) {
+                            Text("search all chats", color = Campfire.coal, fontSize = 15.sp)
+                        }
+                        inner()
+                    },
+                )
+                if (query.isNotEmpty()) {
+                    GhostLink("clear", { onQueryChange("") })
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         EmberButton(
             if (busy) "opening…" else "new chat",
             onClick = onNew,

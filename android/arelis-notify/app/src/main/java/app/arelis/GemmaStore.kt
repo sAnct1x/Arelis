@@ -20,6 +20,18 @@ object GemmaStore {
 
     fun ready(dest: File): Boolean = dest.isFile && dest.length() > MIN_BYTES
 
+    fun sizeBytes(context: Context): Long {
+        val f = file(context)
+        return if (f.isFile) f.length() else 0L
+    }
+
+    fun delete(context: Context): Boolean {
+        val f = file(context)
+        val part = File(f.absolutePath + ".part")
+        if (part.exists()) part.delete()
+        return !f.exists() || f.delete()
+    }
+
     fun download(
         context: Context,
         onProgress: (Long, Long) -> Unit,
@@ -42,7 +54,7 @@ object GemmaStore {
             .build()
         val req = Request.Builder()
             .url(URL)
-            .header("User-Agent", "Arelis/0.1")
+            .header("User-Agent", "Arelis/${BuildConfig.VERSION_NAME}")
             .build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) {

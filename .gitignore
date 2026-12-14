@@ -95,6 +95,7 @@ companion/*.sha256
 # Android companion build outputs
 android/**/build/
 android/**/.gradle/
+android/**/.kotlin/
 android/**/local.properties
 android/**/.idea/
 logs/

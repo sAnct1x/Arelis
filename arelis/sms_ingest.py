@@ -493,6 +493,7 @@ class _ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
     """
 
     allow_reuse_address = False
+    daemon_threads = True
 
 
 class InboundIngestServer:
@@ -559,6 +560,9 @@ class InboundIngestServer:
                 EventType.ASSISTANT_RETRACT,
                 EventType.ASSISTANT_DONE,
                 EventType.ERROR,
+                EventType.TOOL_START,
+                EventType.STATUS,
+                EventType.REPLY_NOTE,
                 EventType.TOOL_CONFIRM,
                 EventType.TOOL_CONFIRM_REPLY,
                 EventType.IMAGE_READY,
@@ -599,6 +603,7 @@ class InboundIngestServer:
         self._httpd = None
         thread = self._thread
         self._thread = None
+        self.mobile.close_event_streams()
         if httpd is not None:
             httpd.shutdown()
             httpd.server_close()

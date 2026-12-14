@@ -162,6 +162,8 @@ def make_ingest_handler(server: Any) -> type[BaseHTTPRequestHandler]:
                 "/mobile/sync",
                 "/mobile/ack",
                 "/mobile/chat",
+                "/mobile/cancel",
+                "/mobile/memory",
             }:
                 self._reply(404, {"ok": False, "error": "not found"})
                 return

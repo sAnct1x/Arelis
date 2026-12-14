@@ -20,7 +20,10 @@ fun onWifi(context: Context): Boolean {
 }
 
 /** Re-register listen URL when the phone's IPv4 moves (Wi-Fi DHCP or cellular). */
-class WifiWatcher(private val context: Context) {
+class WifiWatcher(
+    private val context: Context,
+    private val onNetworkChanged: () -> Unit = {},
+) {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private var callback: ConnectivityManager.NetworkCallback? = null
@@ -65,6 +68,7 @@ class WifiWatcher(private val context: Context) {
                 if (found != prefs.baseUrl) HouseReach.adopt(prefs, found)
             }
         }
+        onNetworkChanged()
         val guessed = listenUrlFor(context, prefs.listenPort)
         if (guessed == null) {
             RadioService.start(context)

@@ -98,11 +98,15 @@ class MobileHub:
         self.open_fn: Callable[[str], tuple[bytes, str, str] | None] | None = None
         self.place_fn: Callable[[], dict[str, Any]] | None = None
         self.chats_fn: Callable[[], list[dict[str, Any]]] | None = None
+        self.search_chats_fn: Callable[[str], list[dict[str, Any]]] | None = None
+        self.memory_list_fn: Callable[[], list[dict[str, Any]]] | None = None
+        self.memory_mutate_fn: Callable[[str, str, int], dict[str, Any]] | None = None
         self.current_chat_fn: Callable[[], dict[str, Any]] | None = None
         self.view_chat_fn: Callable[[str], dict[str, Any] | None] | None = None
         self.mint_chat_fn: Callable[[], dict[str, Any] | None] | None = None
         self.speak_fn: Callable[[str], bytes | None] | None = None
         self._turn_q: queue.Queue[dict[str, Any] | None] | None = None
+        self._sse_subs: set[queue.Queue[dict[str, Any] | None]] = set()
         self._turn_lock = threading.Lock()
         self._load_q: queue.Queue[dict[str, Any] | None] | None = None
         self._turn_session_id = ""
@@ -124,6 +128,9 @@ class MobileHub:
         open_file: Callable[[str], tuple[bytes, str, str] | None] | None = None,
         place: Callable[[], dict[str, Any]] | None = None,
         chats: Callable[[], list[dict[str, Any]]] | None = None,
+        search_chats: Callable[[str], list[dict[str, Any]]] | None = None,
+        memory_list: Callable[[], list[dict[str, Any]]] | None = None,
+        memory_mutate: Callable[[str, str, int], dict[str, Any]] | None = None,
         current_chat: Callable[[], dict[str, Any]] | None = None,
         view_chat: Callable[[str], dict[str, Any] | None] | None = None,
         mint_chat: Callable[[], dict[str, Any] | None] | None = None,
@@ -139,6 +146,9 @@ class MobileHub:
         self.open_fn = open_file
         self.place_fn = place
         self.chats_fn = chats
+        self.search_chats_fn = search_chats
+        self.memory_list_fn = memory_list
+        self.memory_mutate_fn = memory_mutate
         self.current_chat_fn = current_chat
         self.view_chat_fn = view_chat
         self.mint_chat_fn = mint_chat
@@ -310,6 +320,13 @@ class MobileHub:
         return data, mime or "application/octet-stream", glance.title
 
     def set_confirm(self, confirm: PendingConfirm) -> None:
+        payload = {
+            "id": confirm.id,
+            "tool": confirm.tool,
+            "headline": confirm.headline or "Allow",
+            "summary": confirm.summary,
+            "detail": confirm.detail,
+        }
         with self._lock:
             self.confirm = confirm
             self.notices.append(
@@ -321,21 +338,26 @@ class MobileHub:
                 )
             )
             _trim_notices(self.notices)
+        self._broadcast("confirm", payload)
 
     def clear_confirm(self, confirm_id: str = "") -> None:
+        cleared = False
         with self._lock:
             if not confirm_id or (self.confirm and self.confirm.id == confirm_id):
                 self.confirm = None
                 self._confirm_session_id = ""
+                cleared = True
+        if cleared:
+            self._broadcast("confirm_reply", {"id": confirm_id})
 
     def push_notice(self, kind: str, title: str, body: str) -> None:
         if kind not in {"allow", "job"}:
             return
+        nid = uuid4().hex[:16]
         with self._lock:
-            self.notices.append(
-                MobileNotice(id=uuid4().hex[:16], kind=kind, title=title, body=body)
-            )
+            self.notices.append(MobileNotice(id=nid, kind=kind, title=title, body=body))
             _trim_notices(self.notices)
+        self._broadcast("notice", {"id": nid, "kind": kind, "title": title, "body": body})
 
     def ack_notice(self, notice_id: str) -> None:
         with self._lock:
@@ -349,25 +371,100 @@ class MobileHub:
             rows = fn()
         except Exception:
             return []
-        out: list[dict[str, Any]] = []
-        if not isinstance(rows, list):
-            return out
+        return _format_chat_rows(rows)
+
+    def search_chats(self, query: str = "") -> list[dict[str, Any]]:
+        q = (query or "").strip()
+        if not q:
+            return self.list_chats()
+        fn = self.search_chats_fn
+        if fn is None:
+            needle = q.casefold()
+            return [r for r in self.list_chats() if needle in r["title"].casefold()]
+        try:
+            rows = fn(q)
+        except Exception as exc:
+            log.warning("search_chats callback failed: %s", exc)
+            return []
+        return _format_chat_rows(rows)
+
+    def memory_snapshot(self) -> dict[str, Any]:
+        fn = self.memory_list_fn
+        if fn is None:
+            return {"ok": True, "facts": []}
+        try:
+            rows = fn() or []
+        except Exception as exc:
+            log.warning("memory_list callback failed: %s", exc)
+            rows = []
+        facts: list[dict[str, Any]] = []
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            sid = str(row.get("id") or "").strip()
-            if not sid:
+            text = str(row.get("text") or "").strip()
+            if not text:
                 continue
-            title = display_session_title(str(row.get("title") or ""))
-            out.append(
+            facts.append(
                 {
-                    "id": sid,
-                    "title": title,
-                    "started_at": str(row.get("started_at") or ""),
-                    "room_id": str(row.get("room_id") or ""),
+                    "id": int(row.get("id") or 0),
+                    "text": text,
+                    "source": str(row.get("source") or ""),
+                    "created_at": str(row.get("created_at") or ""),
                 }
             )
-        return out
+        return {"ok": True, "facts": facts}
+
+    def mutate_memory(self, action: str, text: str = "", fact_id: int = 0) -> dict[str, Any]:
+        fn = self.memory_mutate_fn
+        if fn is None:
+            return {"ok": False, "error": "Memory waits until the house is back."}
+        try:
+            return dict(fn(action, text, fact_id) or {"ok": True})
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def subscribe_events(self) -> queue.Queue[dict[str, Any] | None]:
+        q: queue.Queue[dict[str, Any] | None] = queue.Queue(maxsize=64)
+        with self._turn_lock:
+            self._sse_subs.add(q)
+        return q
+
+    def unsubscribe_events(self, q: queue.Queue[dict[str, Any] | None]) -> None:
+        with self._turn_lock:
+            self._sse_subs.discard(q)
+
+    def close_event_streams(self) -> None:
+        with self._turn_lock:
+            subs = list(self._sse_subs)
+            self._sse_subs.clear()
+        for q in subs:
+            try:
+                q.put_nowait(None)
+            except queue.Full:
+                try:
+                    q.get_nowait()
+                except queue.Empty:
+                    pass
+                try:
+                    q.put_nowait(None)
+                except queue.Full:
+                    pass
+
+    def _broadcast(self, event_name: str, payload: dict[str, Any]) -> None:
+        with self._turn_lock:
+            subs = list(self._sse_subs)
+        if not subs:
+            return
+        item = {"event": event_name, "data": payload}
+        for q in subs:
+            try:
+                q.put_nowait(item)
+            except queue.Full:
+                try:
+                    q.get_nowait()
+                    q.put_nowait(item)
+                except (queue.Empty, queue.Full):
+                    pass
 
     def current_chat(self) -> dict[str, Any]:
         """The conversation the phone is supposed to copy into.
@@ -414,6 +511,7 @@ class MobileHub:
         with self._lock:
             self.transcript = bubbles
             self.confirm = None
+        self._broadcast("refresh", {"reason": "transcript"})
 
     def begin_load_wait(self) -> queue.Queue[dict[str, Any] | None]:
         q: queue.Queue[dict[str, Any] | None] = queue.Queue()
@@ -442,6 +540,17 @@ class MobileHub:
                 else:
                     self.replace_transcript([])
             self._emit_load(dict(payload) if isinstance(payload, dict) else {})
+            self._broadcast("refresh", {"reason": "session_loaded"})
+            return
+        if event.type == EventType.TOOL_START:
+            tool = str(payload.get("name") or payload.get("tool") or "").strip()
+            if tool:
+                self._emit({"type": "status", "text": f"using {tool}…"})
+            return
+        if event.type in {EventType.STATUS, EventType.REPLY_NOTE}:
+            msg = str(payload.get("text") or payload.get("message") or "").strip()
+            if msg:
+                self._emit({"type": "status", "text": msg})
             return
         if event.type == EventType.USER_MESSAGE:
             text = str(payload.get("text") or "").strip()
@@ -470,6 +579,7 @@ class MobileHub:
                     self.transcript.append(Bubble(role="assistant", text=text))
                     _trim_transcript(self.transcript)
             self._emit({"type": "done", "text": text})
+            self._broadcast("done", {"session_id": self._turn_session_id})
             want_speech = self._turn_speak
             self._turn_session_id = ""
             self._turn_foreign = False
@@ -538,14 +648,14 @@ class MobileHub:
             if path:
                 glance = self.register_glance(title=Path(path).name, kind="image", path=path)
                 if glance is not None:
-                    self._emit(
-                        {
-                            "type": "glance",
-                            "id": glance.id,
-                            "title": glance.title,
-                            "kind": glance.kind,
-                        }
-                    )
+                    g_item = {
+                        "type": "glance",
+                        "id": glance.id,
+                        "title": glance.title,
+                        "kind": glance.kind,
+                    }
+                    self._emit(g_item)
+                    self._broadcast("glance", g_item)
             return
         if event.type == EventType.FILE_READY:
             path = str(payload.get("abs_path") or payload.get("path") or "").strip()
@@ -560,14 +670,14 @@ class MobileHub:
                 } else "file"
                 glance = self.register_glance(title=title, kind=kind, path=path)
                 if glance is not None:
-                    self._emit(
-                        {
-                            "type": "glance",
-                            "id": glance.id,
-                            "title": glance.title,
-                            "kind": glance.kind,
-                        }
-                    )
+                    g_item = {
+                        "type": "glance",
+                        "id": glance.id,
+                        "title": glance.title,
+                        "kind": glance.kind,
+                    }
+                    self._emit(g_item)
+                    self._broadcast("glance", g_item)
             return
 
     def begin_turn_wait(self) -> queue.Queue[dict[str, Any] | None]:
@@ -603,6 +713,8 @@ class MobileHub:
                 self.transcript.append(Bubble(role=row["role"], text=row["text"]))
             if out:
                 _trim_transcript(self.transcript)
+        if out:
+            self._broadcast("refresh", {"reason": "sync"})
         return out
 
     def _emit(self, item: dict[str, Any]) -> None:
@@ -664,6 +776,27 @@ def ndjson_line(obj: dict[str, Any]) -> bytes:
     return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode(
         "utf-8"
     )
+
+
+def _format_chat_rows(rows: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    if not isinstance(rows, list):
+        return out
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        sid = str(row.get("id") or "").strip()
+        if not sid:
+            continue
+        out.append(
+            {
+                "id": sid,
+                "title": display_session_title(str(row.get("title") or "")),
+                "started_at": str(row.get("started_at") or ""),
+                "room_id": str(row.get("room_id") or ""),
+            }
+        )
+    return out
 
 
 def _trim_transcript(items: deque[Bubble]) -> None:

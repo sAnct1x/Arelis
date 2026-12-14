@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import queue
 from typing import Any
@@ -33,13 +34,69 @@ def await_session_load(server: Any, payload: dict[str, Any]) -> dict[str, Any]:
 
 def handle_mobile_get(handler: Any, server: Any, path: str) -> bool:
     """Handle GET /mobile/* endpoints. Returns True if path matched."""
-    if path in {"/mobile/status", "/mobile/persona", "/mobile/chats"}:
+    if path == "/mobile/events":
+        if not handler._watch_token():
+            return True
+        qs = parse_qs(urlparse(handler.path).query)
+        focus = unquote((qs.get("chat") or [""])[0] or "")
+        q = server.mobile.subscribe_events()
+        handler.protocol_version = "HTTP/1.0"
+        handler.send_response(200)
+        handler.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        handler.send_header("Cache-Control", "no-cache")
+        handler.send_header("Connection", "keep-alive")
+        handler.end_headers()
+        try:
+            snap = json.dumps(
+                server.mobile.status(focus=focus),
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            handler.wfile.write(f"event: snapshot\ndata: {snap}\n\n".encode())
+            handler.wfile.flush()
+            while True:
+                try:
+                    item = q.get(timeout=25.0)
+                except queue.Empty:
+                    handler.wfile.write(b": ping\n\n")
+                    handler.wfile.flush()
+                    continue
+                if item is None:
+                    break
+                ev_name = str(item.get("event") or "message")
+                data_json = json.dumps(
+                    item.get("data") or {},
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                handler.wfile.write(
+                    f"event: {ev_name}\ndata: {data_json}\n\n".encode()
+                )
+                handler.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+        finally:
+            server.mobile.unsubscribe_events(q)
+        return True
+    if path in {"/mobile/status", "/mobile/persona", "/mobile/chats", "/mobile/memory"}:
         if not handler._watch_token():
             return True
         if path == "/mobile/status":
             qs = parse_qs(urlparse(handler.path).query)
             focus = unquote((qs.get("chat") or [""])[0] or "")
             handler._reply(200, server.mobile.status(focus=focus))
+            return True
+        if path == "/mobile/memory":
+            if server.mobile.memory_list_fn is None:
+                handler._reply(
+                    503,
+                    {
+                        "ok": False,
+                        "error": "Memory waits until the house is back.",
+                    },
+                )
+                return True
+            handler._reply(200, server.mobile.memory_snapshot())
             return True
         if path == "/mobile/chats":
             if server.mobile.chats_fn is None:
@@ -51,12 +108,19 @@ def handle_mobile_get(handler: Any, server: Any, path: str) -> bool:
                     },
                 )
                 return True
+            qs = parse_qs(urlparse(handler.path).query)
+            query = unquote((qs.get("q") or [""])[0] or "").strip()
             current = server.mobile.status().get("chat") or {}
+            chats = (
+                server.mobile.search_chats(query)
+                if query
+                else server.mobile.list_chats()
+            )
             handler._reply(
                 200,
                 {
                     "ok": True,
-                    "chats": server.mobile.list_chats(),
+                    "chats": chats,
                     "current": current,
                 },
             )
@@ -362,6 +426,46 @@ def handle_mobile_post(handler: Any, server: Any, path: str, data: dict[str, Any
         return
     if path == "/mobile/sync":
         _handle_mobile_sync(handler, server, data)
+        return
+    if path == "/mobile/cancel":
+        try:
+            fut = asyncio.run_coroutine_threadsafe(
+                server.bus.publish(Event(EventType.TURN_CANCEL, {"source": "mobile"})),
+                server.loop,
+            )
+            fut.result(timeout=10)
+        except Exception as exc:
+            handler._reply(500, {"ok": False, "error": str(exc)})
+            return
+        handler._reply(200, {"ok": True})
+        return
+    if path == "/mobile/memory":
+        action = str(data.get("action") or "").strip().lower()
+        text = str(data.get("text") or "").strip()
+        try:
+            fact_id = int(data.get("id") or 0)
+        except (TypeError, ValueError):
+            fact_id = 0
+        if action not in {"add", "forget"}:
+            handler._reply(400, {"ok": False, "error": "action must be add or forget"})
+            return
+        if action == "add" and not text:
+            handler._reply(400, {"ok": False, "error": "text required"})
+            return
+        if action == "forget" and fact_id <= 0 and not text:
+            handler._reply(400, {"ok": False, "error": "id or text required"})
+            return
+        if server.mobile.memory_mutate_fn is None:
+            handler._reply(
+                503,
+                {
+                    "ok": False,
+                    "error": "Memory waits until the house is back.",
+                },
+            )
+            return
+        server.mobile.mutate_memory(action, text, fact_id)
+        handler._reply(200, server.mobile.memory_snapshot())
         return
     if path == "/mobile/turn":
         handle_mobile_turn(handler, server, data)
