@@ -328,8 +328,8 @@ QtObject {
                 for (var i = 0; i < _bones.length; i++) pose[i] = mixValue(prev[i], pose[i], bl.w)
             }
             _clip = bl.cur.name; _w = bl.w
-            settle(dt, pose)
             graceIdle(dt, pose)
+            settle(dt, pose)
             upright(pose)
             for (i = 0; i < _bones.length; i++) {
                 if (!_last[i] || !sameVal(_last[i], pose[i])) {

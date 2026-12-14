@@ -1,9 +1,10 @@
 """Follow-up turns must not re-prefill stable session context.
 
-Profile, contacts, facts, location, the spoken policy, and the theme change
-rarely. They used to sit after history, so every voice (and typed) follow-up
-reprocessed hundreds of tokens of the same text. They now pin ahead of
-history. Only this-turn lines (lessons, world state, the clock) trail it.
+Profile, contacts, facts, location, and the theme change rarely. They used to
+sit after history, so every voice (and typed) follow-up reprocessed hundreds
+of tokens of the same text. They now pin ahead of history. Only this-turn
+lines (the spoken-aloud toggle, lessons, world state, and the clock) trail it
+so toggling mic/voice keeps the prefix KV-cached.
 """
 
 from __future__ import annotations
@@ -88,7 +89,7 @@ def _after_last_assistant(messages: list[dict]) -> list[dict]:
 
 @pytest.mark.asyncio
 async def test_follow_up_turn_reprocesses_only_the_volatile_tail(monkeypatch) -> None:
-    """A second spoken turn keeps the session prefix and stays under 300 tokens."""
+    """A second spoken turn keeps the session prefix and stays under 500 tokens."""
     monkeypatch.setattr(agent_loop_mod, "datetime", _Clock)
     profile = {
         "text": (
@@ -181,7 +182,6 @@ async def test_follow_up_turn_reprocesses_only_the_volatile_tail(monkeypatch) ->
         "Contacts, known people",
         "Recent episodes",
         "The user is in Columbus",
-        "You are speaking aloud",
         "The screen theme right now",
     )
     # Pinned ahead of the first user line, on both turns.
@@ -201,6 +201,7 @@ async def test_follow_up_turn_reprocesses_only_the_volatile_tail(monkeypatch) ->
     for marker in stable:
         assert marker not in suffix_text
     assert "Right now it is" in suffix_text
+    assert "You are speaking aloud" in suffix_text
     assert "World state:" in suffix_text
     assert "Lessons from past failures" in suffix_text
     assert "Tell me a very short story." in suffix_text
@@ -219,7 +220,9 @@ async def test_follow_up_turn_reprocesses_only_the_volatile_tail(monkeypatch) ->
     )
     volatile = second.messages[last_asst + 1 : last_user + 1]
     volatile_tokens = _tokens(volatile)
-    assert volatile_tokens < 300, volatile_tokens
+    # Spoken policy (~180 tok) sits in the volatile tail so typed/voice toggling
+    # keeps the multi-thousand-token session prefix KV-cached.
+    assert volatile_tokens < 500, volatile_tokens
 
     # The pinned prefix itself must be byte-identical while those facts stay put.
     first_user = next(
