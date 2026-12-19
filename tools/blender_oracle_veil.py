@@ -41,8 +41,14 @@ BODICE_ROWS = 13       # rows 0..12 skinned; r=0..10 pinned 1.0, r=11..12 smooth
 SLIT_START_ROW = 20    # rows 0..19 stitched closed around hips & upper thighs; r=20..33 slit
 SLIT_THETA = 1.06      # front-left thigh slit angle (~29 deg toward Ellah's +X left)
 
-STRAP_ARCH = 24        # segments along arch from front chest over shoulder to back blade
-STRAP_WIDTH = 12       # fallback width reference (actual width locked to Row 0 columns)
+STRAP_ARCH = 36        # rows along the drape from front chest over the shoulder to the blade
+STRAP_WIDTH = 9        # columns across the band
+STRAP_X_IN = 0.076     # inner (neck-side) edge of the band
+STRAP_X_OUT = 0.118    # outer (deltoid-side) edge of the band
+STRAP_AXIS_Y = 1.405   # shoulder axis the drape wraps around (sagittal raycast centre)
+STRAP_AXIS_Z = -0.035
+STRAP_EASE = 0.007     # float above the real shoulder surface
+STRAP_MIN_CLEAR = 0.007
 
 
 def q3d_to_blender(pts: np.ndarray) -> np.ndarray:
@@ -342,133 +348,123 @@ def _fair_taut_silk_torso(
     return out
 
 
-def _select_strap_root_cols(gown_row0: np.ndarray) -> tuple[list[int], list[int]]:
-    """Select contiguous front & back Row 0 column indices matching x in [0.044, 0.142]."""
-    n_t = len(gown_row0)
-    front_cols = [
-        ti
-        for ti in range(n_t)
-        if float(gown_row0[ti, 2]) > 0.01 and 0.044 <= float(gown_row0[ti, 0]) <= 0.142
-    ]
-    back_cols = [
-        ti
-        for ti in range(n_t)
-        if float(gown_row0[ti, 2]) < -0.01 and 0.044 <= float(gown_row0[ti, 0]) <= 0.142
-    ]
-    front_cols.sort(key=lambda ti: float(gown_row0[ti, 0]))
-    back_cols.sort(key=lambda ti: float(gown_row0[ti, 0]))
-    if len(front_cols) < 3 or len(back_cols) < 3:
-        raise ValueError(
-            f"Insufficient Row 0 strap root cols: front={len(front_cols)}, back={len(back_cols)}"
-        )
-    # Trim the outer end if counts differ so front_cols and back_cols match 1:1
-    target_w = min(len(front_cols), len(back_cols))
-    front_cols = front_cols[:target_w]
-    back_cols = back_cols[:target_w]
-    return front_cols, back_cols
-
-
 def _build_shoulder_strap(
     gown_grid: np.ndarray,
-    front_cols: list[int],
-    back_cols: list[int],
-    b_si_row0: np.ndarray,
-    b_sw_row0: np.ndarray,
     g2_pos: np.ndarray,
     g2_idx: np.ndarray,
     g2_si: np.ndarray,
     g2_sw: np.ndarray,
     g2_bvh_full: BVHTree,
-    g3_bvh: BVHTree,
+    extra_bvhs: tuple[BVHTree, ...],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Build a vertex-welded, organically tapered Grecian drape arch over Ellah's left shoulder.
+    """Build a sculpted Grecian drape band that wraps Ellah's real left shoulder.
 
-    Row ``ai=0`` locks bit-exact onto ``gown_grid[0, front_cols]`` and row ``ai=-1`` locks
-    bit-exact onto ``gown_grid[0, back_cols]`` (zero seam crack, identical root bone weights,
-    cubic Hermite root tangents for C1 continuity).
+    Each column is a sagittal arch: rays cast from a shoulder axis outward hit the outermost
+    body surface (`g2` torso, `g3` arms, `g1` neck), so the band follows the chest, trapezius
+    crest, and shoulder blade instead of cutting a straight chord through the body. Both ends
+    run ~2.5 cm past the bodice's top edge and feather to zero alpha (an overlap, not a seam).
     """
     gown_row0 = gown_grid[0]
-    strap_w = len(front_cols)
+    strap_w = STRAP_WIDTH
     strap = np.zeros((STRAP_ARCH, strap_w, 3), dtype=np.float32)
+    xs = np.linspace(STRAP_X_IN, STRAP_X_OUT, strap_w)
 
-    for wi in range(strap_w):
-        fc = front_cols[wi]
-        bc = back_cols[wi]
-        p_front = gown_row0[fc].copy().astype(np.float32)
-        p_back = gown_row0[bc].copy().astype(np.float32)
+    def outer_hit(origin: Vector, d: Vector) -> tuple[Vector, Vector] | None:
+        # Outermost body surface along -d (ray from outside toward the shoulder axis)
+        best: tuple[Vector, Vector] | None = None
+        best_t = 1e9
+        start = origin + d * 0.22
+        for bvh in (g2_bvh_full, *extra_bvhs):
+            loc, nrm, _i, dist = bvh.ray_cast(start, -d, 0.22)
+            # Ignore the head/jaw: the drape only ever wraps neck base, shoulder and arm top
+            if loc is not None and loc.y < 1.552 and dist < best_t:
+                best_t, best = dist, (loc, nrm)
+        return best
 
+    def row0_y(xq: float, front: bool) -> float:
+        sel = [
+            float(p[1])
+            for p in gown_row0
+            if abs(float(p[0]) - xq) < 0.018 and ((p[2] > 0.0) if front else (p[2] < -0.02))
+        ]
+        return min(sel) if sel else 1.40
+
+    last_r = [0.10]
+
+    def surface_point(xq: float, phi: float) -> np.ndarray:
+        center = Vector((xq, STRAP_AXIS_Y, STRAP_AXIS_Z))
+        d = Vector((0.0, math.sin(phi), math.cos(phi)))
+        hit = outer_hit(center, d)
+        if hit is None:
+            p = center + d * (last_r[0] + STRAP_EASE)
+            return np.array([p.x, p.y, p.z], dtype=np.float32)
+        loc, nrm = hit
+        last_r[0] = (loc - center).length
+        if nrm.dot(d) < 0.0:
+            nrm = -nrm
+        p = loc + (0.6 * nrm.normalized() + 0.4 * d) * STRAP_EASE
+        return np.array([p.x, p.y, p.z], dtype=np.float32)
+
+    def end_phi(xq: float, front: bool) -> float:
+        # Sweep from the crest down until the band overlaps the bodice edge by ~2.5 cm
+        target = max(row0_y(xq, front) - 0.025, 1.385)
+        steps = np.linspace(math.radians(85.0), math.radians(-15.0), 60)
+        if not front:
+            steps = math.pi - steps
+        phi = float(steps[-1])
+        for cand in steps:
+            if float(surface_point(xq, float(cand))[1]) <= target:
+                phi = float(cand)
+                break
+        return phi
+
+    for wi, xq in enumerate(xs):
         tw = wi / max(strap_w - 1, 1)  # 0 = inner neck edge, 1 = outer shoulder edge
+        phi_f = end_phi(float(xq), front=True)
+        phi_b = end_phi(float(xq), front=False)
         for ai in range(STRAP_ARCH):
             t = ai / (STRAP_ARCH - 1)
-            if ai == 0:
-                strap[ai, wi] = p_front
-                continue
-            if ai == STRAP_ARCH - 1:
-                strap[ai, wi] = p_back
-                continue
+            phi = phi_f + (phi_b - phi_f) * t
+            # Inner edge eases outward over the crest so it never crowds the neck/hair
+            xr = float(xq) + (1.0 - tw) * 0.010 * math.sin(math.pi * t)
+            strap[ai, wi] = surface_point(xr, phi)
 
-            arch_sin = math.sin(math.pi * t)
-            # Base linear chord from front root -> back root
-            p_base = p_front * (1.0 - t) + p_back * t
-            # Organic tapered Grecian profile: inner edge clears neck, outer edge hugs deltoid
-            taper_x = (1.0 - tw) * 0.012 * arch_sin - (tw ** 1.4) * 0.004 * arch_sin
-            qx = float(p_base[0]) + taper_x
-            qz = float(p_base[2])
-
-            # Cast ray straight DOWN onto real left shoulder surface (g2 + g3)
-            ray_o = Vector((qx, 1.68, qz))
-            hit2, n2, _, _ = g2_bvh_full.ray_cast(ray_o, Vector((0.0, -1.0, 0.0)), 0.42)
-            hit3, n3, _, _ = g3_bvh.ray_cast(ray_o, Vector((0.0, -1.0, 0.0)), 0.42)
-            best_y = float(p_base[1])
-            hit_n = Vector((0.0, 1.0, 0.0))
-            for h_loc, h_nrm in ((hit2, n2), (hit3, n3)):
-                if h_loc is not None and h_loc.y > best_y:
-                    best_y = float(h_loc.y)
-                    hit_n = h_nrm.copy()
-            if hit_n.y < 0.0:
-                hit_n = -hit_n
-            hit_n.normalize()
-
-            # Hug the real shoulder surface tightly without ever tenting above collarbone
-            w_mid = _smoothstep(0.0, 0.30, min(t, 1.0 - t))
-            deltoid_drop = -0.010 * arch_sin * (tw ** 1.6)
-            surface_y = best_y + 0.008 + deltoid_drop
-            crest_cap = max(float(p_front[1]), float(p_back[1])) + 0.006
-            if hit2 is None and hit3 is None:
-                surface_y = min(float(p_base[1]), crest_cap)
-            else:
-                surface_y = min(surface_y, crest_cap)
-            pt_y = float(p_base[1]) * (1.0 - w_mid) + surface_y * w_mid
-            pt = np.array([qx, pt_y, qz], dtype=np.float32)
-            # Only lift for physical clearance where the ray actually hit shoulder skin
-            if (hit2 is not None or hit3 is not None) and arch_sin > 0.25:
-                pt[1] = max(pt[1], best_y + 0.007)
-            strap[ai, wi] = pt
-
-    # Smooth interior strap surface twice (leaving welded roots ai=0 and ai=-1 untouched)
-    for _ in range(2):
+    # Light Laplacian fairing so the band reads as soft draped silk, not faceted planes
+    for _ in range(3):
         nxt = strap.copy()
         for ai in range(1, STRAP_ARCH - 1):
             for wi in range(strap_w):
                 w0, w1 = max(0, wi - 1), min(strap_w - 1, wi + 1)
-                nxt[ai, wi] = 0.45 * strap[ai, wi] + 0.55 * (
+                nxt[ai, wi] = 0.50 * strap[ai, wi] + 0.50 * (
                     0.35 * (strap[ai - 1, wi] + strap[ai + 1, wi])
                     + 0.15 * (strap[ai, w0] + strap[ai, w1])
                 )
         strap = nxt
 
-    # Re-enforce minimum clearance above shoulder across interior rows
-    for ai in range(2, STRAP_ARCH - 2):
+    # Re-enforce clearance against the real shoulder after fairing (push purely along the
+    # sagittal radial direction so columns never get shoved sideways toward the neck/arm)
+    for ai in range(STRAP_ARCH):
         for wi in range(strap_w):
-            qx, qz = float(strap[ai, wi, 0]), float(strap[ai, wi, 2])
-            ray_o = Vector((qx, 1.68, qz))
-            best_y = -1e9
-            for bvh in (g2_bvh_full, g3_bvh):
-                hl, _, _, _ = bvh.ray_cast(ray_o, Vector((0.0, -1.0, 0.0)), 0.42)
-                if hl is not None and hl.y > best_y:
-                    best_y = float(hl.y)
-            if best_y > -1e8:
-                strap[ai, wi, 1] = max(float(strap[ai, wi, 1]), best_y + 0.008)
+            p = Vector(tuple(float(v) for v in strap[ai, wi]))
+            radial = p - Vector((p.x, STRAP_AXIS_Y, STRAP_AXIS_Z))
+            if radial.length < 1e-5:
+                continue
+            rdir = radial.normalized()
+            for _ in range(3):
+                worst = 0.0
+                for bvh in (g2_bvh_full, *extra_bvhs):
+                    loc, nrm, _i, dist = bvh.find_nearest(p)
+                    if loc is None or dist > 0.05:
+                        continue
+                    n = nrm.normalized()
+                    if n.dot(rdir) < 0.0:
+                        n = -n
+                    deficit = STRAP_MIN_CLEAR - (p - loc).dot(n)
+                    worst = max(worst, deficit)
+                if worst <= 0.0:
+                    break
+                p = p + rdir * worst
+            strap[ai, wi] = (p.x, p.y, p.z)
 
     # Compute outward strap normals
     da = np.empty_like(strap)
@@ -485,18 +481,18 @@ def _build_shoulder_strap(
     snrm[flip] = -snrm[flip]
     snrm /= np.maximum(np.linalg.norm(snrm, axis=2, keepdims=True), 1e-6)
 
-    # UVs: match bodiceMask smoothly and feather free left/right borders into gossamer mist
+    # UVs: feather both side borders AND both overlapping ends so the band dissolves into
+    # the bodice (additive blend: overlap just reads as a soft fold, never a seam)
     s_uv = np.zeros((STRAP_ARCH, strap_w, 2), dtype=np.float32)
     s_veil = np.zeros((STRAP_ARCH, strap_w, 2), dtype=np.float32)
     for ai in range(STRAP_ARCH):
         ta = ai / (STRAP_ARCH - 1)
-        arch_sin = math.sin(math.pi * ta)
-        root_blend = 1.0 - _smoothstep(0.0, 0.22, min(ta, 1.0 - ta))
+        end_d = _smoothstep(0.0, 0.20, min(ta, 1.0 - ta))
         for wi in range(strap_w):
             tw = wi / max(strap_w - 1, 1)
-            edge_d = min(1.0, min(tw, 1.0 - tw) / 0.45)
-            s_uv[ai, wi] = (ta, edge_d + (1.0 - edge_d) * root_blend)
-            s_veil[ai, wi] = (0.02 + 0.04 * arch_sin, 0.10)
+            side_d = _smoothstep(0.0, 0.40, min(tw, 1.0 - tw))
+            s_uv[ai, wi] = (ta, min(side_d, end_d))
+            s_veil[ai, wi] = (0.04, 0.10)
 
     s_tris: list[tuple[int, int, int]] = []
     for ai in range(STRAP_ARCH - 1):
@@ -506,25 +502,19 @@ def _build_shoulder_strap(
             s_tris.append((v00, v01, v11))
             s_tris.append((v00, v11, v10))
 
-    # Transfer exact skinL10 weights from g2, then lock root rows bit-exact to Row 0
+    # Exact barycentric skinL10 weights from g2 (same source as the bodice, so the overlapping
+    # ends track the bodice beneath them); one light pass across the crest only
     s_si, s_sw = _transfer_skin_barycentric(
         strap.reshape(-1, 3), g2_pos, g2_idx, g2_si, g2_sw, g2_bvh_full
     )
-    s_si_g = s_si.reshape(STRAP_ARCH, strap_w, 4)
-    s_sw_g = s_sw.reshape(STRAP_ARCH, strap_w, 4)
-    for wi in range(strap_w):
-        s_si_g[0, wi] = b_si_row0[front_cols[wi]]
-        s_sw_g[0, wi] = b_sw_row0[front_cols[wi]]
-        s_si_g[-1, wi] = b_si_row0[back_cols[wi]]
-        s_sw_g[-1, wi] = b_sw_row0[back_cols[wi]]
     s_si, s_sw = _smooth_grid_weights(
-        s_si_g.reshape(-1, 4),
-        s_sw_g.reshape(-1, 4),
+        s_si,
+        s_sw,
         STRAP_ARCH,
         strap_w,
         passes=1,
-        row_start=2,
-        row_end=STRAP_ARCH - 2,
+        row_start=STRAP_ARCH // 4,
+        row_end=STRAP_ARCH - STRAP_ARCH // 4,
         wrap_cols=False,
     )
 
@@ -547,6 +537,7 @@ def build_unified_dress() -> dict[str, int]:
         all_triangles=True,
     )
     _g3_pos, _g3_idx, _g3_si, _g3_sw, g3_bvh = _load_body_bvh("g3")
+    _g1_pos, _g1_idx, _g1_si, _g1_sw, g1_bvh = _load_body_bvh("g1")
     _g4_pos, _g4_idx, _g4_si, _g4_sw, g4_bvh = _load_body_bvh("g4")
 
     n_r, n_t = N_RINGS, N_THETA
@@ -638,16 +629,6 @@ def build_unified_dress() -> dict[str, int]:
             tris.append((v00, v11, v01))
     gown_tris = np.array(tris, dtype=np.uint32)
 
-    front_cols, back_cols = _select_strap_root_cols(grid[0])
-    strap_w = len(front_cols)
-    strap_col_set = set(front_cols) | set(back_cols)
-    strap_col_soft: set[int] = set()
-    for sc in strap_col_set:
-        strap_col_soft.add((sc - 1) % n_t)
-        strap_col_soft.add((sc + 1) % n_t)
-        strap_col_soft.add((sc - 2) % n_t)
-        strap_col_soft.add((sc + 2) % n_t)
-
     uv = np.zeros((n_r * n_t, 2), dtype=np.float32)
     veil = np.zeros((n_r * n_t, 2), dtype=np.float32)
     for ri in range(n_r):
@@ -655,11 +636,6 @@ def build_unified_dress() -> dict[str, int]:
         for ti in range(n_t):
             ut = ti / max(n_t - 1, 1)
             d_top = ri / 3.0
-            if ri <= 2:
-                if ti in strap_col_set:
-                    d_top = 1.0
-                elif ti in strap_col_soft:
-                    d_top = max(d_top, 0.72)
             d_ends = min(d_top, (n_r - 1 - ri) / 4.5)
             d_slit = min(ti, n_t - 1 - ti) / 4.5 if ri >= SLIT_START_ROW else 1.0
             vid = ri * n_t + ti
@@ -673,32 +649,13 @@ def build_unified_dress() -> dict[str, int]:
     b_si, b_sw = _smooth_grid_weights(
         b_si, b_sw, BODICE_ROWS, n_t, passes=1, row_start=10, row_end=BODICE_ROWS
     )
-    b_si_row0 = b_si[:n_t]
-    b_sw_row0 = b_sw[:n_t]
 
-    # Build vertex-welded sculpted 3D left-shoulder drape arch & append directly into g26 mesh
+    # Sculpted Grecian drape band over the left shoulder; its ends overlap and feather into
+    # the bodice edge front & back (no welded seam to crack or shade differently)
     s_pos, s_nrm, s_uv, s_veil, s_tris, s_skin = _build_shoulder_strap(
-        grid,
-        front_cols,
-        back_cols,
-        b_si_row0,
-        b_sw_row0,
-        g2_pos,
-        g2_idx,
-        g2_si,
-        g2_sw,
-        g2_bvh_full,
-        g3_bvh,
+        grid, g2_pos, g2_idx, g2_si, g2_sw, g2_bvh_full, (g3_bvh, g1_bvh)
     )
-    # Weld boundary normals across exact shared Row 0 front & back columns for C1 join
-    s_nrm_g = s_nrm.reshape(STRAP_ARCH, strap_w, 3)
-    for wi in range(strap_w):
-        for col, ai in ((front_cols[wi], 0), (back_cols[wi], STRAP_ARCH - 1)):
-            avg_n = nrm_grid[0, col] + s_nrm_g[ai, wi]
-            avg_n /= max(float(np.linalg.norm(avg_n)), 1e-6)
-            nrm_grid[0, col] = avg_n
-            s_nrm_g[ai, wi] = avg_n
-    s_nrm = s_nrm_g.reshape(-1, 3)
+    strap_w = STRAP_WIDTH
 
     n_gown = n_r * n_t
     all_pos = np.concatenate([grid.reshape(-1, 3), s_pos], axis=0)
@@ -731,8 +688,6 @@ def build_unified_dress() -> dict[str, int]:
         "slit_theta": SLIT_THETA,
         "strap_arch": STRAP_ARCH,
         "strap_width": strap_w,
-        "strap_front_cols": [int(c) for c in front_cols],
-        "strap_back_cols": [int(c) for c in back_cols],
         "strap_verts": len(s_pos),
         "bodice_bones": active_bones,
         "joint_names": joint_names,

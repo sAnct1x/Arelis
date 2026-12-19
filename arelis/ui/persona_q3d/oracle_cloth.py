@@ -717,9 +717,10 @@ class OracleClothGeometry(QQuick3DGeometry):
         if self._strap_verts > 0:
             strap_pts = self._p[self._n_gown :]
             strap_nrm = self._compute_strap_normals(strap_pts)
-            strap_nrm = self._blend_strap_root_normals(
-                self._p[: self._n_gown], gown_nrm, strap_pts, strap_nrm
-            )
+            if self._strap_front_cols and self._strap_back_cols:
+                strap_nrm = self._blend_strap_root_normals(
+                    self._p[: self._n_gown], gown_nrm, strap_pts, strap_nrm
+                )
             all_nrm = np.concatenate([gown_nrm.reshape(-1, 3), strap_nrm], axis=0)
             all_curv = np.concatenate(
                 [gown_curv.reshape(-1), self._veil[self._n_gown :, 1]], axis=0
