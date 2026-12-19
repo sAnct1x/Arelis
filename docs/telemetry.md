@@ -49,12 +49,6 @@ bus events only. Not token deltas or TTS clips.
 Full state-machine vector when `voice.debug: true`. `tts_first` and live
 `stt` spans land in `turns.log` when turn telemetry is on.
 
-**`logs/hands.log`** and **`logs/hands.jsonl`** (always on while a hands
-session is live). Session start/stop, 1 Hz pose sample, click / click_miss /
-click_hit, grab / drop / flick, scroll, span_edge. Numbers only, no
-frames. Pytest writes nothing unless a test points
-`arelis.spatial.hands_log` at a temp dir.
-
 **`logs/reality.log`** and **`logs/reality.jsonl`** (always on while
 Reality is being tuned). Enter/leave Earth, band changes, live merge, each
 adapter (ms / n / err), OpenSky spend, land/OSM/buildings fetches, travel, lock,

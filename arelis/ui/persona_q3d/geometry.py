@@ -6,10 +6,10 @@ import logging
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import Property, QByteArray, Signal
+from PySide6.QtCore import Property, QByteArray, QSize, Signal
 from PySide6.QtGui import QVector3D
 from PySide6.QtQml import QmlElement
-from PySide6.QtQuick3D import QQuick3DGeometry
+from PySide6.QtQuick3D import QQuick3DGeometry, QQuick3DTextureData
 
 QML_IMPORT_NAME = "Arelis.PersonaQ3D"
 QML_IMPORT_MAJOR_VERSION = 1
@@ -183,3 +183,64 @@ class LayerGeometry(QQuick3DGeometry):
         pad = 10.0  # skinned and animated layers move far from their bind pose; never cull them
         self.setBounds(QVector3D(*(lo - pad)), QVector3D(*(hi + pad)))
         self.update()
+
+
+@QmlElement
+class VatTextureData(QQuick3DTextureData):
+    """RGBA16F 2D Vertex Animation Texture loaded from raw float16 ``.bin`` buffers."""
+
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._source = ""
+        self._width = 0
+        self._height = 0
+
+    def _get_source(self):
+        return self._source
+
+    def _set_source(self, v):
+        self._source = v
+        self._rebuild()
+
+    def _get_width(self):
+        return self._width
+
+    def _set_width(self, v):
+        self._width = int(v)
+        self._rebuild()
+
+    def _get_height(self):
+        return self._height
+
+    def _set_height(self, v):
+        self._height = int(v)
+        self._rebuild()
+
+    source = Property(str, _get_source, _set_source, notify=changed)
+    width = Property(int, _get_width, _set_width, notify=changed)
+    height = Property(int, _get_height, _set_height, notify=changed)
+
+    def _rebuild(self):
+        if not self._source or self._width <= 0 or self._height <= 0:
+            return
+        path = local_path(self._source)
+        if not path.is_file():
+            LOG.error("[avatar] qq3d VAT missing: %s", path)
+            MISSING.append(str(path))
+            return
+        raw = path.read_bytes()
+        expected = self._width * self._height * 8  # 4 x float16 = 8 bytes/texel
+        if len(raw) < expected:
+            LOG.error("[avatar] qq3d VAT truncated: %s (%d < %d)", path, len(raw), expected)
+            MISSING.append(str(path))
+            return
+        self.setFormat(QQuick3DTextureData.Format.RGBA16F)
+        self.setHasTransparency(True)
+        self.setSize(QSize(self._width, self._height))
+        self.setTextureData(QByteArray(raw[:expected]))
+        self.markAllDirty()
+
+
+from arelis.ui.persona_q3d.oracle_cloth import OracleClothGeometry  # noqa: E402,F401

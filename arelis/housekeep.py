@@ -29,7 +29,6 @@ VOICE_REPLY_KEEP = 8
 DROPS_KEEP_DAYS = 7
 LOGS_KEEP_DAYS = 14
 TURNS_JSONL_KEEP_DAYS = 14
-TAKES_KEEP = 4
 BROWSER_CACHE_DIR_NAMES = frozenset(
     {
         "Cache",
@@ -216,7 +215,6 @@ def run_startup_housekeep() -> dict[str, int]:
         "tool_cache": 0,
         "ledger": 0,
         "voice": 0,
-        "takes": 0,
         "backups": 0,
         "drops": 0,
         "logs": 0,
@@ -240,12 +238,6 @@ def run_startup_housekeep() -> dict[str, int]:
             counts[key] = int(fn() or 0)
         except Exception:
             log.debug("%s prune failed", key, exc_info=True)
-    try:
-        from arelis.spatial.takes import prune_takes
-
-        counts["takes"] = len(prune_takes(keep_last=TAKES_KEEP))
-    except Exception:
-        log.debug("takes prune failed", exc_info=True)
     return counts
 
 

@@ -213,6 +213,7 @@ def play_tile_grow(
     dest: QRect,
     *,
     opacity: float = DEFAULT_OPACITY,
+    delay_ms: int | None = None,
 ) -> None:
     """Trail first, then the plate grows out of that end. Not a pop."""
     seed, dest = tile_grow_rects(origin, dest)
@@ -258,8 +259,12 @@ def play_tile_grow(
         widget._filament_grow_group = group
         group.start()
 
+    wait_ms = _TRAIL_MS if delay_ms is None else max(0, int(delay_ms))
+    if wait_ms == 0:
+        _start()
+        return
     # Bound to the widget so a tile torn down mid-trail drops the timer.
-    QTimer.singleShot(_TRAIL_MS, widget, _start)
+    QTimer.singleShot(wait_ms, widget, _start)
 
 
 def apply_tile_size(widget: QWidget, name: str, store: dict[str, tuple[int, int]]) -> None:

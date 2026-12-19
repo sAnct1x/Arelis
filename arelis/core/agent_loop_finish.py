@@ -275,15 +275,17 @@ class _AgentLoopFinishMixin:
             raise _StoppedError
 
     async def _await_your_turn(self, kind: str, *, tool_name: str = "browser") -> None:
-        """Hold until the wall is gone (captcha/login) or they hit Go."""
+        """Hold until the wall is gone (captcha/login/uac) or they hit Go."""
         from arelis.browser.hold import is_paused, set_paused
 
         tool = self.tools.get("browser") if tool_name == "browser" else None
         session = getattr(tool, "session", None)
         auto = tool_name == "browser" and kind in {"captcha", "login"}
+        auto_uac = tool_name == "desktop" and kind == "uac"
         while not self.is_cancelled():
             if not is_paused() and not self.is_paused():
                 return
+            cleared = False
             if auto and session is not None:
                 probe = getattr(session, "probe_wall", None)
                 wall = None
@@ -291,16 +293,32 @@ class _AgentLoopFinishMixin:
                     try:
                         wall = await probe()
                     except Exception:
+                        # Best-effort wall probe; stay paused until user resumes or wall clears.
                         wall = None
-                if wall is None:
-                    set_paused(False)
-                    await self.bus.publish(
-                        Event(
-                            EventType.TURN_RESUME,
-                            {"reason": "wall_cleared", "kind": kind},
-                        )
+                cleared = wall is None
+            elif auto_uac:
+                from arelis.desktop.sanctuary import is_uac_title
+                from arelis.desktop.windows import foreground_title
+
+                cleared = not is_uac_title(foreground_title())
+            if cleared:
+                set_paused(False)
+                await self.bus.publish(
+                    Event(
+                        EventType.TURN_RESUME,
+                        {"reason": "wall_cleared", "kind": kind},
                     )
-                    return
+                )
+                will_speak_fn = getattr(self, "_voice_lane_will_speak", None)
+                if (
+                    callable(will_speak_fn)
+                    and will_speak_fn()
+                    and bool((self.config or {}).get("_speak_replies"))
+                ):
+                    await self.bus.publish(
+                        Event(EventType.VOICE_SPEAK, {"text": "Got it, continuing."})
+                    )
+                return
             await asyncio.sleep(0.8)
         raise _StoppedError
 

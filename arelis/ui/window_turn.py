@@ -167,6 +167,10 @@ class WindowTurn:
         if getattr(self, "_overseer_chat_suspend", None):
             return
         note_engagement(self)
+        if not attachments:
+            from arelis.ui.avatar_actions import handle_chat_cue
+
+            handle_chat_cue(self, text)
         if not attachments and self._try_physics_verb(text):
             return
         if not attachments and self._try_tile_speech(text):

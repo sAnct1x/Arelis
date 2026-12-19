@@ -18,8 +18,8 @@ def test_a_disposed_windows_filter_is_not_reinstalled_by_quiet(qt_app) -> None:
             QWidget.__init__(self)
             self._disposed = False
             self.seen = 0
-            stub = SimpleNamespace(stop_track=lambda: None, stop=lambda: None)
-            self.spatial = self.camera = self._filament_render = stub
+            stub = SimpleNamespace(stop=lambda: None)
+            self.camera = self._filament_render = stub
             self.voice_controller = None
 
         def eventFilter(self, obj, ev) -> bool:

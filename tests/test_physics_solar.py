@@ -99,3 +99,43 @@ def test_go_realtime_locks_to_the_clock() -> None:
     assert system.wall_lock is False
 
 
+def test_osculating_elements_round_trip_across_all_orbit_regimes() -> None:
+    from arelis.physics import belt, elements
+
+    cases = [
+        belt.state_from_elements(1.5 * AU_M, 0.35, 0.42, raan=1.1, argp=2.3, ta=0.7),
+        belt.state_from_elements(1.5 * AU_M, 0.35, 0.0, raan=0.0, argp=1.23, ta=2.1),
+        belt.state_from_elements(1.5 * AU_M, 0.35, math.pi, raan=0.0, argp=1.23, ta=2.1),
+        belt.state_from_elements(1.5 * AU_M, 0.0, 0.45, raan=0.8, argp=0.0, ta=1.9),
+        belt.state_from_elements(1.5 * AU_M, 0.0, 0.0, raan=0.0, argp=0.0, ta=2.4),
+        belt.state_from_elements(1.5 * AU_M, 0.0, math.pi, raan=0.0, argp=0.0, ta=2.4),
+    ]
+    for st in cases:
+        el = elements.osculating(st[:3], st[3:], GM_SUN)
+        assert el is not None
+        px, py, pz = elements.position_at_true_anomaly(el, el.true_anomaly)
+        rm = math.sqrt(st[0] ** 2 + st[1] ** 2 + st[2] ** 2)
+        err = math.sqrt((px - st[0]) ** 2 + (py - st[1]) ** 2 + (pz - st[2]) ** 2) / rm
+        assert err < 1e-12
+
+
+def test_cr3bp_collinear_lagrange_offsets_solve_euler_quintic() -> None:
+    from arelis.physics.lagrange import collinear_offsets
+
+    def accel_x(x: float, mu: float) -> float:
+        return (
+            x
+            - (1.0 - mu) * math.copysign(1.0 / (x + mu) ** 2, x + mu)
+            - mu * math.copysign(1.0 / (x - 1.0 + mu) ** 2, x - 1.0 + mu)
+        )
+
+    for mu in (3.0e-6, 1.0e-3, 0.05, 0.25):
+        x1, x2, x3 = collinear_offsets(mu)
+        assert -mu < x1 < 1.0 - mu < x2
+        assert x3 < -mu
+        assert abs(accel_x(x1, mu)) < 1e-13
+        assert abs(accel_x(x2, mu)) < 1e-13
+        assert abs(accel_x(x3, mu)) < 1e-13
+
+
+

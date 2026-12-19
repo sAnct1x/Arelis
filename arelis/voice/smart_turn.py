@@ -133,13 +133,25 @@ class SmartTurnAnalyzer:
         if not pcm:
             self.last_probability = 1.0
             return {"complete": True, "probability": 1.0}
-        samples = int16_pcm_to_float32(pcm, channels=max(1, channels))
-        samples = resample_to_16k(samples, int(sample_rate) or SAMPLE_RATE)
+        ch = max(1, channels)
+        sr = int(sample_rate) or SAMPLE_RATE
         n_keep = WINDOW_S * SAMPLE_RATE
+        # Smart Turn only reads the trailing 8 s; trim oversized PCM before DSP.
+        frame_bytes = 2 * ch
+        max_src_frames = int(np.ceil((n_keep + 64) * (sr / float(SAMPLE_RATE))))
+        max_src_bytes = max_src_frames * frame_bytes
+        if len(pcm) > max_src_bytes:
+            trimmed = (len(pcm) // frame_bytes) * frame_bytes - max_src_bytes
+            if trimmed > 0:
+                pcm = pcm[trimmed:]
+        samples = int16_pcm_to_float32(pcm, channels=ch)
+        samples = resample_to_16k(samples, sr)
         if samples.size > n_keep:
             samples = samples[-n_keep:]
         elif samples.size < n_keep:
-            samples = np.pad(samples, (n_keep - samples.size, 0), mode="constant")
+            padded = np.zeros(n_keep, dtype=np.float32)
+            padded[-samples.size :] = samples
+            samples = padded
 
         from arelis.voice.whisper_mel import compute_whisper_log_mel_features
 

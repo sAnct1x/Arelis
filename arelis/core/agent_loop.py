@@ -4,7 +4,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import datetime  # noqa: F401
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from arelis.core.agent_loop_compaction import _AgentLoopCompactionMixin
 from arelis.core.agent_loop_constants import (  # noqa: F401
@@ -91,8 +91,10 @@ from arelis.core.look import LookTurn
 from arelis.core.memory import SessionMemory
 from arelis.core.turn_context import TurnContext
 from arelis.core.turn_telemetry import TurnTimer
-from arelis.llm.router import ModelRole, ModelRouter
 from arelis.tools.base import ToolRegistry
+
+if TYPE_CHECKING:
+    from arelis.llm.router import ModelRole, ModelRouter
 
 log = logging.getLogger(__name__)
 

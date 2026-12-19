@@ -380,15 +380,43 @@ def score_items(
             if norm > 0.0:
                 query_vec = vec
                 query_norm = norm
+    moment = now or datetime.now(UTC)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
+    # Batch BLAS cosine when candidates carry embeddings of matching dimension.
+    batch_embeds: list[float] | None = None
+    if query_vec is not None and items:
+        dim = query_vec.size
+        vecs: list[np.ndarray] = []
+        vec_pos: list[int] = []
+        for idx, item in enumerate(items):
+            emb = item.embedding
+            if emb is not None and len(emb) == dim:
+                vecs.append(np.asarray(emb, dtype=np.float32).reshape(-1))
+                vec_pos.append(idx)
+        if vecs:
+            batch_embeds = [0.0] * len(items)
+            mat = np.vstack(vecs)
+            norms = np.linalg.norm(mat, axis=1)
+            q_unit = query_vec / np.float32(query_norm)
+            sims = np.clip((mat @ q_unit) / np.maximum(norms, np.float32(1e-12)), 0.0, 1.0)
+            valid = norms > 0.0
+            for pos, sim, ok in zip(vec_pos, sims.tolist(), valid.tolist(), strict=True):
+                if ok:
+                    batch_embeds[pos] = float(sim)
     scored: list[ScoredMemory] = []
     parts = _query_parts(query)
-    for item in items:
+    for idx, item in enumerate(items):
         keyword = _keyword_score_parts(parts, item.text)
-        recency = recency_score(item.updated_at, now=now)
+        recency = recency_score(item.updated_at, now=moment)
         embed = (
-            _embedding_score_precomputed(query_vec, query_norm, item.embedding)
-            if query_vec is not None
-            else 0.0
+            batch_embeds[idx]
+            if batch_embeds is not None
+            else (
+                _embedding_score_precomputed(query_vec, query_norm, item.embedding)
+                if query_vec is not None
+                else 0.0
+            )
         )
         scored.append(
             ScoredMemory(

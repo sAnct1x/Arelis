@@ -12,17 +12,10 @@ from arelis.core.bus import EventBus
 from arelis.core.events import Event, EventType
 from arelis.core.memory import SessionMemory
 from arelis.core.orchestrator import Orchestrator
-from arelis.spatial.scene import Disc, WorldScene
 from arelis.spatial.verbs import (
     classify_physics_verb,
 )
 from arelis.tools.base import ToolRegistry
-
-
-def _plane(*bodies: Disc) -> WorldScene:
-    scene = WorldScene()
-    scene.bodies = list(bodies) if bodies else [Disc()]
-    return scene
 
 
 def test_classify_is_whole_utterance() -> None:

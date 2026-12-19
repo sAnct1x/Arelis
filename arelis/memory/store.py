@@ -153,6 +153,9 @@ class MemoryStore:
         # without one failing on a write lock held by the other. Default
         # busy_timeout is 0 — a second writer then raises immediately.
         self._conn.execute("PRAGMA journal_mode=WAL")
+        self._conn.execute("PRAGMA synchronous=NORMAL")
+        self._conn.execute("PRAGMA temp_store=MEMORY")
+        self._conn.execute("PRAGMA cache_size=-16000")
         self._conn.execute("PRAGMA busy_timeout = 5000")
         self._fts = self._probe_fts()
         self._migrate()
@@ -163,6 +166,10 @@ class MemoryStore:
         self._open_assistant_id: int | None = None
         self._open_assistant_text: str | None = None
         self._open_assistant_written_at: float = 0.0
+        # Coherent normalized embedding matrix cache keyed by (kind, model, dim).
+        self._vec_cache: dict[
+            tuple[str, str, int], tuple[tuple[int, int], np.ndarray, np.ndarray]
+        ] = {}
 
     @property
     def fts_available(self) -> bool:
@@ -174,6 +181,7 @@ class MemoryStore:
         return int(row[0]) if row is not None else 0
 
     def close(self) -> None:
+        self._vec_cache.clear()
         self._conn.close()
 
     def flush(self) -> None:

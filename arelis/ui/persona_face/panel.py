@@ -93,6 +93,7 @@ class PersonaPanel(QWidget):
     """Her figure, a state word, and one quiet status line."""
 
     state_changed = Signal(str)
+    action_reached = Signal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -139,7 +140,14 @@ class PersonaPanel(QWidget):
 
     def scene_pending(self) -> bool:
         """Her scene is still on its way (not failed, not unavailable)."""
-        return self.web is not None and self.is_loading()
+        if self.web is None:
+            return False
+        if self.is_loading():
+            return True
+        shown = getattr(self.web, "_shown", None)
+        if callable(shown):
+            return not bool(shown())
+        return False
 
     def is_loading(self) -> bool:
         """True while the neutral veil stands in for her (loading or no scene)."""
@@ -194,6 +202,59 @@ class PersonaPanel(QWidget):
         fn = getattr(self.web, "set_presence", None)
         if callable(fn):
             fn(mood=mood, gaze=gaze, aura=aura)
+
+    def set_look_point(self, pitch: float, yaw: float, weight: float) -> None:
+        """Forward continuous eye/head gaze target (pitch/yaw rad, 0..1 weight) to avatar."""
+        fn = getattr(self.web, "set_look_point", None)
+        if callable(fn):
+            fn(pitch, yaw, weight)
+
+    def walk_and_touch(
+        self,
+        target_x: float,
+        target_y: float,
+        tag: str,
+        gesture: str = "",
+    ) -> bool:
+        fn = getattr(self.web, "walk_and_touch", None)
+        return bool(fn(target_x, target_y, tag, gesture)) if callable(fn) else False
+
+    def reach_for_target(
+        self,
+        target_x: float,
+        target_y: float,
+        tag: str = "",
+        gesture: str = "",
+        style: str = "",
+    ) -> bool:
+        fn = getattr(self.web, "reach_for_target", None)
+        if callable(fn):
+            try:
+                return bool(fn(target_x, target_y, tag, gesture, style))
+            except TypeError:
+                return bool(fn(target_x, target_y, tag, gesture))
+        return self.walk_and_touch(target_x, target_y, tag, gesture)
+
+    def set_home_x(self, world_x: float) -> bool:
+        fn = getattr(self.web, "set_home_x", None)
+        return bool(fn(world_x)) if callable(fn) else False
+
+    def cancel_walk(self) -> None:
+        fn = getattr(self.web, "cancel_walk", None)
+        if callable(fn):
+            fn()
+
+    def trigger_gesture(self, name: str) -> bool:
+        fn = getattr(self.web, "trigger_gesture", None)
+        return bool(fn(name)) if callable(fn) else False
+
+    def set_dancing(self, on: bool, style: str = "") -> bool:
+        fn = getattr(self.web, "set_dancing", None)
+        return bool(fn(on, style)) if callable(fn) else False
+
+    def is_dancing(self) -> bool:
+        fn = getattr(self.web, "is_dancing", None)
+        return bool(fn()) if callable(fn) else False
 
     def _text_level(self) -> float | None:
         if self._text_at is None:
@@ -300,6 +361,9 @@ class PersonaPanel(QWidget):
         self.loading.raise_()
         self.web.ready.connect(self._on_web_ready)
         self.web.failed.connect(self._on_web_failed)
+        sig = getattr(self.web, "action_reached", None)
+        if callable(getattr(sig, "connect", None)):
+            sig.connect(self.action_reached)
         return None
 
     def _on_web_ready(self) -> None:

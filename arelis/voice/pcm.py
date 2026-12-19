@@ -16,6 +16,8 @@ import wave
 from array import array
 from pathlib import Path
 
+import numpy as np
+
 SAMPLE_WIDTH = 2  # signed 16 bit, the only width Arelis captures
 _FULL_SCALE = 32768.0
 
@@ -45,30 +47,35 @@ def duration_seconds(pcm: bytes, *, sample_rate: int, channels: int = 1) -> floa
     return len(pcm) / frame_bytes / sample_rate
 
 
-def rms_level(pcm: bytes) -> float:
+def _i16_view(pcm: bytes | memoryview) -> np.ndarray | None:
+    count = len(pcm) // SAMPLE_WIDTH
+    if count <= 0:
+        return None
+    return np.frombuffer(pcm, dtype="<i2", count=count)
+
+
+def rms_level(pcm: bytes | memoryview) -> float:
     """Root mean square of a frame block, normalised to 0.0 - 1.0.
 
     Returned as a fraction of full scale rather than dB so a threshold can be
     written as a plain number in config and compared without special cases for
     silence, where dB would be negative infinity.
     """
-    usable = len(pcm) - (len(pcm) % SAMPLE_WIDTH)
-    if usable <= 0:
+    arr = _i16_view(pcm)
+    if arr is None:
         return 0.0
-    samples = _samples(pcm[:usable])
-    total = 0
-    for sample in samples:
-        total += sample * sample
-    return math.sqrt(total / len(samples)) / _FULL_SCALE
+    f = arr.astype(np.float64)
+    return math.sqrt(float(np.dot(f, f)) / f.size) / _FULL_SCALE
 
 
-def peak_level(pcm: bytes) -> float:
+def peak_level(pcm: bytes | memoryview) -> float:
     """Loudest single sample in the block, normalised to 0.0 - 1.0."""
-    usable = len(pcm) - (len(pcm) % SAMPLE_WIDTH)
-    if usable <= 0:
+    arr = _i16_view(pcm)
+    if arr is None:
         return 0.0
-    samples = _samples(pcm[:usable])
-    return min(1.0, max(abs(s) for s in samples) / _FULL_SCALE)
+    lo = int(arr.min())
+    hi = int(arr.max())
+    return min(1.0, max(-lo, hi) / _FULL_SCALE)
 
 
 def trim_trailing_silence(
@@ -91,12 +98,12 @@ def trim_trailing_silence(
     block = max(1, int(sample_rate * block_ms / 1000)) * frame
     keep = max(0, int(sample_rate * keep_ms / 1000)) * frame
     end = len(pcm) - (len(pcm) % frame)
+    mv = memoryview(pcm)
     cut = end
     pos = end
     while pos > 0:
         start = max(0, pos - block)
-        chunk = pcm[start:pos]
-        if rms_level(chunk) >= level:
+        if rms_level(mv[start:pos]) >= level:
             break
         cut = start
         pos = start

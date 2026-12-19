@@ -51,7 +51,7 @@ void main() {
     outRgb = outRgb / (1.0 + outRgb * 1.55);
 
     // Velvet veil depth over her only (never over the tree's fibers)
-    float overHer = smoothstep(uHer.x - 0.17, uHer.x - 0.11, uv.x);
+    float overHer = 1.0 - smoothstep(0.11, 0.18, abs(uv.x - uHer.x));
     float veil = clamp(dens * wrapMask * 0.72, 0.0, 0.54) * overHer;
     outRgb += deepAmethyst * veil * 0.18;
     fragColor = vec4(outRgb, veil) * qt_Opacity;

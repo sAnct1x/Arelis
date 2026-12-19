@@ -245,13 +245,19 @@ _DESKTOP_APPS = (
     r"notepad|wordpad|calculator|calc|explorer|file\s+explorer|paint|mspaint|"
     r"snipping\s+tool|spotify|discord|steam|vs\s*code|vscode|"
     r"visual\s+studio\s+code|word|excel|powerpoint|onenote|outlook|"
-    r"acrobat|kindle|obs|vlc"
+    r"acrobat|kindle|obs|vlc|blender|cursor|terminal|slack|teams|zoom|"
+    r"notion|figma|photoshop|gimp|audacity|davinci|premiere|ableton|"
+    r"fl\s+studio|whatsapp|telegram|clock|photos"
 )
+_WINDOW_MANAGED_BROWSERS = r"chrome|edge|firefox"
 _DESKTOP = re.compile(
     r"(?i)\b("
     r"(?:open|launch|start|switch\s+to|focus|bring\s+up|maximize|minimize|"
     r"snap(?:\s+left|\s+right)?)\s+"
     r"(?:(?:the|my|our)\s+)?(?:" + _DESKTOP_APPS + r")\b|"
+    r"(?:switch\s+to|focus|bring\s+up|maximize|minimize|"
+    r"snap(?:\s+left|\s+right)?)\s+"
+    r"(?:(?:the|my|our)\s+)?(?:" + _WINDOW_MANAGED_BROWSERS + r")\b|"
     r"(?:type|write|paste)\s+.{0,64}\s+(?:in|into)\s+(?:(?:the|my)\s+)?"
     r"(?:" + _DESKTOP_APPS + r"|(?:active|focused|current|open)\s+window)\b|"
     r"open\s+(?:" + _DESKTOP_APPS + r")\s+and\s+(?:write|type|click)|"
@@ -260,26 +266,83 @@ _DESKTOP = re.compile(
     r"in\s+(?:(?:the|my)\s+)?(?:active|focused|current)\s+window\b|"
     r"press\s+(?:ctrl|alt|win)\s*[+-]\s*[a-z0-9]+\b|"
     r"(?:maximize|minimize|snap\s+(?:left|right))\s+(?:the\s+|this\s+|my\s+)?window\b|"
+    r"(?:pause|resume|play|skip|next|previous)\s+(?:the\s+|my\s+)?(?:music|song|track|audio|media)\b|"
+    r"(?:turn\s+(?:up|down)|raise|lower)\s+(?:the\s+)?volume\b|"
+    r"(?:un)?mute\s+(?:the\s+)?(?:volume|sound|audio|pc|computer)\b|"
     r"on\s+(?:my|the)\s+(?:computer|desktop|pc)\b|"
     r"use\s+(?:my|the)\s+(?:computer|desktop)\b"
     r")"
 )
+_OPEN_GENERIC_APP = re.compile(
+    r"(?i)^\s*(?:please\s+)?(?:open|launch|start)\s+(?:up\s+)?"
+    r"(?P<app>[A-Za-z0-9][A-Za-z0-9 .+-]{0,36}?)\s*[.!?]?\s*$"
+)
+_NON_DESKTOP_OPEN_TARGETS = frozenset(
+    {
+        "youtube",
+        "gmail",
+        "github",
+        "reddit",
+        "twitter",
+        "x",
+        "google",
+        "calendar",
+        "maps",
+        "chrome",
+        "edge",
+        "firefox",
+        "history",
+        "thinking",
+        "days",
+        "camera",
+        "notify",
+        "contacts",
+        "chat",
+        "reality",
+        "solar",
+        "earth",
+        "settings",
+        "inbox",
+        "notes",
+        "tasks",
+        "goals",
+        "workspace",
+        "files",
+        "memory",
+    }
+)
+_FILE_EXT_RE = re.compile(r"(?i)\.(?:py|txt|md|pdf|xlsx|csv|json|yaml|yml|docx|png|jpg)$")
 
 
 def looks_like_desktop_ask(text: str) -> bool:
-    """True for 'open notepad' / 'use the computer', not a pure browser URL."""
+    """True for 'open notepad' / 'use the computer' / installed app, not a pure browser URL."""
     raw = text or ""
-    if not first_unnegated(_DESKTOP, raw):
+    if first_unnegated(_DESKTOP, raw):
+        has_named_app = bool(
+            re.search(rf"(?i)\b(?:{_DESKTOP_APPS}|{_WINDOW_MANAGED_BROWSERS})\b", raw)
+        )
+        if not has_named_app:
+            if re.search(r"(?i)\bin\s+(?:your|the|my)\s+browser\b", raw):
+                return False
+            if _URL_TOKEN.search(raw):
+                return False
+        return True
+    m = _OPEN_GENERIC_APP.match(raw)
+    if not m:
         return False
-    has_named_app = bool(
-        re.search(rf"(?i)\b(?:{_DESKTOP_APPS})\b", raw)
-    )
-    if not has_named_app:
-        if re.search(r"(?i)\bin\s+(?:your|the|my)\s+browser\b", raw):
-            return False
-        if _URL_TOKEN.search(raw):
-            return False
-    return True
+    candidate = " ".join((m.group("app") or "").split())
+    low = candidate.lower()
+    if (
+        not candidate
+        or len(candidate.split()) > 3
+        or low in _NON_DESKTOP_OPEN_TARGETS
+        or _URL_TOKEN.search(candidate)
+        or _FILE_EXT_RE.search(candidate)
+    ):
+        return False
+    from arelis.desktop.apps import is_known_installed_app
+
+    return is_known_installed_app(candidate)
 
 
 def _prior_desk_look(history: list[Any] | None) -> bool:

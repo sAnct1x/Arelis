@@ -64,6 +64,23 @@ _VK = {
     "f10": 0x79,
     "f11": 0x7A,
     "f12": 0x7B,
+    "printscreen": 0x2C,
+    "prtsc": 0x2C,
+    "insert": 0x2D,
+    "ins": 0x2D,
+    "volumemute": 0xAD,
+    "mute": 0xAD,
+    "volumedown": 0xAE,
+    "voldown": 0xAE,
+    "volumeup": 0xAF,
+    "volup": 0xAF,
+    "medianext": 0xB0,
+    "nexttrack": 0xB0,
+    "mediaprev": 0xB1,
+    "prevtrack": 0xB1,
+    "mediastop": 0xB2,
+    "mediaplaypause": 0xB3,
+    "playpause": 0xB3,
 }
 
 
@@ -140,7 +157,7 @@ def _key_event(
         ev.union.ki.wVk = vk
         ev.union.ki.wScan = 0
         flags = 0
-        if vk in {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2E}:
+        if vk in {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E}:
             flags |= KEYEVENTF_EXTENDEDKEY
     if up:
         flags |= KEYEVENTF_KEYUP
@@ -180,11 +197,125 @@ def _abs_coords(x: float, y: float) -> tuple[int, int]:
 
 
 _TYPE_CHUNK_CHARS = 1
+_CF_UNICODETEXT = 13
+_GMEM_MOVEABLE = 0x0002
+_CLIPBOARD_PASTE_MIN_CHARS = 120
+
+
+def _clipboard_win_api() -> tuple[Any, Any, Any]:
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+    kernel32.GlobalAlloc.restype = ctypes.c_void_p
+    kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalLock.restype = ctypes.c_void_p
+    kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalUnlock.restype = wintypes.BOOL
+    kernel32.GlobalFree.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalFree.restype = ctypes.c_void_p
+    user32.OpenClipboard.argtypes = [wintypes.HWND]
+    user32.OpenClipboard.restype = wintypes.BOOL
+    user32.CloseClipboard.argtypes = []
+    user32.CloseClipboard.restype = wintypes.BOOL
+    user32.EmptyClipboard.argtypes = []
+    user32.EmptyClipboard.restype = wintypes.BOOL
+    user32.IsClipboardFormatAvailable.argtypes = [wintypes.UINT]
+    user32.IsClipboardFormatAvailable.restype = wintypes.BOOL
+    user32.GetClipboardData.argtypes = [wintypes.UINT]
+    user32.GetClipboardData.restype = ctypes.c_void_p
+    user32.SetClipboardData.argtypes = [wintypes.UINT, ctypes.c_void_p]
+    user32.SetClipboardData.restype = ctypes.c_void_p
+    return ctypes, user32, kernel32
+
+
+def _clipboard_get_text() -> str | None:
+    if sys.platform != "win32":
+        return None
+    ctypes, user32, kernel32 = _clipboard_win_api()
+    if not user32.OpenClipboard(None):
+        return None
+    try:
+        if not user32.IsClipboardFormatAvailable(_CF_UNICODETEXT):
+            return None
+        handle = user32.GetClipboardData(_CF_UNICODETEXT)
+        if not handle:
+            return None
+        ptr = kernel32.GlobalLock(handle)
+        if not ptr:
+            return None
+        try:
+            return ctypes.wstring_at(ptr)
+        finally:
+            kernel32.GlobalUnlock(handle)
+    finally:
+        user32.CloseClipboard()
+
+
+def _clipboard_set_text(text: str) -> bool:
+    if sys.platform != "win32":
+        return False
+    ctypes, user32, kernel32 = _clipboard_win_api()
+    buf = ctypes.create_unicode_buffer(text)
+    nbytes = ctypes.sizeof(buf)
+    hmem = kernel32.GlobalAlloc(_GMEM_MOVEABLE, nbytes)
+    if not hmem:
+        return False
+    ptr = kernel32.GlobalLock(hmem)
+    if not ptr:
+        kernel32.GlobalFree(hmem)
+        return False
+    try:
+        ctypes.memmove(ptr, buf, nbytes)
+    finally:
+        kernel32.GlobalUnlock(hmem)
+    if not user32.OpenClipboard(None):
+        kernel32.GlobalFree(hmem)
+        return False
+    try:
+        user32.EmptyClipboard()
+        if not user32.SetClipboardData(_CF_UNICODETEXT, hmem):
+            kernel32.GlobalFree(hmem)
+            return False
+        return True
+    finally:
+        user32.CloseClipboard()
+
+
+async def paste_text_via_clipboard(text: str) -> bool:
+    """Paste long text via CF_UNICODETEXT + Ctrl+V and restore prior clipboard text."""
+    if sys.platform != "win32" or not text:
+        return False
+    try:
+        prior = _clipboard_get_text()
+        if not _clipboard_set_text(text):
+            return False
+        try:
+            err = await press_hotkey("ctrl+v")
+            if err:
+                return False
+            await cooperative_wait(0.06)
+            return True
+        finally:
+            if prior is not None:
+                _clipboard_set_text(prior)
+    except Exception:
+        # Clipboard may be locked by another app; fail soft to char-by-char SendInput.
+        return False
 
 
 async def type_text(text: str) -> None:
     await cooperative_wait(0.05)
     if not text:
+        return
+    if (
+        sys.platform == "win32"
+        and len(text) > _CLIPBOARD_PASTE_MIN_CHARS
+        and "\t" not in text
+        and await paste_text_via_clipboard(text)
+    ):
         return
     # Send one character (down + up) per SendInput batch with brief pacing so
     # Windows 11 WinUI3 Notepad RichEditBox/TSF never drops or garbles bursts.

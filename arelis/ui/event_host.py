@@ -25,7 +25,6 @@ from arelis.i18n import tr
 from arelis.local_open import open_local_file, reveal_local_file
 from arelis.paths import display_path
 from arelis.ui.status_copy import WAITING_STATUS, tool_errand
-from arelis.ui.world_host import should_offer_world
 
 # A spoken reply holds the microphone closed. This is the backstop, sized
 # for one very long sentence synthesizing while the previous one plays.
@@ -279,6 +278,9 @@ def dispatch_event(window: Any, event: Event) -> None:
         # Phone talk uses the same path: the companion is not the glass.
         if p.get("source") in {"voice", "mobile"}:
             text = p.get("text") or ""
+            from arelis.ui.avatar_actions import handle_chat_cue
+
+            handle_chat_cue(window, str(text))
             attachments = p.get("attachments") if p.get("source") == "mobile" else None
             window._mobile_foreign = p.get("source") == "mobile" and bool(p.get("foreign"))
             if not window._mobile_foreign:
@@ -300,6 +302,10 @@ def dispatch_event(window: Any, event: Event) -> None:
         # user to edit and send themselves.
         if p.get("deliver") == "dictate":
             window.conversation.insert_dictation(p.get("text") or "")
+        else:
+            from arelis.ui.avatar_actions import handle_chat_cue
+
+            handle_chat_cue(window, str(p.get("text") or ""))
     elif t == EventType.TILE_VERB:
         # Same closed path as a typed "open history". No model turn.
         if window.voice_controller is not None:
@@ -427,7 +433,9 @@ def dispatch_event(window: Any, event: Event) -> None:
             arm_speech(window)
         window._set_busy(False)
         from arelis.ui.history_host import refresh_history
+        from arelis.ui.sanctuary_presence import on_tool_finished
 
+        on_tool_finished(window)
         refresh_history(window)
     elif t == EventType.MOBILE_SYNC:
         sid = str(p.get("session_id") or "")
@@ -472,7 +480,9 @@ def dispatch_event(window: Any, event: Event) -> None:
             window.chat.clear()
         sid = str(p.get("session_id") or "")
         from arelis.ui.history_host import refresh_history
+        from arelis.ui.sanctuary_presence import on_tool_finished
 
+        on_tool_finished(window)
         refresh_history(window)
         if sid:
             window.history.set_active(sid)
@@ -508,9 +518,7 @@ def dispatch_event(window: Any, event: Event) -> None:
                 window.chat.add_system(text)
     elif t == EventType.ROOM_CHANGED:
         # Leftover Reality/spatial hook. Nothing publishes this now.
-        room_id = str(p.get("room_id") or "")
-        window.camera.set_spatial_available(should_offer_world())
-        window.spatial.set_room(room_id)
+        del p
         from arelis.ui.idle_host import sync_idle_mode
 
         sync_idle_mode(window)
@@ -531,6 +539,9 @@ def dispatch_event(window: Any, event: Event) -> None:
                 gaze=p.get("gaze"),
                 aura=p.get("aura"),
             )
+        from arelis.ui.avatar_actions import handle_presence_mood
+
+        handle_presence_mood(window, p.get("mood"))
     elif t == EventType.THINKING:
         text = str(p.get("text") or "")
         if not text:
@@ -620,7 +631,9 @@ def dispatch_event(window: Any, event: Event) -> None:
         from arelis.tools.policy import always_pause
         from arelis.ui.theme import active_theme
 
-        if active_theme() == "filament":
+        if active_theme() == "filament" or bool(
+            (getattr(window, "config", None) or {}).get("_speak_replies")
+        ):
             headline = str(p.get("headline") or p.get("summary") or "is that alright")
             args = p.get("args") if isinstance(p.get("args"), dict) else {}
             if always_pause(str(p.get("tool") or ""), args):
@@ -668,6 +681,9 @@ def dispatch_event(window: Any, event: Event) -> None:
             window._workspace_tool_args = dict(args)
         if str(tool or "") in {"tile", "solar", "earth"} and isinstance(args, dict):
             window._solar_view_args = {"tool": str(tool or ""), "args": dict(args)}
+        from arelis.ui.sanctuary_presence import on_tool_started
+
+        on_tool_started(window, str(tool or ""), args if isinstance(args, dict) else None)
         # The errand is already in the thought line. Nothing extra above the composer.
         window.conversation.set_turn_visible(True)
         # The shimmer is set for every tool now, so image needs no special
@@ -736,7 +752,7 @@ def dispatch_event(window: Any, event: Event) -> None:
                 )
                 window.chat.add_system(note or stay)
                 window.thinking.append(f"your turn  {kind or code}", kind="status")
-                if p.get("tool") == "browser":
+                if p.get("tool") in {"browser", "desktop"}:
                     _arm_wall_toast(window, kind, str(data.get("url") or ""))
             elif data.get("watch_hit"):
                 _watch_hit_ui(
@@ -789,6 +805,9 @@ def dispatch_event(window: Any, event: Event) -> None:
                 )
         if p.get("tool") == "workspace":
             window._workspace_tool_args = {}
+        from arelis.ui.sanctuary_presence import on_tool_finished
+
+        on_tool_finished(window)
     elif t == EventType.IMAGE_READY:
         path = p.get("path")
         if path:

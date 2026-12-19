@@ -1,8 +1,7 @@
-"""MotionGrant: pose is allowed when the Reality stage is present.
+"""MotionGrant and stage gate: Reality is offered only in a source checkout.
 
-Filament plus the Hands chip still grants on a source checkout. There is
-no room. room_id on the grant object is leftover from the rooms product
-and is not consulted.
+An installer tree (unins000.exe at install_root) and a wheel in site-packages
+must not expose the Reality stage.
 """
 
 from __future__ import annotations

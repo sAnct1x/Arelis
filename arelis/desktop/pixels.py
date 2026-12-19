@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -438,6 +439,44 @@ def grab_screen(
     return _save_pix(pix, dest, empty="Screen grab returned an empty image.")
 
 
+def _is_blank_png(path: Path) -> bool:
+    """True when a captured image is missing or uniformly near-black (DirectComposition blank)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            lo, hi = im.convert("L").getextrema()
+            return int(hi) <= 5 and int(lo) <= int(hi)
+    except Exception:
+        # Unreadable capture treated as usable so callers preserve their normal decode path.
+        return False
+
+
+def _grab_hwnd_region(hwnd: int, dest: Path) -> Path | None:
+    """Windows fallback using screen-rect ImageGrab for DirectComposition / headless windows."""
+    if sys.platform != "win32" or not hwnd:
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        from PIL import ImageGrab
+
+        rect = wintypes.RECT()
+        if not ctypes.windll.user32.GetWindowRect(int(hwnd), ctypes.byref(rect)):
+            return None
+        left, top, right, bottom = int(rect.left), int(rect.top), int(rect.right), int(rect.bottom)
+        if right <= left or bottom <= top:
+            return None
+        img = ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        img.save(str(dest), "PNG")
+        return None if _is_blank_png(dest) else dest
+    except Exception:
+        # Screen-rect fallback unavailable (e.g. session locked); caller keeps prior behavior.
+        return None
+
+
 def grab_window(
     hwnd: int,
     dest: Path | None = None,
@@ -454,14 +493,23 @@ def grab_window(
         else None
     )
     handle = chosen.handle if chosen is not None else None
+    out_dest = dest or screenshot_path()
     if handle is not None:
         pix = handle.grabWindow(int(hwnd))
-        return _save_pix(pix, dest, empty=_EMPTY_WINDOW)
+        saved = _save_pix(pix, out_dest, empty=_EMPTY_WINDOW)
+        if _is_blank_png(saved):
+            alt = _grab_hwnd_region(int(hwnd), saved)
+            if alt is not None:
+                return alt
+        return saved
     from PySide6.QtGui import QGuiApplication
     from PySide6.QtWidgets import QApplication
 
     app = QApplication.instance() or QGuiApplication.instance()
     if app is None:
+        alt = _grab_hwnd_region(int(hwnd), out_dest)
+        if alt is not None:
+            return alt
         raise RuntimeError(
             "No GUI application is running; cannot capture a window."
         )
@@ -469,7 +517,12 @@ def grab_window(
     if screen is None:
         raise RuntimeError("No primary screen available.")
     pix = screen.grabWindow(int(hwnd))
-    return _save_pix(pix, dest, empty=_EMPTY_WINDOW)
+    saved = _save_pix(pix, out_dest, empty=_EMPTY_WINDOW)
+    if _is_blank_png(saved):
+        alt = _grab_hwnd_region(int(hwnd), saved)
+        if alt is not None:
+            return alt
+    return saved
 
 
 _EMPTY_WINDOW = (

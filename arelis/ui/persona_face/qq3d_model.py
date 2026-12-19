@@ -29,7 +29,7 @@ LOOK_FILE = "Ellah_aether.qml"
 BUNDLED_DIR = PACKAGE_ROOT / "assets" / "qq3d"
 _OFF = {"0", "false", "no", "off"}
 # Bump when the cache's meaning changes; a key mismatch makes the next start ignore the file.
-_PIPELINE_CACHE_FORMAT = 1
+_PIPELINE_CACHE_FORMAT = 2
 
 # The rooms Quick 3D has landed in; every other room keeps the WebEngine host.
 ROOMS = frozenset({"filament", "night", "sodium"})
@@ -54,6 +54,12 @@ def pipeline_cache_path() -> Path:
 def _shader_fingerprint() -> str:
     """Short content digest of avatar & bloom shaders so edits invalidate stale pipeline caches."""
     h = hashlib.sha256()
+    if ENTRY.is_file():
+        h.update(ENTRY.name.encode("utf-8"))
+        try:
+            h.update(ENTRY.read_bytes())
+        except OSError:
+            pass
     roots = (model_dir() / "aether_shaders", PACKAGE_ROOT / "ui" / "persona_q3d" / "bloom")
     for root in roots:
         if not root.is_dir():

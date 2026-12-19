@@ -14,8 +14,10 @@ from __future__ import annotations
 import logging
 import math
 import os
+import stat
 import threading
 from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +38,8 @@ _COS_EPS = math.cos(_OBLIQUITY_J2000_RAD)
 _SIN_EPS = math.sin(_OBLIQUITY_J2000_RAD)
 
 _SPK_LOCK = threading.Lock()
-_SPK_CACHE: tuple[Path, Any] | None = None
+# Maps (raw_path_str, mtime_ns, size) -> (kernel, {(center, target): segment})
+_SPK_CACHE: tuple[str, int, int, Any, dict[tuple[int, int], Any]] | None = None
 _DL_LOCK = threading.Lock()
 
 
@@ -122,17 +125,47 @@ def ensure_de440s(
         _DL_LOCK.release()
 
 
-def _open_spk(path: Path) -> Any:
+def _open_spk_entry(
+    path: Path,
+    *,
+    mtime_ns: int | None = None,
+    size: int | None = None,
+) -> tuple[Any, dict[tuple[int, int], Any]]:
     global _SPK_CACHE
-    resolved = path.resolve()
+    if mtime_ns is None or size is None:
+        st = path.stat()
+        mtime_ns = st.st_mtime_ns
+        size = st.st_size
+    key_raw = str(path)
     with _SPK_LOCK:
-        if _SPK_CACHE is not None and _SPK_CACHE[0] == resolved:
-            return _SPK_CACHE[1]
+        cached = _SPK_CACHE
+        if (
+            cached is not None
+            and cached[0] == key_raw
+            and cached[1] == mtime_ns
+            and cached[2] == size
+        ):
+            return cached[3], cached[4]
+        resolved = path.resolve()
+        key_res = str(resolved)
+        if (
+            cached is not None
+            and cached[0] == key_res
+            and cached[1] == mtime_ns
+            and cached[2] == size
+        ):
+            return cached[3], cached[4]
         from jplephem.spk import SPK
 
-        kernel = SPK.open(str(resolved))
-        _SPK_CACHE = (resolved, kernel)
-        return kernel
+        kernel = SPK.open(key_res)
+        pairs = {(int(seg.center), int(seg.target)): seg for seg in kernel.segments}
+        _SPK_CACHE = (key_raw, mtime_ns, size, kernel, pairs)
+        return kernel, pairs
+
+
+def _open_spk(path: Path) -> Any:
+    kernel, _pairs = _open_spk_entry(path)
+    return kernel
 
 
 def icrf_to_eclipj2000(
@@ -420,125 +453,183 @@ def _analytical_planets(jd_tdb: float) -> dict[str, VectorState]:
     return out
 
 
+_PrecomputedOrbit = tuple[
+    str,  # body name
+    str,  # parent name ("Sun" or planet)
+    float,  # a_m
+    float,  # e
+    float,  # sqrt(1 - e^2)
+    float,  # m0_deg
+    float,  # deg_per_day (360 / period_days)
+    float,  # n_rad_s * a_m * a_m
+    float,  # Px
+    float,  # Py
+    float,  # Pz
+    float,  # Qx
+    float,  # Qy
+    float,  # Qz
+]
+
+
+def _gauss_vectors(
+    inc_deg: float, node_deg: float, arg_peri_deg: float
+) -> tuple[float, float, float, float, float, float]:
+    inc = math.radians(inc_deg)
+    omega = math.radians(node_deg)
+    argp = math.radians(arg_peri_deg)
+    c_o, s_o = math.cos(omega), math.sin(omega)
+    c_w, s_w = math.cos(argp), math.sin(argp)
+    c_i, s_i = math.cos(inc), math.sin(inc)
+    px = c_o * c_w - s_o * s_w * c_i
+    py = s_o * c_w + c_o * s_w * c_i
+    pz = s_w * s_i
+    qx = -c_o * s_w - s_o * c_w * c_i
+    qy = -s_o * s_w + c_o * c_w * c_i
+    qz = c_w * s_i
+    return px, py, pz, qx, qy, qz
+
+
+@lru_cache(maxsize=16)
+def _parent_equatorial_basis(
+    parent_name: str,
+) -> (
+    tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]
+    | None
+):
+    """Time-invariant J2000 ECLIPJ2000 equatorial basis (e1, e2, pole) for a planet parent."""
+    from arelis.physics.attitude import equatorial_to_ecliptic
+    from arelis.physics.constants import IAU_W
+
+    spec = IAU_W.get(parent_name)
+    if spec is None:
+        return None
+    ra = math.radians(spec.ra_deg)
+    dec = math.radians(spec.dec_deg)
+    cdec = math.cos(dec)
+    ux, uy, uz = equatorial_to_ecliptic(
+        cdec * math.cos(ra), cdec * math.sin(ra), math.sin(dec)
+    )
+    pl = math.sqrt(ux * ux + uy * uy + uz * uz) or 1.0
+    px, py, pz = ux / pl, uy / pl, uz / pl
+    rx, ry, rz = (0.0, 0.0, 1.0) if abs(pz) < 0.9 else (1.0, 0.0, 0.0)
+    e1x = ry * pz - rz * py
+    e1y = rz * px - rx * pz
+    e1z = rx * py - ry * px
+    e1l = math.sqrt(e1x * e1x + e1y * e1y + e1z * e1z) or 1.0
+    e1x, e1y, e1z = e1x / e1l, e1y / e1l, e1z / e1l
+    e2x = py * e1z - pz * e1y
+    e2y = pz * e1x - px * e1z
+    e2z = px * e1y - py * e1x
+    return (e1x, e1y, e1z), (e2x, e2y, e2z), (px, py, pz)
+
+
+@lru_cache(maxsize=1)
+def _precomputed_minor_and_moons() -> tuple[_PrecomputedOrbit, ...]:
+    """Precompute constant Gauss frame & orbital constants for all minor bodies and moons."""
+    rows: list[_PrecomputedOrbit] = []
+    for name, (a_au, e, inc, node, arg_p, m0, per_d) in _MINOR_J2000.items():
+        a_m = max(float(a_au * AU_M), 1.0)
+        root = math.sqrt(max(0.0, 1.0 - e * e))
+        deg_per_day = 360.0 / per_d
+        na2 = ((2.0 * math.pi) / (per_d * DAY_S)) * a_m * a_m
+        px, py, pz, qx, qy, qz = _gauss_vectors(inc, node, arg_p)
+        rows.append((name, "Sun", a_m, e, root, m0, deg_per_day, na2, px, py, pz, qx, qy, qz))
+
+    for name, (a_m_raw, e, inc, node, arg_p, m0, per_d) in _MOON_J2000.items():
+        spec = BODY_BY_NAME.get(name)
+        if spec is None or spec.parent is None or BODY_BY_NAME.get(spec.parent) is None:
+            continue
+        a_m = max(float(a_m_raw), 1.0)
+        root = math.sqrt(max(0.0, 1.0 - e * e))
+        deg_per_day = 360.0 / per_d
+        na2 = ((2.0 * math.pi) / (per_d * DAY_S)) * a_m * a_m
+        px, py, pz, qx, qy, qz = _gauss_vectors(inc, node, arg_p)
+        if spec.parent != "Earth":
+            basis = _parent_equatorial_basis(spec.parent)
+            if basis is not None:
+                (e1x, e1y, e1z), (e2x, e2y, e2z), (bx, by, bz) = basis
+                px, py, pz = (
+                    px * e1x + py * e2x + pz * bx,
+                    px * e1y + py * e2y + pz * by,
+                    px * e1z + py * e2z + pz * bz,
+                )
+                qx, qy, qz = (
+                    qx * e1x + qy * e2x + qz * bx,
+                    qx * e1y + qy * e2y + qz * by,
+                    qx * e1z + qy * e2z + qz * bz,
+                )
+        rows.append(
+            (name, spec.parent, a_m, e, root, m0, deg_per_day, na2, px, py, pz, qx, qy, qz)
+        )
+    return tuple(rows)
+
+
 def _eval_minor_and_moons(states: dict[str, VectorState], jd_tdb: float) -> None:
     """Populate minor planets and catalog moons relative to their live parent state."""
     dt_days = float(jd_tdb) - 2_451_545.0
-    sun = states.get("Sun")
-    sx = sun.x if sun else 0.0
-    sy = sun.y if sun else 0.0
-    sz = sun.z if sun else 0.0
-    svx = sun.vx if sun else 0.0
-    svy = sun.vy if sun else 0.0
-    svz = sun.vz if sun else 0.0
-
-    for name, (a_au, e, inc, node, arg_p, m0, per_d) in _MINOR_J2000.items():
+    solve_e = _solve_kepler_e
+    for (
+        name,
+        parent_name,
+        a_m,
+        e,
+        root,
+        m0,
+        deg_per_day,
+        na2,
+        px,
+        py,
+        pz,
+        qx,
+        qy,
+        qz,
+    ) in _precomputed_minor_and_moons():
         if name in states:
             continue
-        m_deg = m0 + (360.0 / per_d) * dt_days
-        n_rad_s = (2.0 * math.pi) / (per_d * DAY_S)
-        x, y, z, vx, vy, vz = _elements_to_state(
-            a_au * AU_M,
-            e,
-            inc,
-            node,
-            arg_p,
-            m_deg,
-            GM_SUN,
-            jd_tdb,
-            is_mean_lon=False,
-            n_rad_s=n_rad_s,
-        )
-        states[name] = VectorState(
-            sx + x,
-            sy + y,
-            sz + z,
-            svx + vx,
-            svy + vy,
-            svz + vz,
-            units="SI",
-            epoch_jd=jd_tdb,
-        )
+        parent = states.get(parent_name)
+        if parent is None:
+            if parent_name != "Sun":
+                continue
+            parent_x = parent_y = parent_z = parent_vx = parent_vy = parent_vz = 0.0
+        else:
+            parent_x, parent_y, parent_z = parent.x, parent.y, parent.z
+            parent_vx, parent_vy, parent_vz = parent.vx, parent.vy, parent.vz
 
-    from arelis.physics.attitude import body_frame_ecliptic
-
-    for name, (a_m, e, inc, node, arg_p, m0, per_d) in _MOON_J2000.items():
-        if name in states:
-            continue
-        spec = BODY_BY_NAME.get(name)
-        if spec is None or spec.parent is None:
-            continue
-        parent = states.get(spec.parent)
-        pspec = BODY_BY_NAME.get(spec.parent)
-        if parent is None or pspec is None:
-            continue
-        m_deg = m0 + (360.0 / per_d) * dt_days
-        n_rad_s = (2.0 * math.pi) / (per_d * DAY_S)
-        x, y, z, vx, vy, vz = _elements_to_state(
-            a_m,
-            e,
-            inc,
-            node,
-            arg_p,
-            m_deg,
-            pspec.gm + spec.gm,
-            jd_tdb,
-            is_mean_lon=False,
-            n_rad_s=n_rad_s,
-        )
-        # Rotate planetary moons into their parent's real IAU equatorial plane
-        # (ring plane for Saturn, 97.8 deg for Uranus).
-        if spec.parent != "Earth":
-            frame = body_frame_ecliptic(spec.parent, jd_tdb)
-            if frame is not None:
-                _fx, _fy, pole = frame
-                # Build stable equatorial plane basis (e1, e2, pole) without spin phase
-                px, py, pz = pole
-                rx, ry, rz = (0.0, 0.0, 1.0) if abs(pz) < 0.9 else (1.0, 0.0, 0.0)
-                e1x = ry * pz - rz * py
-                e1y = rz * px - rx * pz
-                e1z = rx * py - ry * px
-                e1l = math.sqrt(e1x * e1x + e1y * e1y + e1z * e1z) or 1.0
-                e1x, e1y, e1z = e1x / e1l, e1y / e1l, e1z / e1l
-                e2x = py * e1z - pz * e1y
-                e2y = pz * e1x - px * e1z
-                e2z = px * e1y - py * e1x
-                x, y, z = (
-                    x * e1x + y * e2x + z * px,
-                    x * e1y + y * e2y + z * py,
-                    x * e1z + y * e2z + z * pz,
-                )
-                vx, vy, vz = (
-                    vx * e1x + vy * e2x + vz * px,
-                    vx * e1y + vy * e2y + vz * py,
-                    vx * e1z + vy * e2z + vz * pz,
-                )
+        e_anom = solve_e(math.radians(m0 + deg_per_day * dt_days), e)
+        cos_e = math.cos(e_anom)
+        sin_e = math.sin(e_anom)
+        x_orb = a_m * (cos_e - e)
+        y_orb = a_m * root * sin_e
+        factor = na2 / max(a_m * (1.0 - e * cos_e), 1.0)
+        vx_orb = -factor * sin_e
+        vy_orb = factor * root * cos_e
         states[name] = VectorState(
-            parent.x + x,
-            parent.y + y,
-            parent.z + z,
-            parent.vx + vx,
-            parent.vy + vy,
-            parent.vz + vz,
+            parent_x + px * x_orb + qx * y_orb,
+            parent_y + py * x_orb + qy * y_orb,
+            parent_z + pz * x_orb + qz * y_orb,
+            parent_vx + px * vx_orb + qx * vy_orb,
+            parent_vy + py * vx_orb + qy * vy_orb,
+            parent_vz + pz * vx_orb + qz * vy_orb,
             units="SI",
             epoch_jd=jd_tdb,
         )
 
 
-def _eval_de440s_raw(kernel: Any, jd_tdb: float) -> dict[str, VectorState]:
+def _eval_de440s_raw(
+    kernel: Any,
+    jd_tdb: float,
+    *,
+    pairs: dict[tuple[int, int], Any] | None = None,
+) -> dict[str, VectorState]:
     """Evaluate Sun, 8 planets, Earth Moon, and Pluto in SSB ECLIPJ2000 SI."""
-    pairs = {(seg.center, seg.target): seg for seg in kernel.segments}
+    seg_map = (
+        pairs
+        if pairs is not None
+        else {(int(seg.center), int(seg.target)): seg for seg in kernel.segments}
+    )
+    scale_v = 1_000.0 / DAY_S
 
-    def compute(center: int, target: int):
-        pos_km, vel_kmd = kernel[center, target].compute_and_differentiate(jd_tdb)
-        return pos_km, vel_kmd
-
-    def get_ssb(bary_id: int, body_id: int | None = None):
-        p0, v0 = compute(0, bary_id)
-        if body_id is not None and (bary_id, body_id) in pairs:
-            dp, dv = compute(bary_id, body_id)
-            p0 = p0 + dp
-            v0 = v0 + dv
-        scale_v = 1_000.0 / DAY_S
+    def to_state(p0: Any, v0: Any) -> VectorState:
         ex, ey, ez, evx, evy, evz = icrf_to_eclipj2000(
             float(p0[0]) * 1_000.0,
             float(p0[1]) * 1_000.0,
@@ -549,12 +640,25 @@ def _eval_de440s_raw(kernel: Any, jd_tdb: float) -> dict[str, VectorState]:
         )
         return VectorState(ex, ey, ez, evx, evy, evz, units="SI", epoch_jd=jd_tdb)
 
+    def get_ssb(bary_id: int, body_id: int | None = None) -> VectorState:
+        p0, v0 = seg_map[(0, bary_id)].compute_and_differentiate(jd_tdb)
+        if body_id is not None and (bary_id, body_id) in seg_map:
+            dp, dv = seg_map[(bary_id, body_id)].compute_and_differentiate(jd_tdb)
+            p0 = p0 + dp
+            v0 = v0 + dv
+        return to_state(p0, v0)
+
+    # Earth (399) and Moon (301) both reference SSB -> EMB (3); evaluate EMB once per epoch.
+    emb_p, emb_v = seg_map[(0, 3)].compute_and_differentiate(jd_tdb)
+    earth_dp, earth_dv = seg_map[(3, 399)].compute_and_differentiate(jd_tdb)
+    moon_dp, moon_dv = seg_map[(3, 301)].compute_and_differentiate(jd_tdb)
+
     states: dict[str, VectorState] = {
         "Sun": get_ssb(10),
         "Mercury": get_ssb(1, 199),
         "Venus": get_ssb(2, 299),
-        "Earth": get_ssb(3, 399),
-        "Moon": get_ssb(3, 301),
+        "Earth": to_state(emb_p + earth_dp, emb_v + earth_dv),
+        "Moon": to_state(emb_p + moon_dp, emb_v + moon_dv),
         "Mars": get_ssb(4, 499),
         "Jupiter": get_ssb(5, 599),
         "Saturn": get_ssb(6, 699),
@@ -578,14 +682,20 @@ def eval_ephemeris(
     """
     jd = clamp_ephem_jd(jd_tdb)
     path = bsp_path or de440s_path()
-    if path.is_file() and path.stat().st_size > 10_000_000:
+    try:
+        st = path.stat()
+    except OSError:
+        st = None
+    if st is not None and stat.S_ISREG(st.st_mode) and st.st_size > 10_000_000:
         try:
-            kernel = _open_spk(path)
-            states = _eval_de440s_raw(kernel, jd)
-            # Ensure every catalog body is filled.
-            for spec in BODIES:
-                if spec.name not in states:
-                    log.debug("Body %s missing from ephemeris", spec.name)
+            kernel, pairs = _open_spk_entry(
+                path, mtime_ns=st.st_mtime_ns, size=st.st_size
+            )
+            states = _eval_de440s_raw(kernel, jd, pairs=pairs)
+            if log.isEnabledFor(logging.DEBUG):
+                for spec in BODIES:
+                    if spec.name not in states:
+                        log.debug("Body %s missing from ephemeris", spec.name)
             return states, "JPL DE440s"
         except Exception as exc:
             log.warning("DE440s evaluation error, falling back to J2000: %s", exc)

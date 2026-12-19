@@ -7,7 +7,7 @@ import sys
 from typing import Any
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
-from PySide6.QtWidgets import QDockWidget
+from PySide6.QtWidgets import QApplication, QDockWidget, QWidget
 
 from arelis.ui.dock_surface import apply_dock_chrome
 from arelis.ui.filament_field import (
@@ -32,8 +32,22 @@ from arelis.ui.filament_tile import (
 from arelis.ui.theme import active_theme
 from arelis.ui.window_resize import place_frameless_rect
 
+_DESK_DEFAULTS = {
+    "active_theme": active_theme,
+    "chrome_band_on_glass": chrome_band_on_glass,
+    "filament_chosen_desks": filament_chosen_desks,
+    "filament_row_desks": filament_row_desks,
+    "filament_span_geometry": filament_span_geometry,
+    "filament_work_region": filament_work_region,
+    "home_band_from_union": home_band_from_union,
+    "home_band_in_window": home_band_in_window,
+    "play_tile_grow": play_tile_grow,
+}
+
 
 def _desk_attr(name: str, default: Any) -> Any:
+    if default is not _DESK_DEFAULTS.get(name):
+        return default
     mod = sys.modules.get("arelis.ui.filament_desk")
     return getattr(mod, name, default) if mod is not None else default
 
@@ -299,8 +313,6 @@ def present_tile(desk: Any, dock: QDockWidget, name: str) -> None:
     theme_fn = _desk_attr("active_theme", active_theme)
     if theme_fn() != "filament" or dock.isHidden():
         return
-    from arelis.ui.hands_desk import remember_front
-
     remember_front(desk.window, name)
     # Re-floating hides the dock for a moment, and that hide flushed its unplaced
     # geometry over the saved size and spot. Nothing is the user's until it is placed.
@@ -427,22 +439,73 @@ def tiles_clear_hub(desk: Any) -> None:
 
 
 def spawn_tile(desk: Any, widget: Any, name: str, dest: QRect) -> None:
-    """Every Filament tile opens here: it grows out of its own node on the tree (its
-    bead), not out of the plate's edge nearest her, which read as a random spot."""
+    """Every Filament tile opens here: from her live palm bloom if active, else its tree bead."""
+    from arelis.ui.sanctuary_presence import consume_bloom_origin
+
     w = desk.window
     local = QRect(w.mapFromGlobal(dest.topLeft()), dest.size())
     seed = w._filament.spawn_origin(name, local, w.rect())
     w._filament.bind_tether(name, seed)
-    node = w._filament.bead_point(name, w.rect())
+    bloom_pt = consume_bloom_origin(w, name)
+    node = bloom_pt if bloom_pt is not None else w._filament.bead_point(name, w.rect())
     start = w.mapToGlobal(QPoint(int(node.x()), int(node.y())))
     from arelis.ui.persona_face.panel import alog
 
     alog("tile spawn", name=name, origin=f"{int(node.x())},{int(node.y())}")
     grow_fn = _desk_attr("play_tile_grow", play_tile_grow)
-    grow_fn(
-        widget,
-        start,
-        dest,
-        opacity=1.0 if name == "reality" else w._filament_opacity.get(name, DEFAULT_OPACITY),
-    )
+    opacity = 1.0 if name == "reality" else w._filament_opacity.get(name, DEFAULT_OPACITY)
+    try:
+        grow_fn(
+            widget,
+            start,
+            dest,
+            opacity=opacity,
+            delay_ms=0 if bloom_pt is not None else None,
+        )
+    except TypeError:
+        grow_fn(widget, start, dest, opacity=opacity)
     desk._place_filament_floats()
+
+
+def filament_tiles(window: Any) -> list[tuple[QWidget, str]]:
+    """Visible Filament tile widgets paired with their tile key."""
+    rows = (
+        (getattr(window, "history_dock", None), "history"),
+        (getattr(window, "calendar_window", None), "days"),
+        (getattr(window, "camera_dock", None), "camera"),
+        (getattr(window, "notify_inbox", None), "notify"),
+        (getattr(window, "contacts_inbox", None), "contacts"),
+        (getattr(window, "world_window", None), "reality"),
+        (getattr(window, "_filament_chat_tile", None), "chat"),
+    )
+    return [(widget, name) for widget, name in rows if widget is not None and not widget.isHidden()]
+
+
+def remember_front(window: Any, filament_name: str) -> None:
+    """Remember the most recently presented or focused Filament tile key."""
+    from arelis.core.tile_complete import FILAMENT_TO_TILE
+
+    key = FILAMENT_TO_TILE.get(filament_name, "")
+    if key:
+        window._filament_front = key
+
+
+def front_tile_key(window: Any) -> str:
+    """The tile 'close this' means. Focus, then the last one we opened or grabbed."""
+    from arelis.core.tile_complete import FILAMENT_TO_TILE
+
+    tiles = filament_tiles(window)
+    by_id = {id(widget): name for widget, name in tiles}
+    cur = QApplication.focusWidget()
+    while cur is not None:
+        if id(cur) in by_id:
+            return FILAMENT_TO_TILE.get(by_id[id(cur)], "")
+        cur = cur.parentWidget()
+    remembered = str(getattr(window, "_filament_front", "") or "")
+    if remembered in FILAMENT_TO_TILE.values():
+        for _widget, name in tiles:
+            if FILAMENT_TO_TILE.get(name) == remembered:
+                return remembered
+    if len(tiles) == 1:
+        return FILAMENT_TO_TILE.get(tiles[0][1], "")
+    return ""

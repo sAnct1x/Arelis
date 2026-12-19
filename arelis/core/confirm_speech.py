@@ -53,7 +53,7 @@ _HANGUP = re.compile(
     r"talk\s+later|"
     r"see\s+y(?:a|ou)(?:\s+later)?|"
     r"再见|拜拜|晚安|先这样|就这样|不说了"
-    r")\s*[.!?。！？]?\s*$"
+    r")(?:\s*,?\s*arelis)?\s*[.!?。！？]?\s*$"
 )
 _DRIVE_PAUSE = re.compile(
     r"(?i)^\s*(?:"
@@ -67,7 +67,12 @@ _DRIVE_RESUME = re.compile(
     r"(?i)^\s*(?:"
     r"go|resume|unpause|unfreeze|"
     r"keep going|continue|go ahead|"
-    r"继续|接着说|接着|往下"
+    r"(?:all\s+)?done|all\s+set|ready|"
+    r"(?:logged|signed)\s+in|"
+    r"i(?:'?m|\s+am)\s+(?:done|in|logged\s+in|signed\s+in|ready)|"
+    r"you(?:'?re|\s+are)\s+good|good\s+to\s+go|"
+    r"take\s+over|back\s+to\s+you|"
+    r"继续|接着说|接着|往下|好了|登录好了|搞定了"
     r")\s*[.!?。！？]?\s*$"
 )
 _DENY = re.compile(

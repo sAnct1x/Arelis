@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from typing import Any
 
 from PySide6.QtCore import QRect, Qt, QTimer
@@ -39,8 +40,6 @@ from arelis.presence.pending_confirms import (
 from arelis.sms_auto_reply import SmsAutoReply
 from arelis.sms_inbound import InboundSms, InboundSmsWatcher
 from arelis.sms_ingest import InboundIngestServer
-from arelis.spatial.depth import DepthBank
-from arelis.spatial.scene import REACH_DEFAULT, WorldScene, clamp_reach
 from arelis.ui.calendar_window import CalendarWindow
 from arelis.ui.chrome import TitleBar
 from arelis.ui.contacts_inbox import ContactsInboxWindow
@@ -82,7 +81,6 @@ from arelis.ui.settings_host import (
     apply_chat_font_scale,
 )
 from arelis.ui.sms_chat import SmsChatRegistry
-from arelis.ui.spatial_hands import SpatialHands
 from arelis.ui.stage import StageBackground
 from arelis.ui.surface_report import log_graphics, log_report
 from arelis.ui.theme import (
@@ -139,24 +137,41 @@ class WindowBuild:
     ) -> None:
         """Build chrome, docks, timers, and hosts on this HWND."""
         pump = on_step if callable(on_step) else lambda: None
-        self._build_core_state(
-            config, bridge, loop, bus, voice, store, restore_session_id, indexer, router
+        self._build_pump = pump
+        startup_log = logging.getLogger("arelis.startup")
+        steps = (
+            (
+                "core_state",
+                lambda: self._build_core_state(
+                    config,
+                    bridge,
+                    loop,
+                    bus,
+                    voice,
+                    store,
+                    restore_session_id,
+                    indexer,
+                    router,
+                ),
+            ),
+            ("chrome", self._build_chrome),
+            ("stage_and_chat", self._build_stage_and_chat),
+            ("instruments", self._build_instruments),
+            ("docks", self._build_docks),
+            ("timers_and_state", self._build_timers_and_state),
+            ("secondary_windows", self._build_secondary_windows),
+            ("signals_and_bind", self._connect_signals_and_bind),
         )
-        pump()
-        self._build_chrome()
-        pump()
-        self._build_stage_and_chat()
-        pump()
-        self._build_instruments()
-        pump()
-        self._build_docks()
-        pump()
-        self._build_timers_and_state()
-        pump()
-        self._build_secondary_windows()
-        pump()
-        self._connect_signals_and_bind()
-        pump()
+        try:
+            for name, fn in steps:
+                began = time.monotonic()
+                fn()
+                ms = int((time.monotonic() - began) * 1000)
+                if ms >= 150:
+                    startup_log.info("startup build %s took %d ms", name, ms)
+                pump()
+        finally:
+            self._build_pump = lambda: None
 
     def _build_core_state(
         self,
@@ -310,18 +325,19 @@ class WindowBuild:
         )
         assert hasattr(self, "workspace_roots"), "Core state must be built before instruments"
         # Dockable instruments — full glass bodies, no broken native title chrome
+        pump = getattr(self, "_build_pump", lambda: None)
         self.thinking = ThinkingPanel(self)
         self.history = HistoryPanel()
         self.contacts = ContactsPanel()
         self.notifications = NotificationsPanel()
         self.notify_center = NotificationCenter(self.config)
         self.sms_chats = SmsChatRegistry(self, persist=not os.environ.get("PYTEST_CURRENT_TEST"))
+        pump()
         self.camera = CameraPanel()
-        self.spatial = SpatialHands(self)
-        self.spatial.hint.connect(self.camera._set_hint)
-        self.spatial.preview_ready.connect(self.camera.set_preview)
         self.calendar = CalendarPanel(memory=self.store)
+        pump()
         self.persona_panel = PersonaPanel()
+        pump()
         self.thinking.bind(self)
         self.history_host = InstrumentPanel("history", self.history)
         self.camera_host = InstrumentPanel("camera", self.camera)
@@ -413,23 +429,18 @@ class WindowBuild:
 
     def _build_secondary_windows(self) -> None:
         assert hasattr(self, "notifications"), "Instruments must be built before secondary windows"
-        assert hasattr(self, "_world_reach"), (
-            "Timers and state must be built before secondary windows"
-        )
+        pump = getattr(self, "_build_pump", lambda: None)
         self.notify_inbox = NotificationsInboxWindow(self.notifications, self)
         self.notify_inbox.hide()
         self.contacts_inbox = ContactsInboxWindow(self.contacts, self)
         self.contacts_inbox.hide()
+        pump()
         self.calendar_window = CalendarWindow(self.calendar, self)
         self.calendar_window.hide()
         self._calendar_placed = False
-        self.world_scene = WorldScene()
-        self.world_depth = DepthBank()
-        self.spatial.scene_log = self.world_scene.to_log
-        self._closed_off: dict[str, tuple[float, float]] = {}
-        self.world_window = attach_world(self.world_scene, self)
+        pump()
+        self.world_window = attach_world(self)
         self._world_placed = False
-        self.camera.set_reach(self._world_reach)
 
     def _build_timers_and_state(self) -> None:
         self.sms_watcher: InboundSmsWatcher | None = None
@@ -445,7 +456,6 @@ class WindowBuild:
         ui_prefs = load_ui_prefs()
         self._always_on_top = bool(ui_prefs.get("always_on_top", False))
         self._chat_font_scale = float(ui_prefs.get("chat_font_scale", 1.0))
-        self._world_reach = clamp_reach(ui_prefs.get("world_reach", REACH_DEFAULT))
         self._away_rest = bool(ui_prefs.get("away_rest", False))
         self._away_rest_min = clamp_away_rest_min(ui_prefs.get("away_rest_min", 45))
         self._away_resting = False
@@ -534,7 +544,7 @@ class WindowBuild:
         assert hasattr(self, "history_dock"), (
             "Docks must be built before signals (view actions need docks)"
         )
-        assert hasattr(self, "world_scene"), "Secondary windows must be built before signals"
+        assert hasattr(self, "world_window"), "Secondary windows must be built before signals"
         self._build_view_actions()
         self._voice_hotkey_at = 0.0
         app = QApplication.instance()
@@ -563,14 +573,21 @@ class WindowBuild:
         self.contacts_inbox.closed.connect(self._on_contacts_inbox_closed)
         self._ui_call.connect(self._run_ui_call)
 
+        pump = getattr(self, "_build_pump", lambda: None)
         bind_window_hosts(self)
+        pump()
         bind_docks(self)
+        pump()
         bind_world(self)
+        pump()
         self.filament.bind()
+        pump()
         apply_startup_hosts(self)
+        pump()
         from arelis.ui.sentinel_host import attach_sentinel_mote
 
         attach_sentinel_mote(self)
+        pump()
 
         self._sync_filament_face()
 
@@ -597,5 +614,8 @@ class WindowBuild:
         from arelis.ui.foreground import quiet_launch
 
         if quiet_launch(self):
+            return
+        gate = getattr(self, "_startup_gate", None)
+        if gate is not None and not getattr(gate, "done", True):
             return
         self.conversation.focus_input()

@@ -43,7 +43,7 @@ void MAIN() { sIdx = vec4(JOINTS); sW = WEIGHTS; fx = COLOR; position = VERTEX; 
       float L=12.0+10.0*fx.y, sp=0.8+0.2*uFX.x;   /* vr3: slower, longer lives (was 8+8, 1.0) */ float ph=fract(fx.x+uTime*sp/L);
       vec3 q=b*1.6+vec3(0.0,-uTime*0.07,fx.z*5.0);
       vec3 p=b + curl(q)*0.085*ph + vec3(0.0,0.2*ph*(0.5+fx.w),0.0) + normalize(curl(q*0.5+3.0))*0.05*ph + vec3(sin(uTime*0.23+fx.z*31.0),0.0,cos(uTime*0.19+fx.w*27.0))*0.025*ph;   /* vr3: wider curl + slow lateral sway: more drifting life, same count */
-      p.z -= uFX.y*0.55*ph*ph;   // walking: the flow streams back off her
+      p.x -= uFX.z*0.42*ph*ph; p.z -= uFX.y*0.14*ph*ph;   // walking/motion: motes stream behind her movement direction
       float g=smoothstep(0.0,0.6,uApp);   // v12: gather -- motes drift in from around her and settle onto her skin
       vec3 dir=normalize(fract(sin(vec3(fx.x*91.7+fx.w*13.1, fx.y*47.3+fx.z*7.9, fx.z*63.1+fx.x*29.3))*43758.5453)*2.0-1.0+vec3(0.0,0.0,0.001))*vec3(1.0,0.6,1.0);
       vec3 far=b+dir*(0.35+0.9*fx.w)+curl(b*0.8+vec3(0.0,uTime*0.05,fx.z))*0.25;

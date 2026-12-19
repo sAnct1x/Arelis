@@ -133,11 +133,6 @@ browser = [
 desktop = [
   "comtypes>=1.4",
 ]
-# Physics-room hand tracking. Optional: the rest of Arelis does not import
-# this at startup. pip install -e ".[spatial]" on the checkout that tests it.
-spatial = [
-  "mediapipe>=0.10.9",
-]
 # Sentinel child (sentinel/sentinel). launch.py starts it, so the installer
 # extra pulls this in.
 sentinel = [

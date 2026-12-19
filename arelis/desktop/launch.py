@@ -217,6 +217,19 @@ def open_app(
         _shell_open(str(lnk))
         return f"Opened {lnk.stem}.", None
 
+    from arelis.desktop.apps import find_installed_app, launch_app_id
+
+    installed = find_installed_app(target) or (
+        find_installed_app(key) if key != target else None
+    )
+    if installed is not None:
+        display_name, app_id = installed
+        blocked = refuse_resolved_exe(app_id, alias=key)
+        if blocked:
+            return None, blocked
+        launch_app_id(app_id)
+        return f"Opened {display_name}.", None
+
     # Inbox names (notepad, calc) are on the App Paths / PATH story.
     blocked = refuse_resolved_exe(f"{key}.exe", alias=key)
     if blocked:

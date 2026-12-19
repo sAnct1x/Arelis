@@ -6,7 +6,7 @@ import math
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QLineF, QPointF, QRect, Qt
-from PySide6.QtGui import QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPen
 
 from arelis.ui.filament_field_orbs import (
     _CORE,
@@ -21,11 +21,55 @@ from arelis.ui.filament_field_orbs import (
     _lit,
     _mix,
     _paint_soft_orb,
+    _paint_soft_orb_xy,
     _tone,
 )
 
 if TYPE_CHECKING:
     from arelis.ui.filament_field import FilamentField
+
+
+def _edge_fade_fast(x: float, w: float, left: float, margin: float) -> float:
+    if margin <= 0.0 or w <= 0.0:
+        return 0.0
+    local = x - left
+    if local < margin:
+        t = 0.0 if local <= 0.0 else local / margin
+        return t ** 1.6
+    if local > w - margin:
+        rem = w - local
+        t = 0.0 if rem <= 0.0 else rem / margin
+        return t ** 1.6
+    return 1.0
+
+
+def _path_fade_fast(t: float) -> float:
+    if t < 0.08:
+        return 0.0 if t <= 0.0 else (t / 0.08) ** 1.5
+    if t > 0.92:
+        rem = 1.0 - t
+        return 0.0 if rem <= 0.0 else (rem / 0.08) ** 1.5
+    return 1.0
+
+
+def _draw_segment(
+    painter: QPainter,
+    pen: QPen,
+    col: QColor,
+    line: QLineF,
+    rgb: tuple[int, int, int],
+    alpha: float,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+) -> None:
+    a = int(alpha * 255)
+    col.setRgb(rgb[0], rgb[1], rgb[2], 0 if a <= 0 else (255 if a >= 255 else a))
+    pen.setColor(col)
+    painter.setPen(pen)
+    line.setLine(x0, y0, x1, y1)
+    painter.drawLine(line)
 
 
 def paint_field(field: FilamentField, painter: QPainter, rect: QRect) -> None:
@@ -38,76 +82,98 @@ def paint_field(field: FilamentField, painter: QPainter, rect: QRect) -> None:
     painter.fillRect(rect, _VOID)
     painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Plus)
 
-    word_beat = max(0.0, math.sin(field.time * 1.55)) ** 8 * field.words
-    speak_head = (field.time * 0.14) % 1.0
-    pulse_t = (math.sin(field.time * 1.15) * 0.5 + 0.5) * field.pulse + word_beat * 0.85
+    now = field.time
+    warm = field.warm
+    words = field.words
+    word_beat = max(0.0, math.sin(now * 1.55)) ** 8 * words
+    speak_head = (now * 0.14) % 1.0
+    pulse_t = (math.sin(now * 1.15) * 0.5 + 0.5) * field.pulse + word_beat * 0.85
     steps = field.strand_steps(w)
 
     painter.setBrush(Qt.BrushStyle.NoBrush)
     point = field._point_fn(rect)
     left = rect.left()
+    margin = field._fade_margin(w)
+    inv_steps = 1.0 / steps
+    pen = QPen()
+    col = QColor()
+    line = QLineF()
     for s in range(_STRANDS):
-        prev: tuple[float, float] | None = None
+        fs = float(s)
+        alpha_base = 0.10 + s * 0.016
+        pen.setWidthF(2.8 - s * 0.22)
+        prev_x = 0.0
+        prev_y = 0.0
+        has_prev = False
         prev_fade = 0.0
         for i in range(steps + 1):
-            t = i / steps
-            p = point(t, float(s))
-            p_fade = min(field._edge_fade(p[0], w, left), field._path_fade(t))
-            if prev is not None:
-                fade = min(p_fade, prev_fade)
+            t = i * inv_steps
+            px, py = point(t, fs)
+            ef = _edge_fade_fast(px, w, left, margin)
+            pf = _path_fade_fast(t)
+            p_fade = ef if ef < pf else pf
+            if has_prev:
+                fade = p_fade if p_fade < prev_fade else prev_fade
                 if fade > 0.12:
-                    rgb = _tone(t, field.warm)
-                    pen = QPen(_lit(rgb, (0.10 + s * 0.016) * fade))
-                    pen.setWidthF(2.8 - s * 0.22)
-                    painter.setPen(pen)
-                    painter.drawLine(QLineF(prev[0], prev[1], p[0], p[1]))
-            prev = p
+                    rgb = _tone(t, warm)
+                    _draw_segment(
+                        painter, pen, col, line, rgb, alpha_base * fade, prev_x, prev_y, px, py
+                    )
+            prev_x, prev_y = px, py
             prev_fade = p_fade
+            has_prev = True
 
     painter.setPen(Qt.PenStyle.NoPen)
     cx, cy, _rx, _ry = field.ellipse(rect)
     stride = field.dust_draw_stride(w)
     lean = stride > 1
+    sin = math.sin
+    cos = math.cos
+    hypot = math.hypot
+    orb_pt = QPointF()
     for i, d in enumerate(field.dust):
         if i % stride:
             continue
-        px, py = point(d["t"], float(d.get("strand", 2.0)))
-        fade = min(
-            field._edge_fade(px, w, left),
-            field._path_fade(d["t"]),
-            min(1.0, d["life"] * 2.2),
-        )
+        dt = d["t"]
+        px, py = point(dt, float(d.get("strand", 2.0)))
+        ef = _edge_fade_fast(px, w, left, margin)
+        pf = _path_fade_fast(dt)
+        lf = min(1.0, d["life"] * 2.2)
+        fade = ef if ef < pf else pf
+        if lf < fade:
+            fade = lf
         if fade < 0.14:
             continue
-        along = max(0.0, 1.0 - abs(d["t"] - speak_head) / 0.07) if field.words else 0.0
+        along = max(0.0, 1.0 - abs(dt - speak_head) / 0.07) if words else 0.0
         ndx, ndy = px - cx, py - cy
-        nlen = math.hypot(ndx, ndy) or 1.0
+        nlen = hypot(ndx, ndy) or 1.0
         off = d["s"] * 18.0
-        sway = math.sin(field.time * 0.55 + d["life"] * 7 + d["z"] * 5)
-        x = px + ndx / nlen * off + sway * (1.6 + d["size"] * 0.6)
-        y = (
-            py
-            + ndy / nlen * off
-            + math.cos(field.time * 0.4 + d["t"] * 10) * (1.2 + d["size"] * 0.6)
-        )
+        dsz = d["size"]
+        sway = sin(now * 0.55 + d["life"] * 7 + d["z"] * 5)
+        x = px + ndx / nlen * off + sway * (1.6 + dsz * 0.6)
+        y = py + ndy / nlen * off + cos(now * 0.4 + dt * 10) * (1.2 + dsz * 0.6)
         hot = bool(d.get("hot"))
-        rgb = _CORE if hot or d["size"] > 2.8 else _tone(d["t"], field.warm)
+        rgb = _CORE if hot or dsz > 2.8 else _tone(dt, warm)
         glow = (0.34 + d["z"] * 0.52 + pulse_t * 0.22 + along * 0.7) * fade
         if hot:
             glow = min(1.35, glow * 1.85)
-        halo = d["size"] * (3.8 if hot else 2.6)
-        core = d["size"] * (0.70 if hot else 0.48)
-        pin = 0.85 if hot or d["size"] > 2.6 else (0.45 if d["size"] > 1.4 else 0.0)
-        _paint_soft_orb(
+        halo = dsz * (3.8 if hot else 2.6)
+        core = dsz * (0.70 if hot else 0.48)
+        pin = 0.85 if hot or dsz > 2.6 else (0.45 if dsz > 1.4 else 0.0)
+        _paint_soft_orb_xy(
             painter,
-            QPointF(x, y),
+            x,
+            y,
             halo,
             rgb,
             glow,
             core=core,
             pin=pin,
             lean=lean and not hot,
+            pt=orb_pt,
+            restore_opacity=False,
         )
+    painter.setOpacity(1.0)
 
     field._paint_beads(painter, rect)
     field._paint_stems(painter, rect)
@@ -206,48 +272,73 @@ def paint_reality_orbit(
     rx, ry = _REALITY_RX, _REALITY_RY
     steps = 32
     painter.setBrush(Qt.BrushStyle.NoBrush)
+    pen = QPen()
+    col = QColor()
+    line = QLineF()
+    cx0, cy0 = center.x(), center.y()
     for s, scale in enumerate(_REALITY_RINGS):
-        prev: QPointF | None = None
+        prev_x = 0.0
+        prev_y = 0.0
+        has_prev = False
         phase = field.time * (0.72 + s * 0.11) + s * 0.55
+        pen.setWidthF(1.80 - s * 0.14)
+        base_alpha = (0.14 + s * 0.05) * show
         for i in range(steps + 1):
             t = i / steps
             ang = t * math.tau + phase
             wobble = 0.97 + 0.03 * math.sin(t * math.tau * 2.0 + s)
-            p = QPointF(
-                center.x() + math.cos(ang) * rx * scale * wobble,
-                center.y() + math.sin(ang) * ry * scale * wobble,
-            )
-            if prev is not None:
-                fade = field._path_fade(t)
+            px = cx0 + math.cos(ang) * rx * scale * wobble
+            py = cy0 + math.sin(ang) * ry * scale * wobble
+            if has_prev:
+                fade = _path_fade_fast(t)
                 if fade > 0.12:
-                    pen = QPen(_lit(_GOLD, (0.14 + s * 0.05) * fade * show))
-                    pen.setWidthF(1.80 - s * 0.14)
-                    painter.setPen(pen)
-                    painter.drawLine(prev, p)
-            prev = p
+                    _draw_segment(
+                        painter, pen, col, line, _GOLD, base_alpha * fade, prev_x, prev_y, px, py
+                    )
+            prev_x, prev_y = px, py
+            has_prev = True
     painter.setPen(Qt.PenStyle.NoPen)
     outer = _REALITY_RINGS[-2]
+    q = QPointF()
     for i in range(8):
         ang = field.time * 0.85 + i * (math.tau / 8)
-        q = QPointF(
-            center.x() + math.cos(ang) * rx * outer,
-            center.y() + math.sin(ang) * ry * outer,
+        _paint_soft_orb_xy(
+            painter,
+            cx0 + math.cos(ang) * rx * outer,
+            cy0 + math.sin(ang) * ry * outer,
+            3.2,
+            _CORE,
+            0.56 * show,
+            core=1.1,
+            pin=0.5,
+            pt=q,
         )
-        _paint_soft_orb(painter, q, 3.2, _CORE, 0.56 * show, core=1.1, pin=0.5)
 
 
 def paint_hub_threads(field: FilamentField, painter: QPainter, rect: QRect) -> None:
     painter.setBrush(Qt.BrushStyle.NoBrush)
+    pen = QPen()
+    pen.setWidthF(1.4)
+    col = QColor()
+    line = QLineF()
     for start, end in field.hub_threads(rect):
         prev: QPointF | None = None
         for i in range(25):
             u = i / 24
             p = field._tether_point(start, end, u)
             if prev is not None:
-                pen = QPen(_lit(_GOLD, 0.10 + 0.14 * u))
-                pen.setWidthF(1.4)
-                painter.setPen(pen)
-                painter.drawLine(prev, p)
+                _draw_segment(
+                    painter,
+                    pen,
+                    col,
+                    line,
+                    _GOLD,
+                    0.10 + 0.14 * u,
+                    prev.x(),
+                    prev.y(),
+                    p.x(),
+                    p.y(),
+                )
             prev = p
 
 
@@ -267,6 +358,10 @@ def paint_stems(field: FilamentField, painter: QPainter, rect: QRect) -> None:
 def paint_stem_lines(
     field: FilamentField, painter: QPainter, rect: QRect, show: float
 ) -> None:
+    pen = QPen()
+    pen.setWidthF(1.6)
+    col = QColor()
+    line = QLineF()
     for name, _t, _pad in FLOATS:
         if name in FREE_FLOATS:
             continue
@@ -276,21 +371,24 @@ def paint_stem_lines(
         mid = field.bead_point(name, rect)
         b = field.title_point(name, rect)
         for src, dst in ((a, mid), (mid, b)):
-            prev: QPointF | None = None
-            for i in range(6):
+            prev_x = src.x()
+            prev_y = src.y()
+            for i in range(1, 6):
                 u = i / 5
-                p = QPointF(_mix(src.x(), dst.x(), u), _mix(src.y(), dst.y(), u))
-                if prev is not None:
-                    pen = QPen(_lit(_GOLD, (0.16 + u * 0.10) * show))
-                    pen.setWidthF(1.6)
-                    painter.setPen(pen)
-                    painter.drawLine(prev, p)
-                prev = p
+                px = _mix(src.x(), dst.x(), u)
+                py = _mix(src.y(), dst.y(), u)
+                _draw_segment(
+                    painter, pen, col, line, _GOLD, (0.16 + u * 0.10) * show, prev_x, prev_y, px, py
+                )
+                prev_x, prev_y = px, py
 
 
 def paint_tethers(field: FilamentField, painter: QPainter, rect: QRect) -> None:
     """Grown, very faint current from the light into an open plate."""
     painter.setBrush(Qt.BrushStyle.NoBrush)
+    pen = QPen()
+    col = QColor()
+    line = QLineF()
     for name, tether in field._tethers.items():
         grow = float(tether["grow"])
         if grow < 0.02:
@@ -304,14 +402,14 @@ def paint_tethers(field: FilamentField, painter: QPainter, rect: QRect) -> None:
             p = field._tether_point(start, end, u)
             if prev is not None:
                 fade = (1.0 - u) * 0.22 + 0.04
-                pen = QPen(_lit(_CORE, fade * 0.55))
                 pen.setWidthF(2.2 - u * 1.1)
-                painter.setPen(pen)
-                painter.drawLine(prev, p)
-                pen = QPen(_lit(_GOLD, fade * 0.28))
+                _draw_segment(
+                    painter, pen, col, line, _CORE, fade * 0.55, prev.x(), prev.y(), p.x(), p.y()
+                )
                 pen.setWidthF(1.1)
-                painter.setPen(pen)
-                painter.drawLine(prev, p)
+                _draw_segment(
+                    painter, pen, col, line, _GOLD, fade * 0.28, prev.x(), prev.y(), p.x(), p.y()
+                )
             prev = p
         if grow > 0.2:
             painter.setPen(Qt.PenStyle.NoPen)

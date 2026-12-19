@@ -79,7 +79,6 @@ class RealitySolarController(QObject):
     texturesChanged = Signal()  # noqa: N815
     cameraFlyRequested = Signal(float, float, float)  # targetDistM, yawDeg, pitchDeg  # noqa: N815
     enterEarthRequested = Signal()  # noqa: N815
-    openHandsRequested = Signal()  # noqa: N815
     closeRequested = Signal()  # noqa: N815
 
     def __init__(self, parent: QObject | None = None) -> None:
@@ -652,10 +651,6 @@ class RealitySolarController(QObject):
     @Slot()
     def requestEnterEarth(self) -> None:
         self.enterEarthRequested.emit()
-
-    @Slot()
-    def requestHands(self) -> None:
-        self.openHandsRequested.emit()
 
     @Slot()
     def requestClose(self) -> None:

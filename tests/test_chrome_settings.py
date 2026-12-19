@@ -46,11 +46,10 @@ def test_away_rest_prefs_roundtrip(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("arelis.ui.layout_store._settings_path", lambda: ini)
     assert clamp_away_rest_min(40) == 45
     assert clamp_away_rest_min("60") == 60
-    save_ui_prefs(away_rest=True, away_rest_min=30, world_reach=1.8)
+    save_ui_prefs(away_rest=True, away_rest_min=30)
     prefs = load_ui_prefs()
     assert prefs["away_rest"] is True
     assert prefs["away_rest_min"] == 30
-    assert abs(prefs["world_reach"] - 1.8) < 1e-9
 
 
 def _settle_caption(bar, qt_app) -> None:

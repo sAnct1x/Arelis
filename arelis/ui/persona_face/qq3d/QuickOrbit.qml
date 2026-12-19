@@ -28,12 +28,17 @@ Item {
     property real dustClock: 0
     property real flow: 0
     readonly property real flowRate: 0.26
+    readonly property real idleFlowRate: 0.14
     // The packets' clock: the calm 15 s loop, and a 4 s loop while she thinks or speaks, so
     // every tile (all six crown tiles and reality) gets a packet within a few seconds of a
     // reply starting, not only the two or three whose turn falls in it.
     property real packetFlow: 0
     property real packetRate: flowRate
+    readonly property real idlePacketRate: 0.11
     readonly property real generatingRate: 1.5
+    property real interactionBoost: 0.0
+    Behavior on interactionBoost { NumberAnimation { duration: 450; easing.type: Easing.InOutSine } }
+    readonly property real wake: Math.max(0.0, Math.min(1.0, Math.max(form, words, interactionBoost)))
     // The tree stands in every state (idle, thinking, speaking); form only brightens its packets.
     readonly property real treeOn: 1
     property real ringGrow: 0
@@ -88,10 +93,12 @@ Item {
         clockErr -= fix;
         time += dt * speed * 1.7 + fix;
         dustClock += dt * (0.007 + speed * 0.016);
-        // flow runs at FLOW_RATE of real time: a 15 s packet loop and a slow wind, calm water.
-        flow = (flow + dt * flowRate) % 600.0;  // a whole number of loops, so the wrap is seamless
+        // flow runs at FLOW_RATE of real time when active, slowing down smoothly when idle.
+        const activeFlow = idleFlowRate + (flowRate - idleFlowRate) * wake;
+        flow = (flow + dt * activeFlow) % 600.0;  // a whole number of loops, so the wrap is seamless
         const gen = st.weather === "think" || st.weather === "speak";
-        packetRate = ease(packetRate, gen ? generatingRate : flowRate, dt, 0.5);
+        const calmPacket = idlePacketRate + (flowRate - idlePacketRate) * wake;
+        packetRate = ease(packetRate, gen ? generatingRate : calmPacket, dt, 0.5);
         packetFlow = (packetFlow + dt * packetRate) % 600.0;
     }
 
@@ -199,14 +206,14 @@ Item {
 
     Layer {
         objectName: "orbitPool"
-        opacity: 0.42
+        opacity: 0.18 + 0.24 * orbit.wake
         vertexShader: orbit.sh("pool.vert.qsb")
         fragmentShader: orbit.sh("pool.frag.qsb")
     }
 
     Layer {
         objectName: "orbitTreeGlow"
-        opacity: 0.55
+        opacity: 0.20 + 0.35 * orbit.wake
         mesh: GridMesh { resolution: Qt.size(24 * 64 - 1, 1) }
         vertexShader: orbit.sh("glow.vert.qsb")
         fragmentShader: orbit.sh("glow.frag.qsb")
@@ -219,7 +226,7 @@ Item {
     Layer {
         id: fibers0
         objectName: "orbitTree"
-        opacity: 0.65
+        opacity: 0.30 + 0.35 * orbit.wake
         strand: 0
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -227,7 +234,7 @@ Item {
     Layer {
         id: fibers1
         objectName: "orbitTree1"
-        opacity: 0.65
+        opacity: 0.30 + 0.35 * orbit.wake
         strand: 1
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -235,7 +242,7 @@ Item {
     Layer {
         id: fibers2
         objectName: "orbitTree2"
-        opacity: 0.65
+        opacity: 0.30 + 0.35 * orbit.wake
         strand: 2
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
@@ -243,14 +250,14 @@ Item {
     Layer {
         id: fibers3
         objectName: "orbitTree3"
-        opacity: 0.65
+        opacity: 0.30 + 0.35 * orbit.wake
         strand: 3
         mesh: GridMesh { resolution: Qt.size(49152 / 4 - 1, 1) }
         vertexShader: orbit.sh("tree.vert.qsb")
     }
     Layer {
         objectName: "orbitDust"
-        opacity: 0.02
+        opacity: 0.008 + 0.012 * orbit.wake
         mesh: GridMesh { resolution: Qt.size(4 * 1100 - 1, 1) }
         vertexShader: orbit.sh("dust.vert.qsb")
         fragmentShader: orbit.sh("dust.frag.qsb")
@@ -269,7 +276,7 @@ Item {
 
     Layer {
         objectName: "orbitFlares"
-        opacity: orbit.nodeShow
+        opacity: orbit.nodeShow * (0.52 + 0.48 * orbit.wake)
         mesh: GridMesh { resolution: Qt.size(4 * 7 - 1, 1) }
         vertexShader: orbit.sh("flare.vert.qsb")
         fragmentShader: orbit.sh("flare.frag.qsb")
@@ -277,7 +284,7 @@ Item {
 
     Layer {
         objectName: "orbitPulses"
-        opacity: orbit.nodeShow
+        opacity: orbit.nodeShow * (0.22 + 0.78 * orbit.wake)
         mesh: GridMesh { resolution: Qt.size(4 * (11 * 6 + 36 * 3) - 1, 1) }
         vertexShader: orbit.sh("pulse.vert.qsb")
         fragmentShader: orbit.sh("dust.frag.qsb")

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import sys
+import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from arelis.browser.hold import cooperative_wait
@@ -51,6 +54,24 @@ from arelis.desktop.windows import (
 )
 from arelis.paths import display_path
 
+_MEDIA_KEYS = frozenset(
+    {
+        "playpause",
+        "play_pause",
+        "media_play_pause",
+        "nexttrack",
+        "next_track",
+        "prevtrack",
+        "prev_track",
+        "volumeup",
+        "volume_up",
+        "volumedown",
+        "volume_down",
+        "volumemute",
+        "mute",
+    }
+)
+
 
 @dataclass
 class DeskResult:
@@ -87,6 +108,27 @@ class DesktopSession:
         self._hands_origin = cursor_pos()
         return None
 
+    def reset_hands(self) -> None:
+        """Snap cursor origin so prior human moves do not pause a new turn."""
+        if sys.platform != "win32":
+            self._hands_origin = None
+            return
+        try:
+            self._hands_origin = cursor_pos()
+        except Exception:
+            # Headless / cursorless session: leave cursor origin unset.
+            self._hands_origin = None
+
+    def _sync_hands_origin(self) -> None:
+        """Record cursor position after our own pointer action so _hands() does not self-trip."""
+        if sys.platform != "win32":
+            return
+        try:
+            self._hands_origin = cursor_pos()
+        except Exception:
+            # Cursor query unavailable (e.g. headless session); leave hands origin as-is.
+            return
+
     def _label_wall(self, label: str) -> DeskResult | None:
         hit = label_wall(label, window_title=foreground_title())
         if hit is None:
@@ -117,13 +159,30 @@ class DesktopSession:
             data=data,
         )
 
-    async def open(self, target: str) -> DeskResult:
+    async def _wait_for_open_window(self, target: str, prev_hwnd: int, receipt: str) -> None:
+        """Settle quickly on an already-focused window, or poll up to ~1.6s for a cold launch."""
+        if receipt.startswith("Focused ") or sys.platform != "win32" or not prev_hwnd:
+            await cooperative_wait(0.05)
+            return
+        key, _ = resolve_app(target, aliases=self.aliases)
+        for _ in range(20):
+            await cooperative_wait(0.08)
+            cur = foreground_hwnd()
+            if cur and cur != prev_hwnd:
+                return
+            hit = match_window(target) or (match_window(key) if key else None)
+            if hit is not None and hit.hwnd != prev_hwnd:
+                focus_window(hit.hwnd)
+                return
+
+    async def open(self, target: str, *, quick_snapshot: bool = True) -> DeskResult:
+        prev_hwnd = foreground_hwnd() if sys.platform == "win32" else 0
         receipt, err = open_app(target, aliases=self.aliases)
         if err:
             return DeskResult(ok=False, output=err)
         self.refs.clear()
-        await cooperative_wait(0.35)
         out = receipt or "Opened."
+        await self._wait_for_open_window(target, prev_hwnd, out)
         # Windows 11 Notepad activates any existing window on its open user
         # document tab; open a fresh blank tab so typing never overwrites it.
         if (target or "").strip().lower() in {"notepad", "notepad.exe"} and out.startswith(
@@ -136,7 +195,7 @@ class DesktopSession:
                 await cooperative_wait(0.2)
                 out = "Opened a new Notepad tab."
         res = DeskResult(ok=True, output=out, data={"target": target})
-        return self._with_quick_snapshot(res)
+        return self._with_quick_snapshot(res) if quick_snapshot else res
 
     async def windows(self) -> DeskResult:
         rows = list_windows()
@@ -146,7 +205,7 @@ class DesktopSession:
             data={"count": len(rows)},
         )
 
-    async def focus(self, target: str) -> DeskResult:
+    async def focus(self, target: str, *, quick_snapshot: bool = True) -> DeskResult:
         key, _ = resolve_app(target, aliases=self.aliases)
         hit = match_window(target) or match_window(key or "")
         if hit is None:
@@ -155,9 +214,11 @@ class DesktopSession:
             return DeskResult(ok=False, output=f"Could not focus {hit.title!r}.")
         self.refs.clear()
         res = DeskResult(ok=True, output=f"Focused {hit.title}.", data={"title": hit.title})
-        return self._with_quick_snapshot(res)
+        return self._with_quick_snapshot(res) if quick_snapshot else res
 
-    async def arrange(self, layout: str, *, target: str = "") -> DeskResult:
+    async def arrange(
+        self, layout: str, *, target: str = "", quick_snapshot: bool = True
+    ) -> DeskResult:
         mode = (layout or "").strip().lower().replace("-", "_")
         hwnd = 0
         title = ""
@@ -193,7 +254,7 @@ class DesktopSession:
             output=f"{past}{shown}.",
             data={"title": title, "layout": mode},
         )
-        if mode == "minimize":
+        if mode == "minimize" or not quick_snapshot:
             return res
         return self._with_quick_snapshot(res)
 
@@ -236,6 +297,7 @@ class DesktopSession:
         into: str = "",
         ref: str = "",
         clear: bool = False,
+        quick_snapshot: bool = True,
     ) -> DeskResult:
         hands = self._hands()
         if hands is not None:
@@ -269,6 +331,7 @@ class DesktopSession:
             if wall is not None:
                 return wall
             await click_xy(target.x, target.y)
+            self._sync_hands_origin()
             should_select_all = clear or (
                 bool(target.value)
                 and target.role in {"edit", "combo"}
@@ -292,15 +355,19 @@ class DesktopSession:
             output="Typed and submitted." if submit_after else "Typed.",
             data={"label": into or ref, "submitted": submit_after},
         )
-        if submit_after:
+        if submit_after and quick_snapshot:
             self.refs.clear()
             return self._with_quick_snapshot(res)
+        if submit_after:
+            self.refs.clear()
         return res
 
     async def press(self, key: str) -> DeskResult:
-        hands = self._hands()
-        if hands is not None:
-            return hands
+        normalized = (key or "").strip().lower().replace("-", "_")
+        if normalized not in _MEDIA_KEYS:
+            hands = self._hands()
+            if hands is not None:
+                return hands
         wall = self._label_wall(key)
         if wall is not None:
             return wall
@@ -392,6 +459,7 @@ class DesktopSession:
         to_x: float | None = None,
         to_y: float | None = None,
         pixel_ok: bool = False,
+        quick_snapshot: bool = True,
     ) -> DeskResult:
         hands = self._hands()
         if hands is not None:
@@ -402,6 +470,7 @@ class DesktopSession:
 
                 return DeskResult(ok=False, output=xy_refused(), data={"code": "PIXEL_GATE"})
             await drag_xy(x, y, to_x, to_y)
+            self._sync_hands_origin()
             return DeskResult(ok=True, output="Dragged.")
         if not self.refs:
             snapped = await self.snapshot()
@@ -433,9 +502,10 @@ class DesktopSession:
         if wall is not None:
             return wall
         await drag_xy(x1, y1, x2, y2)
+        self._sync_hands_origin()
         self.refs.clear()
         res = DeskResult(ok=True, output=f"Dragged {label}.", data={"label": label})
-        return self._with_quick_snapshot(res)
+        return self._with_quick_snapshot(res) if quick_snapshot else res
 
     async def click(
         self,
@@ -447,6 +517,7 @@ class DesktopSession:
         y: float | None = None,
         pixel_ok: bool = False,
         verb: str = "click",
+        quick_snapshot: bool = True,
     ) -> DeskResult:
         hands = self._hands()
         if hands is not None:
@@ -472,6 +543,7 @@ class DesktopSession:
                 if wall is not None:
                     return wall
             await pointer_fn(x, y)
+            self._sync_hands_origin()
             return DeskResult(ok=True, output=f"{past_verb}.", data={"label": label})
         if not self.refs:
             snapped = await self.snapshot()
@@ -483,6 +555,21 @@ class DesktopSession:
             if snapped.ok:
                 hit = find_ref(self.refs, ref=ref, text=text, nth=nth)
         if hit is None:
+            ocr_hit = await self._ocr_click_fallback(text, nth=nth)
+            if ocr_hit is not None:
+                sx, sy, matched_label = ocr_hit
+                if verb != "hover":
+                    wall = self._label_wall(matched_label) or self._label_wall(text)
+                    if wall is not None:
+                        return wall
+                await pointer_fn(sx, sy)
+                self._sync_hands_origin()
+                self.refs.clear()
+                return DeskResult(
+                    ok=True,
+                    output=f"{past_verb} {matched_label!r} (OCR).",
+                    data={"label": matched_label, "via": "ocr"},
+                )
             from arelis.browser.hold import set_paused
 
             set_paused(True)
@@ -505,13 +592,43 @@ class DesktopSession:
                     data={"code": "SECRET_FIELD", "wall": "password"},
                 )
         await pointer_fn(hit.x, hit.y)
+        self._sync_hands_origin()
         res = DeskResult(
             ok=True, output=f"{past_verb} {hit.name}.", data={"label": hit.name}
         )
         if verb != "hover":
             self.refs.clear()
-            return self._with_quick_snapshot(res)
+            if quick_snapshot:
+                return self._with_quick_snapshot(res)
         return res
+
+    async def _ocr_click_fallback(
+        self, text: str, *, nth: int = 0
+    ) -> tuple[float, float, str] | None:
+        """Grab the foreground window on the caller thread, then OCR off-thread."""
+        query = (text or "").strip()
+        if not query or sys.platform != "win32":
+            return None
+        from arelis.desktop.ocr_click import find_text_in_image, window_rect
+        from arelis.tools.ocr import tesseract_available
+
+        if not tesseract_available():
+            return None
+        hwnd = foreground_hwnd()
+        rect = window_rect(hwnd)
+        if rect is None:
+            return None
+        handle = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+        tmp = Path(handle.name)
+        handle.close()
+        try:
+            grab_window(hwnd, dest=tmp)
+            return await asyncio.to_thread(find_text_in_image, tmp, rect, query, nth=nth)
+        except Exception:
+            # Window grab / OCR fallback is best-effort; fall through to stuck wall.
+            return None
+        finally:
+            tmp.unlink(missing_ok=True)
 
     async def scroll(self, direction: str = "down", *, amount: int = 3) -> DeskResult:
         hands = self._hands()

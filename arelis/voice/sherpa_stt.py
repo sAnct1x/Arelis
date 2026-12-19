@@ -130,6 +130,8 @@ def sherpa_files_present(
 
 
 _HOTWORDS = (
+    "hey arelis",
+    "arelis",
     "twitter",
     "youtube",
     "gmail",
@@ -137,19 +139,83 @@ _HOTWORDS = (
     "reddit",
     "google",
     "browser",
-    "arelis",
     "x.com",
     "x dot com",
     "dot com",
 )
 
 
-def _hotwords_file(model_dir: Path) -> Path | None:
-    """Small bias list. Sites and her name, not a jargon dump Whisper would echo."""
+def _load_token_vocab(tokens_path: Path) -> set[str]:
+    vocab: set[str] = set()
+    try:
+        for line in tokens_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.split()
+            if parts and parts[0] not in {"<blk>", "<sos/eos>", "<unk>"}:
+                vocab.add(parts[0])
+    except OSError:
+        return set()
+    return vocab
+
+
+def _tokenize_word_bpe(word: str, vocab: set[str]) -> list[str] | None:
+    """Encode *word* without embedded SentencePiece markers for sherpa EncodeBase."""
+    plain_vocab = {tok for tok in vocab if "\u2581" not in tok}
+    has_sp_space = "\u2581" in vocab
+    for variant in (word, word.lower(), word.title(), word.upper()):
+        pieces: list[str] = ["\u2581"] if has_sp_space else []
+        pos = 0
+        ok = True
+        while pos < len(variant):
+            hit = ""
+            for end in range(len(variant), pos, -1):
+                sub = variant[pos:end]
+                if sub in plain_vocab:
+                    hit = sub
+                    break
+            if not hit:
+                ok = False
+                break
+            pieces.append(hit)
+            pos += len(hit)
+        if ok and len(pieces) > (1 if has_sp_space else 0):
+            return pieces
+    return None
+
+
+def _encode_hotword_tokens(phrase: str, vocab: set[str]) -> str | None:
+    if not vocab:
+        return phrase
+    words = [w for w in (phrase or "").strip().split() if w]
+    if not words:
+        return None
+    all_pieces: list[str] = []
+    for word in words:
+        pieces = _tokenize_word_bpe(word, vocab)
+        if not pieces:
+            return None
+        all_pieces.extend(pieces)
+    return " ".join(all_pieces)
+
+
+def _hotwords_file(model_dir: Path, tokens_path: Path | None = None) -> Path | None:
+    """Small BPE-encoded bias list so Zipformer encodes her name cleanly without dropped words."""
     try:
         model_dir.mkdir(parents=True, exist_ok=True)
-        path = model_dir / "hotwords.txt"
-        path.write_text("\n".join(_HOTWORDS) + "\n", encoding="utf-8")
+        vocab = _load_token_vocab(tokens_path) if tokens_path is not None else set()
+        encoded: list[str] = []
+        for hw in _HOTWORDS:
+            line = _encode_hotword_tokens(hw, vocab) if vocab else hw
+            if line and line not in encoded:
+                encoded.append(line)
+        if not encoded:
+            return None
+        name = (
+            f"{tokens_path.parent.name}-hotwords.txt"
+            if tokens_path is not None
+            else "hotwords.txt"
+        )
+        path = model_dir / name
+        path.write_text("\n".join(encoded) + "\n", encoding="utf-8")
         return path
     except OSError:
         return None
@@ -177,7 +243,11 @@ def _build_recognizer(
     if _KROKO_PACK in pack:
         base["model_type"] = "zipformer2"
     # English site names are not tokens in the bilingual pack. Skip them.
-    hot = None if _ZH_PACK in pack else _hotwords_file(Path(files["encoder"]).parent.parent)
+    hot = (
+        None
+        if _ZH_PACK in pack
+        else _hotwords_file(Path(files["encoder"]).parent.parent, tokens_path=files["tokens"])
+    )
     attempts: list[dict[str, Any]] = []
     beam = {
         **base,

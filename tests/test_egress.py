@@ -65,7 +65,6 @@ ALLOWED: dict[str, str] = {
         "Q8 picture file for the 35B, once, beside the model weights; "
         "chat GGUF on first-run setup, once, into the models folder"
     ),
-    "storage.googleapis.com": "MediaPipe hand_landmarker.task, once, when physics-room tracking starts; KYTC WZDx public bucket when earth action=live",
     # Whether a newer Arelis has been published. One unauthenticated GET a day, from an
     # installed copy only, carrying nothing but a User-Agent naming the version -- which is
     # unavoidable in an update check, since asking "is there something newer than this"

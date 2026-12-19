@@ -331,13 +331,12 @@ def _moon_geocentric(day: float) -> tuple[float, float, float]:
 
 def _ecliptic_to_equatorial(lon: float, lat: float, day: float) -> tuple[float, float]:
     eps = _obliquity(day)
-    ra = math.degrees(math.atan2(_sind(lon) * _cosd(eps) - _tand(lat) * _sind(eps), _cosd(lon)))
-    dec = math.degrees(math.asin(_sind(lat) * _cosd(eps) + _cosd(lat) * _sind(eps) * _sind(lon)))
+    sin_l, cos_l = _sind(lon), _cosd(lon)
+    sin_b, cos_b = _sind(lat), _cosd(lat)
+    sin_e, cos_e = _sind(eps), _cosd(eps)
+    ra = math.degrees(math.atan2(sin_l * cos_e * cos_b - sin_b * sin_e, cos_l * cos_b))
+    dec = math.degrees(math.asin(max(-1.0, min(1.0, sin_b * cos_e + cos_b * sin_e * sin_l))))
     return _wrap360(ra), dec
-
-
-def _tand(deg: float) -> float:
-    return math.tan(math.radians(deg))
 
 
 def _precess(ra_deg: float, dec_deg: float, jd: float) -> tuple[float, float]:
@@ -432,8 +431,8 @@ def _alt_az(lat_deg: float, ha_deg: float, dec_deg: float) -> tuple[float, float
     alt = math.degrees(math.asin(sin_alt))
     az = math.degrees(
         math.atan2(
-            math.sin(ha),
-            math.cos(ha) * math.sin(lat) - math.tan(dec) * math.cos(lat),
+            math.cos(dec) * math.sin(ha),
+            math.cos(ha) * math.cos(dec) * math.sin(lat) - math.sin(dec) * math.cos(lat),
         )
     )
     return alt, (az + 180.0) % 360.0

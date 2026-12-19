@@ -333,6 +333,17 @@ class OrchestratorTurns:
         source = str(event.payload.get("source") or "chat")
         language = str(event.payload.get("language") or "")
         phone_speak = source == "mobile" and bool(event.payload.get("speak"))
+        # Clear any stale cross-turn pause or user-mouse trip before starting a new turn.
+        self._pause = False
+        set_paused(False)
+        desk = self.tools.get("desktop")
+        if desk is not None and hasattr(desk, "reset_hands"):
+            desk.reset_hands()
+        if text and not attachments and source == "voice":
+            from arelis.core.voice_reflex import try_voice_reflex
+
+            if await try_voice_reflex(self, text, source=source):
+                return
         await self._run_turn(
             turn_text,
             role,

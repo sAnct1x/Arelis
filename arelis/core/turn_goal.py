@@ -13,7 +13,6 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from arelis.browser.walls import login_redirected_signed_in
 from arelis.core.email_complete import looks_like_compose_email
 from arelis.core.evidence import looks_like_bot_wall
 from arelis.core.intent_catalog import exactness_match
@@ -259,7 +258,12 @@ def browser_errand_done(
         return BrowserErrand(LOGIN_READY, LOGIN_READY_REPLY)
     if kind in {"captcha", "hands", "stuck", "pay"}:
         return BrowserErrand(DRIVE)
-    bounced = signed_in or login_redirected_signed_in(requested_url, landed_url)
+    if not signed_in:
+        from arelis.browser.walls import login_redirected_signed_in
+
+        bounced = login_redirected_signed_in(requested_url, landed_url)
+    else:
+        bounced = True
     if bounced:
         return BrowserErrand(
             SIGNED_IN, browser_open_done_reply(text, signed_in=True)

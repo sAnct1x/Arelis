@@ -15,8 +15,8 @@ import threading
 import weakref
 from typing import Any
 
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer, QUrl, Signal, Slot
-from PySide6.QtGui import QColor, QKeySequence, QPainter, QShortcut
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRectF, Qt, QTimer, QUrl, Signal, Slot
+from PySide6.QtGui import QColor, QFont, QKeySequence, QPainter, QPen, QRadialGradient, QShortcut
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -65,14 +65,15 @@ _POLL_TRIES = 24
 
 
 class SentinelMote(QWidget):
-    """Idle mote below the orbit. Click opens the Sentinels window."""
+    """Filament astrolabe orb in the bottom-left corner. Click opens the Sentinels window."""
 
     def __init__(self, owner: QWidget) -> None:
         super().__init__(owner)
         self.setObjectName("SentinelMote")
-        self.setFixedSize(22, 22)
+        self.setFixedSize(76, 64)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Sentinels")
+        self._hovered = False
         self._owner = owner
         owner.installEventFilter(self)
         self.show()
@@ -83,9 +84,27 @@ class SentinelMote(QWidget):
         if self._owner is None:
             return
         x, y = mote_pos(self._owner.width(), self._owner.height())
-        self.move(QPoint(max(0, x - 11), max(0, y - 11)))
+        self.move(QPoint(max(0, x - self.width() // 2), max(0, y - self.height() // 2)))
 
-    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+    def enterEvent(self, event: Any) -> None:
+        self._hovered = True
+        self.update()
+        if self._owner is not None:
+            from arelis.ui.sanctuary_presence import on_node_hovered
+
+            on_node_hovered(self._owner, "sentinels")
+        super().enterEvent(event)
+
+    def leaveEvent(self, event: Any) -> None:
+        self._hovered = False
+        self.update()
+        if self._owner is not None:
+            from arelis.ui.sanctuary_presence import on_node_hovered
+
+            on_node_hovered(self._owner, "")
+        super().leaveEvent(event)
+
+    def eventFilter(self, watched: QObject, event: Any) -> bool:
         if watched is self._owner and event.type() in (
             QEvent.Type.Resize,
             QEvent.Type.Move,
@@ -96,19 +115,71 @@ class SentinelMote(QWidget):
 
     def mouseReleaseEvent(self, event: Any) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
+            from arelis.ui.sanctuary_presence import (
+                react_to_panel_closed,
+                react_to_user_open,
+            )
+
+            win = getattr(self._owner, "sentinel_window", None)
+            was_open = win is not None and isValid(win) and win.isVisible()
             open_sentinel_window(self._owner)
+            if not was_open:
+                react_to_user_open(self._owner, "sentinels")
+            else:
+                react_to_panel_closed(self._owner, "sentinels")
         super().mouseReleaseEvent(event)
 
     def paintEvent(self, event: Any) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        cx, cy = self.width() * 0.5, 25.0
+        hover = 1.0 if self._hovered else 0.0
+
+        # Soft cosmic violet/cyan halo
+        r_halo = 22.0 + 2.0 * hover
+        halo = QRadialGradient(cx, cy, r_halo)
+        halo.setColorAt(0.0, QColor(200, 185, 255, int(110 + 55 * hover)))
+        halo.setColorAt(0.38, QColor(145, 112, 255, int(68 + 38 * hover)))
+        halo.setColorAt(0.72, QColor(92, 225, 235, int(24 + 20 * hover)))
+        halo.setColorAt(1.0, QColor(18, 12, 36, 0))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#a78bfa"))
-        painter.setOpacity(0.35)
-        painter.drawEllipse(1, 1, 20, 20)
-        painter.setOpacity(0.8)
-        painter.setBrush(QColor("#e2d6ff"))
-        painter.drawEllipse(6, 6, 10, 10)
+        painter.setBrush(halo)
+        painter.drawEllipse(QPointF(cx, cy), r_halo, r_halo)
+
+        # Outer astrolabe ring + cardinal ticks
+        outer_pen = QPen(QColor(178, 152, 255, int(115 + 75 * hover)), 1.0)
+        painter.setPen(outer_pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        r_out = 15.5
+        painter.drawEllipse(QPointF(cx, cy), r_out, r_out)
+        for dx, dy in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+            painter.drawLine(
+                QPointF(cx + (r_out - 2.5) * dx, cy + (r_out - 2.5) * dy),
+                QPointF(cx + (r_out + 1.5) * dx, cy + (r_out + 1.5) * dy),
+            )
+
+        # Inner luminous cyan-lilac ring
+        inner_pen = QPen(QColor(110, 230, 240, int(130 + 70 * hover)), 1.0)
+        painter.setPen(inner_pen)
+        painter.drawEllipse(QPointF(cx, cy), 8.2, 8.2)
+
+        # Starlight core
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(244, 238, 255, int(220 + 35 * hover)))
+        painter.drawEllipse(QPointF(cx, cy), 3.0 + 0.4 * hover, 3.0 + 0.4 * hover)
+
+        # Readable bottom-left caption matching Reality
+        font = QFont(self.font())
+        font.setPixelSize(12)
+        font.setWeight(QFont.Weight.Medium)
+        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0.8)
+        painter.setFont(font)
+        painter.setPen(QColor(232, 224, 255, int(198 + 52 * hover)))
+        painter.drawText(
+            QRectF(0.0, 46.0, float(self.width()), 16.0),
+            int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter),
+            "sentinels",
+        )
 
 
 class _IoRelay(QObject):
@@ -454,6 +525,9 @@ class SentinelWindow(QWidget, _SentinelSceneMixin, _SentinelHudMixin):
         if self.presence.open:
             self._restore_presence("close")
         restore_chat_after_overseer(self._owner)
+        from arelis.ui.sanctuary_presence import sync_sanctuary_stance
+
+        sync_sanctuary_stance(self._owner)
         super().closeEvent(event)
 
     def hideEvent(self, event: Any) -> None:

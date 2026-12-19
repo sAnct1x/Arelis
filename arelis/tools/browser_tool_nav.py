@@ -85,6 +85,7 @@ async def open_or_navigate(
     private: bool,
     already_ensured: bool = False,
     prefix: str = "",
+    want_snapshot: bool = False,
 ) -> ToolResult:
     """CDP open/navigate (used after relaunch, or for action=navigate)."""
     mod = sys.modules.get("arelis.tools.browser_tool")
@@ -175,9 +176,12 @@ async def open_or_navigate(
             parts.append(note)
     parts.append(result.output)
     # open = show the page. A full snapshot is a phone book of footer
-    # links; the 7B then recites it. Snapshot on navigate (click prep).
-    if action != "open":
-        snap = await tool.session.snapshot()
+    # links; the 7B then recites it. Snapshot on navigate (click prep), or
+    # compact snapshot when the caller opted in via snapshot=True.
+    if action != "open" or want_snapshot:
+        snap = await tool.session.snapshot(
+            max_chars=1600 if action == "open" else None
+        )
         if snap.ok:
             parts.append(snap.output)
         data = dict(result.data)
@@ -573,7 +577,11 @@ async def run_nav_action(
     if action == "open":
         target = str(kwargs.get("url") or kwargs.get("target") or "").strip()
         return await tool._open_or_navigate(
-            "open", target, browser=browser, private=private
+            "open",
+            target,
+            browser=browser,
+            private=private,
+            want_snapshot=bool(kwargs.get("snapshot")),
         )
 
     if action == "navigate":

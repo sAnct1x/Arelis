@@ -21,11 +21,13 @@ from dataclasses import dataclass
 # Includes the double-r "Arrelis" it actually writes. Excludes cousins that
 # match ordinary speech ("or Ellis", "air Elise").
 _NAME = (
-    r"(?:airelyse|airelease|aurelyse|aurelis|aurelus|arellis|"
+    r"(?:airelyse|airelease|aurelius|aurelyse|aurelis|aurelus|arellis|"
     r"arelyse|areliss|arelis|arelus|arilis|arillis|"
     r"arrellis|arreliss|arrelus|arrelis|"
-    r"arrelas|arella|rellis|relics|relus|relis|arlus|"
-    r"erelis|erelus)"
+    r"arrelas|arrelies|arellies|arella|rellis|relics|relus|relis|arlus|"
+    r"uhrellis|uhrelliss|urellis|urelliss|urelis|urelus|"
+    r"orellis|orelliss|orelis|orelus|erelies|erellis|erelliss|"
+    r"ahrelis|ahrellis|ahrelliss|arellus|arrellus|erelis|erelus)"
 )
 
 # Junk Whisper often sticks before the greeting on noisy/long clips.
@@ -65,14 +67,81 @@ _WAKE_ANYWHERE = re.compile(
 
 # Soft hint that Whisper heard the compound phrase but match_wake still failed.
 _NAME_HINT = re.compile(
-    r"(?i)\b(?:hey|hay|pay|hair|hier|hayer|haigha|heiga|here)\s+"
-    r"(?:(?:a|are)\s+)?(?:airelyse|airelease|aurelis|aurelyse|aurelus|"
-    r"arellis|arelyse|areliss|arelis|arelus|arilis|arillis|arrellis|arrelus|arrelis|"
-    r"arrelas|arella|rellis|relics|relus|relis|arlus|erelis|erelus)\b"
+    rf"(?i)\b(?:hey|hay|pay|hair|hier|hayer|haigha|heiga|here)\s+"
+    rf"(?:(?:a|are)\s+)?{_NAME}\b"
     r"|\bher\s+(?:relus|relics|relis|arlus)\b"
-    r"|\b(?:haigaretllus|hierrallelus|hierrallus|hierarlus|"
-    r"hayorellus|hayorlus|hiarlus|pyrallus|harlus)\b"
+    rf"|\b{_FUSED}\b"
 )
+
+_PHONETIC_STOP_WORDS = frozenset(
+    {
+        "release",
+        "released",
+        "releases",
+        "really",
+        "realize",
+        "realise",
+        "rely",
+        "relies",
+        "relied",
+        "relic",
+        "rules",
+        "roles",
+        "rails",
+        "ruling",
+        "rally",
+        "rallies",
+        "early",
+        "earlier",
+        "earliest",
+        "orleans",
+        "ireland",
+        "airline",
+        "airlines",
+        "real",
+    }
+)
+_VOWEL_OR_H = frozenset("aeiouywh")
+
+
+def _looks_like_arelis_token(word: str) -> bool:
+    """Conservative phonetic fallback for one greeting-addressed token."""
+    low = (word or "").strip().lower()
+    if len(low) < 5 or len(low) > 11 or not low.isalpha():
+        return False
+    if low in _PHONETIC_STOP_WORDS:
+        return False
+    if not (low[0] in "aeiou" or low.startswith("re")):
+        return False
+    skel = "".join(ch for ch in low if ch not in _VOWEL_OR_H)
+    return bool(re.fullmatch(r"r+l+[sz]+", skel))
+
+
+_GREETING_PAIR_RE = re.compile(
+    rf"(?i)^\s*(?:{_FILLER}){{0,6}}(?P<greet>{_GREETING_START})(?:{_ARTICLE})?(?P<tok>[A-Za-z]+)\b[\s,.\?!;:]*"
+)
+_GREETING_PAIR_ANYWHERE_RE = re.compile(
+    rf"(?i)\b(?P<greet>{_GREETING})(?:{_ARTICLE})?(?P<tok>[A-Za-z]+)\b[\s,.\?!;:]*"
+)
+
+_ADDRESSED_ARELIS_RE = re.compile(
+    rf"(?i)\b(?P<prefix>hey|hay|hi|hello|goodbye|bye|thanks|thank\s+you|ok|okay)\b"
+    rf"(?P<sep>\s*,?\s*)(?:(?:a|are)\s+)?{_NAME}\b"
+)
+_UNAMBIGUOUS_ARELIS_RE = re.compile(
+    r"(?i)\b(?:airelyse|airelease|arelyse|arrelis|arreliss|arrelas|arellis|arrellis|"
+    r"uhrellis|uhrelliss|urellis|urelliss|orellis|orelliss|erelies|erellis|erelliss|"
+    r"arrelies|arellies|ahrelis|ahrellis|ahrelliss|arellus|arrellus)\b"
+)
+
+
+def normalize_arelis_mentions(text: str) -> str:
+    """Snap clear STT misspellings of Arelis (e.g. 'Hey Aurelius') to 'Arelis'."""
+    raw = text or ""
+    if not raw:
+        return ""
+    raw = _ADDRESSED_ARELIS_RE.sub(lambda m: f"{m.group('prefix')}{m.group('sep')}Arelis", raw)
+    return _UNAMBIGUOUS_ARELIS_RE.sub("Arelis", raw)
 
 # "Her relus" — "her" is too common to be a greeting, but this pair is the
 # doorbell as Sherpa writes it. Start of clip only.
@@ -101,6 +170,9 @@ def _leading_wake(rest: str):
         hit = pattern.match(rest)
         if hit is not None:
             return hit
+    pair = _GREETING_PAIR_RE.match(rest)
+    if pair is not None and _looks_like_arelis_token(pair.group("tok")):
+        return pair
     return re.match(
         rf"^\s*{_GREETING_START}{_ARTICLE}{_NAME}\b[\s,.\?!;:]*",
         rest,
@@ -141,6 +213,9 @@ def match_wake(text: str) -> str | None:
 
     match = _WAKE_ANYWHERE.search(raw)
     if match is None:
+        for pair in _GREETING_PAIR_ANYWHERE_RE.finditer(raw):
+            if _looks_like_arelis_token(pair.group("tok")):
+                return _peel_leading_wakes(raw[pair.end() :].strip())
         return None
     return _peel_leading_wakes(raw[match.end() :].strip())
 

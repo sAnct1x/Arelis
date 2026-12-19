@@ -66,6 +66,7 @@ def _periodic_hann_window(window_length: int) -> np.ndarray:
 
 
 _HANN_WINDOW = _periodic_hann_window(_N_FFT)
+_HANN_WINDOW_F32 = _HANN_WINDOW.astype(np.float32)
 _MEL_FILTERS = _build_mel_filterbank(
     num_frequency_bins=_N_FFT // 2 + 1,
     num_mel_filters=_N_MELS,
@@ -73,6 +74,7 @@ _MEL_FILTERS = _build_mel_filterbank(
     max_frequency=_SAMPLING_RATE / 2.0,
     sampling_rate=_SAMPLING_RATE,
 )
+_MEL_FILTERS_T_F32 = np.ascontiguousarray(_MEL_FILTERS.T, dtype=np.float32)
 
 
 def _power_spectrogram(
@@ -82,11 +84,11 @@ def _power_spectrogram(
     hop_length: int,
 ) -> np.ndarray:
     pad = frame_length // 2
-    padded = np.pad(waveform.astype(np.float64), (pad, pad), mode="reflect")
-    win = window.astype(np.float64)
+    padded = np.pad(np.asarray(waveform, dtype=np.float32), (pad, pad), mode="reflect")
+    win = window.astype(np.float32, copy=False)
     windows = sliding_window_view(padded, frame_length)[::hop_length]
     spec = np.fft.rfft(windows * win, axis=-1)
-    return (np.abs(spec) ** 2).T
+    return (spec.real * spec.real + spec.imag * spec.imag).astype(np.float32, copy=False).T
 
 
 def compute_whisper_log_mel_features(
@@ -106,12 +108,10 @@ def compute_whisper_log_mel_features(
         x = x[:n_samples]
 
     if do_normalize:
-        x = (x - x.mean()) / np.sqrt(x.var() + _NORM_VARIANCE_EPS)
+        x = (x - x.mean()) / np.sqrt(x.var() + np.float32(_NORM_VARIANCE_EPS))
 
-    magnitudes = _power_spectrogram(x, _HANN_WINDOW, _N_FFT, _HOP_LENGTH)
-    mel_spec = np.maximum(_MEL_FLOOR, _MEL_FILTERS.T @ magnitudes)
-    log_spec = np.log10(mel_spec)
-    log_spec = log_spec[:, :-1]
-    log_spec = np.maximum(log_spec, log_spec.max() - 8.0)
-    log_spec = (log_spec + 4.0) / 4.0
-    return log_spec.astype(np.float32)
+    magnitudes = _power_spectrogram(x, _HANN_WINDOW_F32, _N_FFT, _HOP_LENGTH)
+    mel_spec = np.maximum(np.float32(_MEL_FLOOR), _MEL_FILTERS_T_F32 @ magnitudes)
+    log_spec = np.log10(mel_spec)[:, :-1]
+    log_spec = np.maximum(log_spec, log_spec.max() - np.float32(8.0))
+    return (log_spec + np.float32(4.0)) * np.float32(0.25)

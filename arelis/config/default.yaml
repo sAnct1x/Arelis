@@ -87,6 +87,8 @@ memory:
 
 agent:
   max_rounds: 8            # model/tool steps before Arelis is forced to answer
+  drive_max_rounds: 16     # multi-step desktop/browser drives need more than 8 rounds
+  voice_reflex: true       # instant local dispatch for unambiguous voice desktop/media commands
   tool_output_chars: 14000 # per tool result; keep below num_ctx (see above)
   confirm_writes: true     # file write/edit needs approval in the UI
   # Asked about every single send, and never covered by "rest of this ask".

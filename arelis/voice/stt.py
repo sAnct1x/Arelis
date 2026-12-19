@@ -132,7 +132,9 @@ def scrub_transcript(text: str) -> str:
         lead = (stop.group("lead") or "").strip()
         if len(lead) >= 24 and re.match(r"(?i)^i(?:'m| am) going to\b", lead):
             return (stop.group("stop") or "stop").strip()
-    return repair_stt_math_words(repair_stt_mail_words(raw))
+    from arelis.voice.wake import normalize_arelis_mentions
+
+    return normalize_arelis_mentions(repair_stt_math_words(repair_stt_mail_words(raw)))
 
 
 _IN_BOX = re.compile(r"(?i)\bin\s+box\b")

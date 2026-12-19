@@ -33,6 +33,7 @@ STAGES = (
     "pool.frag",
 )
 FLUID_STAGES = ("fluid_display.frag", "fluid_wrap.frag")
+TENDRIL_STAGES = ("tendril.vert", "tendril_line.frag", "tendril_bloom.frag")
 TARGETS = ["--glsl", "100es,120,150", "--hlsl", "50", "--msl", "12"]
 
 
@@ -46,21 +47,21 @@ def qsb_tool() -> str:
 def main() -> int:
     common = (ORBIT / "common.glsl").read_text(encoding="utf-8")
     fluid_common = (ORBIT / "common_fluid.glsl").read_text(encoding="utf-8")
+    tendril_common = (ORBIT / "common_tendril.glsl").read_text(encoding="utf-8")
     with tempfile.TemporaryDirectory() as tmp:
-        for name in STAGES:
-            src = Path(tmp) / name
-            body = (ORBIT / name).read_text(encoding="utf-8")
-            src.write_text("#version 440\n" + common + "\n" + body)
-            out = ORBIT / f"{name}.qsb"
-            subprocess.run([qsb_tool(), *TARGETS, "-o", str(out), str(src)], check=True)
-            print(f"{out.name}: {out.stat().st_size} bytes")
-        for name in FLUID_STAGES:
-            src = Path(tmp) / name
-            body = (ORBIT / name).read_text(encoding="utf-8")
-            src.write_text("#version 440\n" + fluid_common + "\n" + body)
-            out = ORBIT / f"{name}.qsb"
-            subprocess.run([qsb_tool(), *TARGETS, "-o", str(out), str(src)], check=True)
-            print(f"{out.name}: {out.stat().st_size} bytes")
+        groups = (
+            (STAGES, common),
+            (FLUID_STAGES, fluid_common),
+            (TENDRIL_STAGES, tendril_common),
+        )
+        for names, header in groups:
+            for name in names:
+                src = Path(tmp) / name
+                body = (ORBIT / name).read_text(encoding="utf-8")
+                src.write_text("#version 440\n" + header + "\n" + body)
+                out = ORBIT / f"{name}.qsb"
+                subprocess.run([qsb_tool(), *TARGETS, "-o", str(out), str(src)], check=True)
+                print(f"{out.name}: {out.stat().st_size} bytes")
     return 0
 
 

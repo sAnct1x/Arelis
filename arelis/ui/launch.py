@@ -330,6 +330,8 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     window.orchestrator = orchestrator
     presence_cfg = config.get("presence") or {}
     wire_presence(window, bus, loop, config, presence_cfg)
+    if splash is not None:
+        splash.pump()
 
     window.setup_tray(app)
     if splash is not None:
@@ -340,6 +342,7 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
 
     apply_language(window, session_code(config))
     if splash is not None:
+        splash.pump()
         from arelis.ui.startup_gate import hold_until_ready
 
         splash.pump()

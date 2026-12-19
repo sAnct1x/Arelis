@@ -520,6 +520,14 @@ class FilamentField:
             return self.crown_point(name, rect)
         return self._point(found[0], 2.0, rect)
 
+    def _resting_crown_point(self, name: str, rect: QRect) -> QPointF:
+        """Static crown node coordinate without slow breathing drift, keeping label text steady."""
+        j = next(i for i, (key, _t, _p) in enumerate(FLOATS) if key == name)
+        cx, cy, rx, ry = self.ellipse(rect)
+        ang = math.radians(CROWN_DEG[j])
+        rad = 0.9
+        return QPointF(cx + math.cos(ang) * rx * rad, cy + math.sin(ang) * ry * rad)
+
     def crown_point(self, name: str, rect: QRect) -> QPointF:
         """A tile's light on the tree's crown: a fixed point of the ring, drifting a few px.
 
@@ -597,8 +605,8 @@ class FilamentField:
     def _float_points(self, name: str, rect: QRect) -> tuple[QPointF, QPointF]:
         """(bead_point, title_point) for one float, with the anchor and ring worked out once."""
         if name in FREE_FLOATS:
-            p = self._free_bead(rect)
-            return p, QPointF(p.x(), p.y() - _REALITY_TITLE_LIFT)
+            c = self.reality_center(rect)
+            return self._free_bead(rect), QPointF(c.x(), c.y() - _REALITY_TITLE_LIFT)
         found = self.spec(name)
         cx, cy, _rx, _ry = self.ellipse(rect)
         if found is None:
@@ -608,19 +616,25 @@ class FilamentField:
         length = math.hypot(dx, dy) or 1.0
         ux, uy = dx / length, dy / length
         bead_pad, title_pad = float(found[1]) * 0.62, float(found[1]) + 18.0
+        tp = self._resting_crown_point(name, rect) if self.crown else p
+        tdx, tdy = tp.x() - cx, tp.y() - cy
+        tlen = math.hypot(tdx, tdy) or 1.0
+        tux, tuy = tdx / tlen, tdy / tlen
         return (
             QPointF(p.x() + ux * bead_pad, p.y() + uy * bead_pad),
-            QPointF(p.x() + ux * title_pad, p.y() + uy * title_pad),
+            QPointF(tp.x() + tux * title_pad, tp.y() + tuy * title_pad),
         )
 
     def title_point(self, name: str, rect: QRect) -> QPointF:
         if name in FREE_FLOATS:
-            p = self._free_bead(rect)
-            return QPointF(p.x(), p.y() - _REALITY_TITLE_LIFT)
+            c = self.reality_center(rect)
+            return QPointF(c.x(), c.y() - _REALITY_TITLE_LIFT)
         found = self.spec(name)
         if found is None:
             cx, cy, _rx, _ry = self.ellipse(rect)
             return QPointF(cx, cy)
+        if self.crown:
+            return self._float_points(name, rect)[1]
         return self._radial(name, rect, float(found[1]) + 18.0)
 
     def home_rect(self, rect: QRect) -> QRect:

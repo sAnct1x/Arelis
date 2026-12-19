@@ -29,6 +29,12 @@ Rectangle {
     property real presenceTick: 1.0
     property real fluidAuraBoost: 0.0
     Behavior on fluidAuraBoost { NumberAnimation { duration: 700; easing.type: Easing.InOutSine } }
+    property point tendrilSource: Qt.point(-1, -1)
+    property point handPoint: Qt.point(-1, -1)
+    property bool tendrilActive: false
+    property real tendrilIntensity: 1.0
+    property string tendrilStyle: "et_point"
+    property real tendrilProgress: -1.0
     color: voidColor
 
     Image {
@@ -91,6 +97,7 @@ Rectangle {
         shaders: surface.orbitShaders
         opacity: surface.presenceOpacity
         presenceTick: surface.presenceTick
+        interactionBoost: surface.tendrilActive ? 0.55 : 0.0
     }
 
     Image {
@@ -192,6 +199,28 @@ Rectangle {
         property color uIce: orbitState ? orbitState.ice : "#cbbaff"
         property color uGold: orbitState ? orbitState.gold : "#6a3ce8"
         property color uCore: orbitState ? orbitState.core : "#ffffff"
+    }
+
+    QuickTendril {
+        objectName: "livingTendril"
+        anchors.fill: parent
+        opacity: surface.presenceOpacity
+        visible: progress > 0.008 && sourcePoint.x >= 0 && targetPoint.x >= 0
+                 && surface.orbitShaders !== "" && !!orbitState && orbitState.active
+        shaders: surface.orbitShaders
+        sourcePoint: surface.tendrilSource
+        targetPoint: surface.handPoint.x >= 0
+            ? surface.handPoint
+            : Qt.point(orbitState && orbitState.hasHub ? orbitState.hub.x : width * 0.80,
+                       orbitState && orbitState.hasHub ? orbitState.hub.y : height * 0.56)
+        active: surface.tendrilActive
+        intensity: surface.tendrilIntensity
+        reachStyle: surface.tendrilStyle
+        externalProgress: surface.tendrilProgress
+        flow: orbitGpu.flow
+        ice: orbitState ? orbitState.ice : "#cbbaff"
+        gold: orbitState ? orbitState.gold : "#6a3ce8"
+        coreColor: orbitState ? orbitState.core : "#ffffff"
     }
 
     Item {

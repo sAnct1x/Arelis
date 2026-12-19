@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QObject, QPoint, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (
     QGraphicsOpacityEffect,
@@ -30,11 +30,28 @@ if TYPE_CHECKING:
     from arelis.ui.filament_field import FilamentField
 
 
+class _HoverRelay(QObject):
+    """Forwards QEvent.Enter / Leave on orb buttons and beads to FilamentFloatBar.hovered."""
+
+    def __init__(self, bar: FilamentFloatBar, name: str) -> None:
+        super().__init__(bar)
+        self._bar = bar
+        self._name = name
+
+    def eventFilter(self, _obj: QObject, event: QEvent) -> bool:  # type: ignore[override]
+        t = event.type()
+        if t == QEvent.Type.Enter:
+            self._bar.hovered.emit(self._name)
+        elif t == QEvent.Type.Leave:
+            self._bar.hovered.emit("")
+        return False
+
+
 class FilamentFloatBar(QObject):
     """Gold words on the current. Click opens a plate. Not a menu target."""
 
     opened = Signal(str)
-    hands_toggled = Signal(bool)
+    hovered = Signal(str)
 
     def __init__(self, field: FilamentField, host: QWidget) -> None:
         super().__init__(host)
@@ -71,23 +88,9 @@ class FilamentFloatBar(QObject):
             bead.clicked.connect(lambda _=False, n=name: self.opened.emit(n))
             bead.hide()
             self._beads[name] = bead
-        win = host.window()
-        chrome = getattr(win, "title_bar", None)
-        chrome_hands = getattr(chrome, "hands_btn", None)
-        if chrome_hands is not None:
-            self.hands_btn = chrome_hands
-            self._hands_on_chrome = True
-            self.hands_btn.toggled.connect(self.hands_toggled.emit)
-        else:
-            self._hands_on_chrome = False
-            self.hands_btn = QPushButton("hands", host)
-            self.hands_btn.setObjectName("FilamentFloat")
-            self.hands_btn.setCheckable(True)
-            self.hands_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.hands_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.hands_btn.setToolTip("C920 hands. Camera tile is inspect-only.")
-            self.hands_btn.toggled.connect(self.hands_toggled.emit)
-            self.hands_btn.hide()
+            relay = _HoverRelay(self, name)
+            btn.installEventFilter(relay)
+            bead.installEventFilter(relay)
 
     def chips(self) -> dict[str, QPushButton]:
         return self._buttons
@@ -101,8 +104,6 @@ class FilamentFloatBar(QObject):
                 btn.hide()
             for bead in self._beads.values():
                 bead.hide()
-            if not self._hands_on_chrome:
-                self.hands_btn.hide()
 
     def set_open(self, name: str, open: bool) -> None:
         if open:
@@ -177,42 +178,6 @@ class FilamentFloatBar(QObject):
                 btn.move(x, y)
             if settle:
                 btn.raise_()
-        self._place_hands(window_rect)
-
-    def _place_hands(self, window_rect: QRect) -> None:
-        from arelis.spatial.grant import world_stage_allowed
-
-        allowed = world_stage_allowed()
-        chrome = getattr(self._host.window(), "title_bar", None)
-        if self._hands_on_chrome and chrome is not None:
-            chrome.set_hands_visible(allowed)
-            return
-        btn = self.hands_btn
-        if not allowed:
-            btn.hide()
-            return
-        win = self._host.window()
-        parent = win if win is not None else self._host
-        if btn.parent() is not parent:
-            btn.setParent(parent)
-        home = self._field.home_rect(window_rect)
-        btn.adjustSize()
-        x = int(home.left() + 18)
-        y = int(home.top() + 8)
-        if parent is not win and win is not None:
-            mapped = self._host.mapFrom(win, QPoint(x, y))
-            x, y = mapped.x(), mapped.y()
-        btn.show()
-        if btn.x() != x or btn.y() != y:
-            btn.move(x, y)
-        btn.raise_()
-
-    def set_hands_on(self, on: bool) -> None:
-        if self.hands_btn.isChecked() == bool(on):
-            return
-        self.hands_btn.blockSignals(True)
-        self.hands_btn.setChecked(bool(on))
-        self.hands_btn.blockSignals(False)
 
     def _breath_title(self, btn: QPushButton, name: str, *, force_off: bool = False) -> bool:
         """Soft opacity clock on a live title. Not a blink. True when the chip was restyled."""

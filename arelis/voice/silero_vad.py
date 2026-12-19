@@ -9,6 +9,7 @@ and returns one speech probability per completed frame.
 from __future__ import annotations
 
 import logging
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -83,13 +84,26 @@ class SileroOnnxVad:
             providers=["CPUExecutionProvider"],
         )
         self._input_names = {i.name for i in self._session.get_inputs()}
+        self._sr = np.array(TARGET_SR, dtype=np.int64)
+        self._in_buf = np.zeros((1, CONTEXT_SAMPLES + FRAME_SAMPLES), dtype=np.float32)
         self._pending = np.zeros(0, dtype=np.float32)
+        self._state = np.zeros((2, 1, 128), dtype=np.float32)
+        self._context = np.zeros((1, CONTEXT_SAMPLES), dtype=np.float32)
+        self._feeds: dict[str, Any] = {}
+        if "input" in self._input_names:
+            self._feeds["input"] = self._in_buf
+        if "state" in self._input_names:
+            self._feeds["state"] = self._state
+        if "sr" in self._input_names:
+            self._feeds["sr"] = self._sr
         self.reset()
 
     def reset(self) -> None:
         self._state = np.zeros((2, 1, 128), dtype=np.float32)
-        self._context = np.zeros((1, CONTEXT_SAMPLES), dtype=np.float32)
+        self._context.fill(0.0)
         self._pending = np.zeros(0, dtype=np.float32)
+        if "state" in self._feeds:
+            self._feeds["state"] = self._state
 
     def push(self, samples_f32: np.ndarray) -> list[float]:
         """Append 16 kHz mono float samples; return speech probs for finished frames."""
@@ -108,56 +122,76 @@ class SileroOnnxVad:
         return probs
 
     def _infer_frame(self, frame: np.ndarray) -> float:
-        # frame: (512,) float32 at 16 kHz
-        x = np.concatenate(
-            [self._context, frame.reshape(1, FRAME_SAMPLES)], axis=1
-        ).astype(np.float32)
-        feeds: dict[str, Any] = {
-            "input": x,
-            "state": self._state,
-            "sr": np.array(TARGET_SR, dtype=np.int64),
-        }
-        # Some builds name inputs differently; only pass what the session expects.
-        feeds = {k: v for k, v in feeds.items() if k in self._input_names}
-        outs = self._session.run(None, feeds)
+        # frame: (512,) float32 at 16 kHz; reuse preallocated I/O buffers.
+        self._in_buf[0, :CONTEXT_SAMPLES] = self._context[0]
+        self._in_buf[0, CONTEXT_SAMPLES:] = frame
+        outs = self._session.run(None, self._feeds)
         out, state = outs[0], outs[1]
         self._state = np.asarray(state, dtype=np.float32)
-        self._context = x[:, -CONTEXT_SAMPLES:]
+        if "state" in self._feeds:
+            self._feeds["state"] = self._state
+        self._context[0, :] = frame[-CONTEXT_SAMPLES:]
         # out shape is typically (1, 1) or (1,)
         return float(np.asarray(out).reshape(-1)[0])
 
 
 def int16_pcm_to_float32(pcm: bytes, *, channels: int = 1) -> np.ndarray:
-    """Interleaved int16 PCM → mono float32 in [-1, 1]."""
+    """Interleaved int16 PCM -> mono float32 in [-1, 1]."""
     if not pcm:
         return np.zeros(0, dtype=np.float32)
     ch = max(1, int(channels))
-    # Drop a trailing odd byte so frombuffer stays aligned.
-    usable = len(pcm) - (len(pcm) % (SAMPLE_WIDTH * ch))
-    if usable <= 0:
+    # Drop a trailing odd byte via count= instead of slicing the byte buffer.
+    frame_bytes = SAMPLE_WIDTH * ch
+    n_frames = len(pcm) // frame_bytes
+    if n_frames <= 0:
         return np.zeros(0, dtype=np.float32)
-    samples = np.frombuffer(pcm[:usable], dtype=np.int16).astype(np.float32)
+    samples = np.frombuffer(pcm, dtype=np.int16, count=n_frames * ch).astype(np.float32)
     if ch > 1:
-        samples = samples.reshape(-1, ch).mean(axis=1)
-    return samples / 32768.0
+        samples = samples.reshape(n_frames, ch).mean(axis=1)
+    samples *= np.float32(1.0 / 32768.0)
+    return samples
+
+
+@lru_cache(maxsize=16)
+def _lowpass_kernel(cutoff_norm: float, half_width: int) -> np.ndarray:
+    """Linear-phase Kaiser-windowed sinc low-pass FIR kernel (DC gain = 1)."""
+    taps = 2 * half_width + 1
+    n = np.arange(taps, dtype=np.float64) - half_width
+    kernel = np.sinc(2.0 * cutoff_norm * n) * np.kaiser(taps, 7.5)
+    kernel /= kernel.sum()
+    return kernel.astype(np.float32)
+
+
+def _decimate_integer(samples: np.ndarray, step: int) -> np.ndarray:
+    """Anti-aliased integer decimation preserving exact len(samples[::step])."""
+    half = 6 * step
+    kernel = _lowpass_kernel(0.41 / step, half)
+    padded = np.pad(samples, (half, half), mode="edge")
+    windows = np.lib.stride_tricks.sliding_window_view(padded, kernel.size)
+    return np.asarray(windows[::step] @ kernel, dtype=np.float32)
 
 
 def resample_to_16k(samples: np.ndarray, sample_rate: int) -> np.ndarray:
-    """Lightweight linear resample to 16 kHz (good enough for VAD)."""
+    """Anti-aliased resample to 16 kHz for VAD, wake word, and STT."""
     sr = int(sample_rate)
     if sr <= 0 or samples.size == 0:
         return np.zeros(0, dtype=np.float32)
+    mono = np.asarray(samples, dtype=np.float32)
     if sr == TARGET_SR:
-        return np.asarray(samples, dtype=np.float32)
+        return mono
     if sr % TARGET_SR == 0:
-        step = sr // TARGET_SR
-        return np.asarray(samples[::step], dtype=np.float32)
-    # General case: linear interpolation.
-    duration = samples.size / float(sr)
+        return _decimate_integer(mono, sr // TARGET_SR)
+    if sr > TARGET_SR:
+        # Attenuate content above 16 kHz Nyquist before linear interpolation (e.g. 44.1 kHz).
+        half = max(8, round(6 * sr / TARGET_SR))
+        kernel = _lowpass_kernel(0.41 * TARGET_SR / sr, half)
+        padded = np.pad(mono, (half, half), mode="edge")
+        mono = np.convolve(padded, kernel, mode="valid").astype(np.float32, copy=False)
+    duration = mono.size / float(sr)
     out_len = max(1, round(duration * TARGET_SR))
-    x_old = np.linspace(0.0, 1.0, num=samples.size, endpoint=False)
+    x_old = np.linspace(0.0, 1.0, num=mono.size, endpoint=False)
     x_new = np.linspace(0.0, 1.0, num=out_len, endpoint=False)
-    return np.interp(x_new, x_old, samples).astype(np.float32)
+    return np.interp(x_new, x_old, mono).astype(np.float32)
 
 
 def ensure_silero_model(model_path: Path | None = None) -> Path:

@@ -6,8 +6,19 @@ package is the SQLite store those messages need, plus the tools that read it.
 
 from __future__ import annotations
 
-from arelis.memory.indexer import DEFAULT_EMBED_MODEL, MemoryIndexer
-from arelis.memory.store import MemoryStore, SearchHit
+import importlib
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from arelis.memory.indexer import DEFAULT_EMBED_MODEL, MemoryIndexer
+    from arelis.memory.store import MemoryStore, SearchHit
+
+_LAZY_EXPORTS: dict[str, tuple[str, str]] = {
+    "DEFAULT_EMBED_MODEL": ("arelis.memory.indexer", "DEFAULT_EMBED_MODEL"),
+    "MemoryIndexer": ("arelis.memory.indexer", "MemoryIndexer"),
+    "MemoryStore": ("arelis.memory.store", "MemoryStore"),
+    "SearchHit": ("arelis.memory.store", "SearchHit"),
+}
 
 __all__ = [
     "DEFAULT_EMBED_MODEL",
@@ -16,6 +27,16 @@ __all__ = [
     "SearchHit",
     "flush_background_writes",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    target = _LAZY_EXPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    mod_name, attr_name = target
+    value = getattr(importlib.import_module(mod_name), attr_name)
+    globals()[name] = value
+    return value
 
 
 def flush_background_writes(

@@ -203,11 +203,35 @@ def build_starfield(
         # Realistic power-law apparent magnitude distribution (2.6 .. 6.6)
         u = rng.uniform(0.0, 1.0, size=n_bg)
         mags = 2.6 + 4.0 * (u ** 0.35)
-        bvs = np.clip(rng.normal(0.45, 0.55, size=n_bg), -0.3, 1.8)
-        for j in range(n_bg):
-            r, g, b = bv_to_rgb(float(bvs[j]))
-            lum = max(0.14, min(0.88, 0.92 - (float(mags[j]) - 2.4) * 0.17))
-            colors[n_bright + j] = (r * lum, g * lum, b * lum)
-            sizes[n_bright + j] = max(1.0, min(3.2, 3.0 - (float(mags[j]) - 2.4) * 0.45))
+        t = np.clip(rng.normal(0.45, 0.55, size=n_bg), -0.3, 1.8)
+        r = np.ones(n_bg, dtype=np.float64)
+        g = np.empty(n_bg, dtype=np.float64)
+        b = np.empty(n_bg, dtype=np.float64)
+        m0 = t < 0.0
+        m1 = (~m0) & (t < 0.4)
+        m2 = (~m0) & (~m1) & (t < 1.0)
+        m3 = ~(m0 | m1 | m2)
+        if np.any(m0):
+            f0 = (t[m0] + 0.4) / 0.4
+            r[m0] = 0.62 + 0.38 * f0
+            g[m0] = 0.72 + 0.28 * f0
+            b[m0] = 1.0
+        if np.any(m1):
+            u1 = t[m1] / 0.4
+            g[m1] = 1.0 - 0.05 * u1
+            b[m1] = 1.0 - 0.14 * u1
+        if np.any(m2):
+            u2 = (t[m2] - 0.4) / 0.6
+            g[m2] = 0.95 - 0.18 * u2
+            b[m2] = 0.86 - 0.36 * u2
+        if np.any(m3):
+            u3 = t[m3] - 1.0
+            g[m3] = 0.77 - 0.32 * u3
+            b[m3] = 0.50 - 0.32 * u3
+        lum = np.clip(0.92 - (mags - 2.4) * 0.17, 0.14, 0.88)
+        colors[n_bright:, 0] = np.clip(r, 0.0, 1.0) * lum
+        colors[n_bright:, 1] = np.clip(g, 0.0, 1.0) * lum
+        colors[n_bright:, 2] = np.clip(b, 0.0, 1.0) * lum
+        sizes[n_bright:] = np.clip(3.0 - (mags - 2.4) * 0.45, 1.0, 3.2)
 
     return dirs, colors, sizes

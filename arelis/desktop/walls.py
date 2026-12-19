@@ -39,7 +39,7 @@ def wall_message(kind: str) -> str:
 def label_wall(label: str, *, window_title: str = "") -> Wall | None:
     """Refuse or pause on a click/type/press label."""
     text = (label or "").strip()
-    if is_uac_title(window_title) or elevation_label(text):
+    if is_uac_title(window_title) or elevation_label(text, window_title=window_title):
         return Wall("uac", "elevation", wall_message("uac"))
     if pay_cta_label(text) is not None:
         return Wall("pay", "pay", wall_message("pay"))

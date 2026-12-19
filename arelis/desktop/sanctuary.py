@@ -82,9 +82,10 @@ _DELETE_LABEL = re.compile(
     r"turn off (the )?firewall"
     r")\s*$"
 )
-_UAC_LABEL = re.compile(
-    r"(?i)^\s*(yes|ok|allow|elevate|run as administrator|administrator)\s*$"
+_STRONG_ELEVATION_LABEL = re.compile(
+    r"(?i)^\s*(elevate|run as administrator|administrator)\s*$"
 )
+_UAC_DIALOG_BUTTON = re.compile(r"(?i)^\s*(yes|ok|allow)\s*$")
 _PASSWORD_INTO = re.compile(r"(?i)\b(password|passwd|pin|otp|one[- ]?time|passcode)\b")
 
 
@@ -188,8 +189,12 @@ def destructive_label(label: str) -> bool:
     return bool(_DELETE_LABEL.match((label or "").strip()))
 
 
-def elevation_label(label: str) -> bool:
-    return bool(_UAC_LABEL.match((label or "").strip()))
+def elevation_label(label: str, *, window_title: str = "") -> bool:
+    """True for explicit elevation verbs, or Yes/OK/Allow inside a UAC window."""
+    text = (label or "").strip()
+    if _STRONG_ELEVATION_LABEL.match(text):
+        return True
+    return is_uac_title(window_title) and bool(_UAC_DIALOG_BUTTON.match(text))
 
 
 def is_uac_title(title: str) -> bool:

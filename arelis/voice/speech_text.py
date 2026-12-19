@@ -769,8 +769,8 @@ def _spell_clock(hour: int, minute: int, ampm: str | None) -> str | None:
         return None
     hour12, half = parts
     if minute == 0:
-        body = f"{_spell_cardinal(hour12)} o'clock"
-    elif minute < 10:
+        return f"{_spell_cardinal(hour12)} {half}"
+    if minute < 10:
         body = f"{_spell_cardinal(hour12)} oh {_spell_cardinal(minute)}"
     else:
         body = f"{_spell_cardinal(hour12)} {_spell_cardinal(minute)}"

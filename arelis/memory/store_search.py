@@ -154,6 +154,132 @@ def upsert_document_embedding(
     )
     store._conn.commit()
 
+def _top_cosine_indices(matrix: np.ndarray, q_unit: np.ndarray, limit: int) -> np.ndarray:
+    """Return row indices sorted descending by cosine similarity in O(N + k log k) time."""
+    if limit <= 0 or matrix.shape[0] == 0:
+        return np.empty(0, dtype=np.intp)
+    norms = np.linalg.norm(matrix, axis=1)
+    norms[norms == 0.0] = 1.0
+    scores = (matrix @ q_unit) / norms
+    if limit >= scores.shape[0]:
+        return np.argsort(-scores)
+    top_k = np.argpartition(-scores, limit - 1)[:limit]
+    return top_k[np.argsort(-scores[top_k])]
+
+
+def _store_data_stamp(store: MemoryStore) -> tuple[int, int]:
+    """Coherence stamp catching local mutations (total_changes) & WAL peer writes."""
+    row = store._conn.execute("PRAGMA data_version").fetchone()
+    data_ver = int(row[0]) if row is not None else 0
+    return int(store._conn.total_changes), data_ver
+
+
+_VEC_SELECT_SQL = {
+    "chat": (
+        "SELECT e.message_id, e.dims, e.vector "
+        "FROM embeddings e JOIN messages m ON m.id = e.message_id "
+        "WHERE e.model = ? AND e.dims = ? AND m.role != 'notice' "
+        "ORDER BY e.message_id ASC"
+    ),
+    "doc": (
+        "SELECT chunk_id, dims, vector FROM document_embeddings "
+        "WHERE model = ? AND dims = ? ORDER BY chunk_id ASC"
+    ),
+    "mail": (
+        "SELECT mail_id, dims, vector FROM mail_embeddings "
+        "WHERE model = ? AND dims = ? ORDER BY mail_id ASC"
+    ),
+}
+
+
+def _cached_unit_matrix(
+    store: MemoryStore,
+    kind: str,
+    model: str,
+    dim: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return cached (row_ids, L2-normalized float32 matrix), rebuilding only when DB changes."""
+    stamp = _store_data_stamp(store)
+    cache = getattr(store, "_vec_cache", None)
+    key = (kind, model, dim)
+    if cache is not None:
+        entry = cache.get(key)
+        if entry is not None and entry[0] == stamp:
+            return entry[1], entry[2]
+
+    rows = store._conn.execute(_VEC_SELECT_SQL[kind], (model, dim)).fetchall()
+    ids: list[int] = []
+    vectors: list[np.ndarray] = []
+    for row in rows:
+        vec = np.frombuffer(row[2], dtype=np.float32)
+        if int(row[1]) != dim or vec.size != dim:
+            continue
+        ids.append(int(row[0]))
+        vectors.append(vec)
+
+    if not vectors:
+        empty_ids = np.empty(0, dtype=np.int64)
+        empty_mat = np.empty((0, dim), dtype=np.float32)
+        if cache is not None:
+            cache[key] = (stamp, empty_ids, empty_mat)
+        return empty_ids, empty_mat
+
+    mat = np.stack(vectors, axis=0).astype(np.float32, copy=True)
+    norms = np.linalg.norm(mat, axis=1)
+    norms[norms == 0.0] = np.float32(1.0)
+    mat /= norms[:, None]
+    ids_arr = np.asarray(ids, dtype=np.int64)
+    if cache is not None:
+        cache[key] = (stamp, ids_arr, mat)
+    return ids_arr, mat
+
+
+def _top_ids_by_cosine(
+    store: MemoryStore,
+    kind: str,
+    query: list[float] | np.ndarray,
+    *,
+    model: str,
+    limit: int,
+) -> list[int]:
+    if limit <= 0:
+        return []
+    q = np.asarray(query, dtype=np.float32).reshape(-1)
+    if q.size == 0:
+        return []
+    q_norm = float(np.linalg.norm(q))
+    if q_norm == 0.0:
+        return []
+    q_unit = (q / np.float32(q_norm)).astype(np.float32, copy=False)
+    ids, unit_mat = _cached_unit_matrix(store, kind, model, int(q_unit.size))
+    if ids.size == 0:
+        return []
+    scores = unit_mat @ q_unit
+    if limit >= scores.shape[0]:
+        order = np.argsort(-scores)
+    else:
+        top_k = np.argpartition(-scores, limit - 1)[:limit]
+        order = top_k[np.argsort(-scores[top_k])]
+    return [int(ids[int(idx)]) for idx in order]
+
+
+def _fetch_rows_by_id(
+    store: MemoryStore,
+    sql_template: str,
+    row_ids: list[int],
+    id_col: str,
+) -> dict[int, sqlite3.Row]:
+    """Hydrate metadata strictly for Top-K ids (chunked cleanly for large limits)."""
+    by_id: dict[int, sqlite3.Row] = {}
+    for start in range(0, len(row_ids), 500):
+        batch = row_ids[start : start + 500]
+        marks = ",".join("?" for _ in batch)
+        rows = store._conn.execute(sql_template.format(marks=marks), batch).fetchall()
+        for row in rows:
+            by_id[int(row[id_col])] = row
+    return by_id
+
+
 def vector_search_documents(
     store: MemoryStore,
     query: list[float] | np.ndarray,
@@ -161,47 +287,18 @@ def vector_search_documents(
     model: str,
     limit: int = 20,
 ) -> list[SearchHit]:
-    q = np.asarray(query, dtype=np.float32).reshape(-1)
-    if q.size == 0:
+    top_ids = _top_ids_by_cosine(store, "doc", query, model=model, limit=limit)
+    if not top_ids:
         return []
-    q_norm = float(np.linalg.norm(q))
-    if q_norm == 0.0:
-        return []
-    q = q / q_norm
-    rows = store._conn.execute(
-        """
-        SELECT e.chunk_id, e.dims, e.vector,
-               c.content, d.root_name, d.rel_path, d.indexed_at
-        FROM document_embeddings e
-        JOIN document_chunks c ON c.id = e.chunk_id
-        JOIN documents d ON d.id = c.document_id
-        WHERE e.model = ?
-        """,
-        (model,),
-    ).fetchall()
-    if not rows:
-        return []
-    meta: list[sqlite3.Row] = []
-    vectors: list[np.ndarray] = []
-    for row in rows:
-        dims = int(row["dims"])
-        vec = np.frombuffer(row["vector"], dtype=np.float32)
-        if vec.size != dims or vec.size != q.size:
-            continue
-        meta.append(row)
-        vectors.append(vec)
-    if not vectors:
-        return []
-    matrix = np.stack(vectors, axis=0)
-    norms = np.linalg.norm(matrix, axis=1)
-    norms[norms == 0.0] = 1.0
-    scores = (matrix / norms[:, None]) @ q
-    order = np.argsort(-scores)[:limit]
-    hits: list[SearchHit] = []
-    for idx in order:
-        row = meta[int(idx)]
-        hits.append(store._doc_hit(row))
-    return hits
+    by_id = _fetch_rows_by_id(
+        store,
+        "SELECT c.id AS chunk_id, c.content, d.root_name, d.rel_path, d.indexed_at "
+        "FROM document_chunks c JOIN documents d ON d.id = c.document_id "
+        "WHERE c.id IN ({marks})",
+        top_ids,
+        "chunk_id",
+    )
+    return [store._doc_hit(by_id[cid]) for cid in top_ids if cid in by_id]
 
 def search_mail(store: MemoryStore, query: str, *, limit: int = 20) -> list[SearchHit]:
     cleaned = query.strip()
@@ -329,42 +426,17 @@ def vector_search_mail(
     model: str,
     limit: int = 20,
 ) -> list[SearchHit]:
-    q = np.asarray(query, dtype=np.float32).reshape(-1)
-    if q.size == 0:
+    top_ids = _top_ids_by_cosine(store, "mail", query, model=model, limit=limit)
+    if not top_ids:
         return []
-    q_norm = float(np.linalg.norm(q))
-    if q_norm == 0.0:
-        return []
-    q = q / q_norm
-    rows = store._conn.execute(
-        """
-        SELECT e.mail_id, e.dims, e.vector,
-               m.uid, m.sender, m.subject, m.date_text, m.body, m.indexed_at
-        FROM mail_embeddings e
-        JOIN mail_messages m ON m.id = e.mail_id
-        WHERE e.model = ?
-        """,
-        (model,),
-    ).fetchall()
-    if not rows:
-        return []
-    meta: list[sqlite3.Row] = []
-    vectors: list[np.ndarray] = []
-    for row in rows:
-        dims = int(row["dims"])
-        vec = np.frombuffer(row["vector"], dtype=np.float32)
-        if vec.size != dims or vec.size != q.size:
-            continue
-        meta.append(row)
-        vectors.append(vec)
-    if not vectors:
-        return []
-    matrix = np.stack(vectors, axis=0)
-    norms = np.linalg.norm(matrix, axis=1)
-    norms[norms == 0.0] = 1.0
-    scores = (matrix / norms[:, None]) @ q
-    order = np.argsort(-scores)[:limit]
-    return [store._mail_hit(meta[int(idx)]) for idx in order]
+    by_id = _fetch_rows_by_id(
+        store,
+        "SELECT id AS mail_id, uid, sender, subject, date_text, body, indexed_at "
+        "FROM mail_messages WHERE id IN ({marks})",
+        top_ids,
+        "mail_id",
+    )
+    return [store._mail_hit(by_id[mid]) for mid in top_ids if mid in by_id]
 
 def unembedded_messages(store: MemoryStore, *, limit: int = 32) -> list[dict[str, Any]]:
     rows = store._conn.execute(
@@ -411,53 +483,22 @@ def vector_search(
     limit: int = 20,
 ) -> list[SearchHit]:
     """Nearest messages by cosine similarity for one embedding model."""
-    q = np.asarray(query, dtype=np.float32).reshape(-1)
-    if q.size == 0:
+    top_ids = _top_ids_by_cosine(store, "chat", query, model=model, limit=limit)
+    if not top_ids:
         return []
-    q_norm = float(np.linalg.norm(q))
-    if q_norm == 0.0:
-        return []
-    q = q / q_norm
-
-    rows = store._conn.execute(
-        """
-        SELECT e.message_id, e.dims, e.vector,
-               m.session_id, m.role, m.content, m.created_at, s.title
-        FROM embeddings e
-        JOIN messages m ON m.id = e.message_id
-        JOIN sessions s ON s.id = m.session_id
-        WHERE e.model = ?
-          AND m.role != 'notice'
-        """,
-        (model,),
-    ).fetchall()
-    if not rows:
-        return []
-
-    ids: list[int] = []
-    meta: list[sqlite3.Row] = []
-    vectors: list[np.ndarray] = []
-    for row in rows:
-        dims = int(row["dims"])
-        raw = row["vector"]
-        vec = np.frombuffer(raw, dtype=np.float32)
-        if vec.size != dims or vec.size != q.size:
-            continue
-        ids.append(int(row["message_id"]))
-        meta.append(row)
-        vectors.append(vec)
-
-    if not vectors:
-        return []
-
-    matrix = np.stack(vectors, axis=0)
-    norms = np.linalg.norm(matrix, axis=1)
-    norms[norms == 0.0] = 1.0
-    scores = (matrix / norms[:, None]) @ q
-    order = np.argsort(-scores)[:limit]
+    by_id = _fetch_rows_by_id(
+        store,
+        "SELECT m.id AS message_id, m.session_id, m.role, m.content, m.created_at, s.title "
+        "FROM messages m JOIN sessions s ON s.id = m.session_id "
+        "WHERE m.id IN ({marks}) AND m.role != 'notice'",
+        top_ids,
+        "message_id",
+    )
     hits: list[SearchHit] = []
-    for idx in order:
-        row = meta[int(idx)]
+    for mid in top_ids:
+        row = by_id.get(mid)
+        if row is None:
+            continue
         hits.append(
             SearchHit(
                 message_id=int(row["message_id"]),

@@ -74,7 +74,7 @@ _REALITY_BEAD = 70
 _STRANDS = 4
 _DUST = 1100
 
-RING_GROW_S = 3.0
+RING_GROW_S = 1.8
 CAPTURE_CHAT_ENV = "ARELIS_CAPTURE_CHAT"
 RING_WAIT_MAX_S = 6.0
 # Tile titles and beads fade in at their spot once the ring settles, with the node flares
@@ -100,17 +100,24 @@ def _ease(current: float, target: float, dt: float, sec: float) -> float:
     return current + (target - current) * k
 
 
+_DR_ICE_GOLD = _GOLD[0] - _ICE[0]
+_DG_ICE_GOLD = _GOLD[1] - _ICE[1]
+_DB_ICE_GOLD = _GOLD[2] - _ICE[2]
+
+
 def _tone(t: float, warmth: float) -> tuple[int, int, int]:
-    u = min(1.0, max(0.0, t + warmth * 0.25))
+    raw = t + warmth * 0.25
+    u = 0.0 if raw <= 0.0 else (1.0 if raw >= 1.0 else raw)
     return (
-        int(_mix(_ICE[0], _GOLD[0], u)),
-        int(_mix(_ICE[1], _GOLD[1], u)),
-        int(_mix(_ICE[2], _GOLD[2], u)),
+        int(_ICE[0] + _DR_ICE_GOLD * u),
+        int(_ICE[1] + _DG_ICE_GOLD * u),
+        int(_ICE[2] + _DB_ICE_GOLD * u),
     )
 
 
 def _lit(rgb: tuple[int, int, int], alpha: float) -> QColor:
-    return QColor(rgb[0], rgb[1], rgb[2], max(0, min(255, int(alpha * 255))))
+    a = int(alpha * 255)
+    return QColor(rgb[0], rgb[1], rgb[2], 0 if a <= 0 else (255 if a >= 255 else a))
 
 
 # QImage, not QPixmap: the stamps are built and drawn on the filament-paint worker,
@@ -222,6 +229,49 @@ def warm_orb_stamps() -> None:
             _orb_stamp(radius, rgb, core=core, pin=pin)
 
 
+def _paint_soft_orb_xy(
+    painter: QPainter,
+    x: float,
+    y: float,
+    radius: float,
+    rgb: tuple[int, int, int],
+    glow: float,
+    *,
+    core: float = 0.0,
+    pin: float = 0.0,
+    lean: bool = False,
+    pt: QPointF | None = None,
+    restore_opacity: bool = True,
+) -> None:
+    """Light that dies at the rim using scalar coordinates and an optional scratch QPointF."""
+    q = pt if pt is not None else QPointF()
+    if lean:
+        if restore_opacity:
+            painter.setOpacity(1.0)
+        q.setX(x)
+        q.setY(y)
+        body = max(core, min(radius * 0.22, 2.4), 0.9)
+        painter.setBrush(_lit(rgb, min(0.55, max(0.0, glow) * 0.42)))
+        painter.drawEllipse(q, body, body)
+        if pin > 0.2:
+            painter.setBrush(_lit(_CORE, min(1.0, 0.85 + glow * 0.15)))
+            painter.drawEllipse(q, pin, pin)
+        return
+    stamp = _orb_stamp(radius, rgb, core=core, pin=pin)
+    if stamp.isNull():
+        q.setX(x)
+        q.setY(y)
+        _paint_orb_direct(painter, q, radius, rgb, glow, core=core, pin=pin)
+        return
+    painter.setOpacity(0.0 if glow <= 0.0 else (1.0 if glow >= 1.0 else glow))
+    half = stamp.width() * 0.5
+    q.setX(x - half)
+    q.setY(y - half)
+    painter.drawImage(q, stamp)
+    if restore_opacity:
+        painter.setOpacity(1.0)
+
+
 def _paint_soft_orb(
     painter: QPainter,
     p: QPointF,
@@ -234,20 +284,14 @@ def _paint_soft_orb(
     lean: bool = False,
 ) -> None:
     """Light that dies at the rim. Flat ellipses read as plastic disks."""
-    if lean:
-        # Radial fills on a 3-span are the frame killer. Keep a pin.
-        body = max(core, min(radius * 0.22, 2.4), 0.9)
-        painter.setBrush(_lit(rgb, min(0.55, max(0.0, glow) * 0.42)))
-        painter.drawEllipse(p, body, body)
-        if pin > 0.2:
-            painter.setBrush(_lit(_CORE, min(1.0, 0.85 + glow * 0.15)))
-            painter.drawEllipse(p, pin, pin)
-        return
-    stamp = _orb_stamp(radius, rgb, core=core, pin=pin)
-    if stamp.isNull():
-        _paint_orb_direct(painter, p, radius, rgb, glow, core=core, pin=pin)
-        return
-    painter.setOpacity(min(1.0, max(0.0, glow)))
-    half = stamp.width() * 0.5
-    painter.drawImage(QPointF(p.x() - half, p.y() - half), stamp)
-    painter.setOpacity(1.0)
+    _paint_soft_orb_xy(
+        painter,
+        p.x(),
+        p.y(),
+        radius,
+        rgb,
+        glow,
+        core=core,
+        pin=pin,
+        lean=lean,
+    )

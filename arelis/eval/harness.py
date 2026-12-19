@@ -696,6 +696,7 @@ async def run_scripted_scenario(
         "evidence_gate": True,
         "research_dual_hit": True,
         "research_max_rounds": 12,
+        "drive_max_rounds": 6,
         "research_min_sources": 2,
         # Match data/default.yaml. A board grading a configuration nobody runs
         # is measuring a product that does not ship.

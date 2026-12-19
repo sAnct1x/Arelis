@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import threading
 from dataclasses import dataclass
 
 SNAPSHOT_LIMIT = 40
@@ -35,6 +36,13 @@ _CONTROL_NAMES = {
 
 UIA_VALUE_VALUE_PROPERTY_ID = 30045
 UIA_TOGGLE_STATE_PROPERTY_ID = 30086
+
+# Only query Value.Value on UIA control types that expose editable/link/range values.
+_VALUE_CONTROL_TYPES = frozenset(
+    {50003, 50004, 50005, 50007, 50015, 50016, 50024, 50025, 50030}
+)
+# COM IUIAutomation instances and CacheRequest objects are apartment/thread-affine.
+_UIA_LOCAL = threading.local()
 
 
 @dataclass
@@ -72,15 +80,153 @@ def uia_available() -> bool:
 
 
 def _uia_client() -> object:
+    cached = getattr(_UIA_LOCAL, "uia", None)
+    if cached is not None:
+        return cached
     import comtypes.client
 
     comtypes.client.GetModule("UIAutomationCore.dll")
     from comtypes.gen.UIAutomationClient import IUIAutomation
 
-    return comtypes.client.CreateObject(
+    client = comtypes.client.CreateObject(
         "{ff48dba4-60ef-4201-aa87-54103eef594e}",
         interface=IUIAutomation,
     )
+    _UIA_LOCAL.uia = client
+    return client
+
+
+def _uia_cache_bundle(uia: object) -> tuple[object, object] | None:
+    """Return thread-cached (CacheRequest, IsOffscreen==False condition) for ``uia``."""
+    cached = getattr(_UIA_LOCAL, "cache_bundle", None)
+    if cached is not None and cached[0] == id(uia):
+        return cached[1], cached[2]
+    if not (
+        hasattr(uia, "CreateCacheRequest") and hasattr(uia, "CreatePropertyCondition")
+    ):
+        return None
+    try:
+        from comtypes.gen.UIAutomationClient import (
+            UIA_AutomationIdPropertyId,
+            UIA_BoundingRectanglePropertyId,
+            UIA_ControlTypePropertyId,
+            UIA_IsOffscreenPropertyId,
+            UIA_IsPasswordPropertyId,
+            UIA_NamePropertyId,
+        )
+
+        cache_req = uia.CreateCacheRequest()  # type: ignore[attr-defined]
+        for pid in (
+            UIA_NamePropertyId,
+            UIA_AutomationIdPropertyId,
+            UIA_ControlTypePropertyId,
+            UIA_BoundingRectanglePropertyId,
+            UIA_IsPasswordPropertyId,
+        ):
+            cache_req.AddProperty(pid)
+        onscreen_cond = uia.CreatePropertyCondition(  # type: ignore[attr-defined]
+            UIA_IsOffscreenPropertyId, False
+        )
+    except Exception:
+        # COM CacheRequest setup failed; fall back to uncached FindAll walk.
+        return None
+    _UIA_LOCAL.cache_bundle = (id(uia), cache_req, onscreen_cond)
+    return cache_req, onscreen_cond
+
+
+def _read_value(el: object, ctype: int, secret: bool) -> str:
+    if secret or ctype not in _VALUE_CONTROL_TYPES:
+        return ""
+    try:
+        raw_val = el.GetCurrentPropertyValue(UIA_VALUE_VALUE_PROPERTY_ID)  # type: ignore[attr-defined]
+        if isinstance(raw_val, str) and raw_val.strip():
+            return raw_val.strip()[:600]
+    except Exception:
+        # Control does not support ValuePattern.
+        return ""
+    return ""
+
+
+def _read_state(el: object, ctype: int) -> str:
+    if ctype not in {50002, 50013}:
+        return ""
+    try:
+        tstate = el.GetCurrentPropertyValue(UIA_TOGGLE_STATE_PROPERTY_ID)  # type: ignore[attr-defined]
+        if tstate == 1:
+            return "checked"
+        if tstate == 0:
+            return "unchecked"
+    except Exception:
+        # Control does not support TogglePattern.
+        return ""
+    return ""
+
+
+def _rect_dims(rect: object) -> tuple[float, float, float, float]:
+    if hasattr(rect, "left"):
+        left = float(rect.left)  # type: ignore[attr-defined]
+        top = float(rect.top)  # type: ignore[attr-defined]
+        width = float(rect.right) - left  # type: ignore[attr-defined]
+        height = float(rect.bottom) - top  # type: ignore[attr-defined]
+        return left, top, width, height
+    left, top, width, height = (float(v) for v in rect)  # type: ignore[attr-defined]
+    return left, top, width, height
+
+
+def _collect_cached_refs(found: object, limit: int) -> list[DeskRef]:
+    count = int(found.Length) if found is not None else 0  # type: ignore[attr-defined]
+    rows: list[DeskRef] = []
+    for i in range(min(count, 240)):
+        el = found.GetElement(i)  # type: ignore[attr-defined]
+        try:
+            name = str(el.CachedName or "").strip()
+        except Exception:
+            # Element may have unloaded or omitted UIA Name property.
+            name = ""
+        if name:
+            label = name
+        else:
+            try:
+                label = str(el.CachedAutomationId or "").strip()
+            except Exception:
+                # Element omitted UIA AutomationId property.
+                label = ""
+        if not label:
+            continue
+        try:
+            ctype = int(el.CachedControlType or 0)
+        except Exception:
+            # Default unknown UIA ControlType to generic control role.
+            ctype = 0
+        try:
+            left, top, width, height = _rect_dims(el.CachedBoundingRectangle)
+        except Exception:
+            # Skip elements with invalid or inaccessible bounding rects.
+            continue
+        if width <= 0 or height <= 0:
+            continue
+        try:
+            secret = bool(el.CachedIsPassword)
+        except Exception:
+            # Element omitted IsPassword; treat as non-password.
+            secret = False
+        rows.append(
+            DeskRef(
+                ref=f"d{len(rows) + 1}",
+                name=label[:80],
+                role=_CONTROL_NAMES.get(ctype, "control"),
+                x=left + width / 2,
+                y=top + height / 2,
+                w=width,
+                h=height,
+                is_password=secret,
+                value=_read_value(el, ctype, secret),
+                state=_read_state(el, ctype),
+            )
+        )
+        if len(rows) >= limit:
+            break
+    return rows
 
 
 def _foreground_root(uia: object) -> object | None:
@@ -118,6 +264,17 @@ def _walk_uia(limit: int = SNAPSHOT_LIMIT) -> list[DeskRef]:
     root = _foreground_root(uia)
     if root is None:
         return []
+    bundle = _uia_cache_bundle(uia) if hasattr(root, "FindAllBuildCache") else None
+    if bundle is not None:
+        cache_req, onscreen_cond = bundle
+        try:
+            found = root.FindAllBuildCache(  # type: ignore[attr-defined]
+                TreeScope_Descendants, onscreen_cond, cache_req
+            )
+            return _collect_cached_refs(found, limit)
+        except Exception:
+            # FindAllBuildCache unsupported on this provider; fall back to FindAll.
+            pass
     found = root.FindAll(TreeScope_Descendants, uia.CreateTrueCondition())  # type: ignore[attr-defined]
     count = int(found.Length) if found is not None else 0
     rows: list[DeskRef] = []
@@ -127,18 +284,21 @@ def _walk_uia(limit: int = SNAPSHOT_LIMIT) -> list[DeskRef]:
             if bool(el.GetCurrentPropertyValue(UIA_IsOffscreenPropertyId)):
                 continue
         except Exception:
+            # FindAllBuildCache unsupported on this provider; fall back to FindAll.
             pass
         try:
             name = str(el.GetCurrentPropertyValue(UIA_NamePropertyId) or "").strip()
         except Exception:
             name = ""
-        try:
-            auto_id = str(
-                el.GetCurrentPropertyValue(UIA_AutomationIdPropertyId) or ""
-            ).strip()
-        except Exception:
-            auto_id = ""
-        label = name or auto_id
+        if name:
+            label = name
+        else:
+            try:
+                label = str(
+                    el.GetCurrentPropertyValue(UIA_AutomationIdPropertyId) or ""
+                ).strip()
+            except Exception:
+                label = ""
         if not label:
             continue
         try:
@@ -156,26 +316,6 @@ def _walk_uia(limit: int = SNAPSHOT_LIMIT) -> list[DeskRef]:
             secret = bool(el.GetCurrentPropertyValue(UIA_IsPasswordPropertyId))
         except Exception:
             secret = False
-        val = ""
-        if not secret:
-            try:
-                raw_val = el.GetCurrentPropertyValue(UIA_VALUE_VALUE_PROPERTY_ID)
-                if isinstance(raw_val, str) and raw_val.strip():
-                    val = raw_val.strip()[:600]
-            except Exception:
-                # Control does not support ValuePattern.
-                val = ""
-        state = ""
-        if ctype in {50002, 50013}:
-            try:
-                tstate = el.GetCurrentPropertyValue(UIA_TOGGLE_STATE_PROPERTY_ID)
-                if tstate == 1:
-                    state = "checked"
-                elif tstate == 0:
-                    state = "unchecked"
-            except Exception:
-                # Control does not support TogglePattern.
-                state = ""
         rows.append(
             DeskRef(
                 ref=f"d{len(rows) + 1}",
@@ -186,8 +326,8 @@ def _walk_uia(limit: int = SNAPSHOT_LIMIT) -> list[DeskRef]:
                 w=width,
                 h=height,
                 is_password=secret,
-                value=val,
-                state=state,
+                value=_read_value(el, ctype, secret),
+                state=_read_state(el, ctype),
             )
         )
         if len(rows) >= limit:

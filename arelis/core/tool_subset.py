@@ -197,12 +197,19 @@ def turn_round_budget(
     crawl of arelis/physics, policy, …) uses inspect_max_rounds. Weather /
     SMS / hello never take the higher ceiling.
     """
+    from arelis.core.preflight_browser import (
+        user_asked_for_browser,
+        user_asked_for_desktop,
+    )
+
     cfg = agent_cfg or {}
     budget = int(default)
     if is_research_mode(role, text):
         budget = max(budget, int(cfg.get("research_max_rounds", 32)))
     if looks_like_source_inspect(text):
         budget = max(budget, int(cfg.get("inspect_max_rounds", 16)))
+    if user_asked_for_desktop(text) or user_asked_for_browser(text):
+        budget = max(budget, int(cfg.get("drive_max_rounds", 16)))
     return budget
 
 

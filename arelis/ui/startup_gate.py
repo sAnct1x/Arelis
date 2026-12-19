@@ -26,6 +26,15 @@ GIVE_UP_S = 300.0
 _STATUS = {"model": "Loading model", "arelis": "Drawing Arelis", "tree": "Growing the tree"}
 
 
+def _model_ready(router: Any) -> bool:
+    if router is None:
+        return True
+    pin_pending = getattr(router, "pin_pending", None)
+    if callable(pin_pending):
+        return not pin_pending()
+    return not router.warmup_pending()
+
+
 def startup_waits(window: Any) -> dict[str, Callable[[], bool]]:
     """What the open app needs before it is shown, by name, each a ready check."""
     from arelis.ui import theme
@@ -33,7 +42,7 @@ def startup_waits(window: Any) -> dict[str, Callable[[], bool]]:
     router = getattr(window, "router", None)
     panel = getattr(window, "persona_panel", None)
     waits: dict[str, Callable[[], bool]] = {
-        "model": lambda: router is None or not router.warmup_pending(),
+        "model": lambda: _model_ready(router),
         "arelis": lambda: panel is None or not panel.scene_pending(),
     }
     field = getattr(window, "_filament", None)
@@ -132,6 +141,9 @@ class StartupGate(QObject):
                 _pass_input_through(self._window, False)
                 self._window.raise_()
                 self._window.activateWindow()
+                focus = getattr(self._window, "_focus_composer_after_show", None)
+                if callable(focus):
+                    focus()
                 self._mark("open")
 
             handoff(self._window, on_done=_complete)
@@ -140,6 +152,9 @@ class StartupGate(QObject):
         self._window.setWindowOpacity(1.0)
         if self._splash is not None:
             self._splash.finish()
+        focus = getattr(self._window, "_focus_composer_after_show", None)
+        if callable(focus):
+            focus()
         self._mark("open")
 
 

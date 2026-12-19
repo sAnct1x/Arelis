@@ -31,7 +31,6 @@ from PySide6.QtWidgets import (
 from arelis.presence.readiness import ChipLevel, probe_readiness
 from arelis.ui.filament_field import FILAMENT_VOID
 from arelis.ui.glass import GlassFrame, advance_rim_pulse
-from arelis.ui.hands_host import park_hands, resume_hands
 from arelis.ui.idle_host import note_engagement, sync_idle_mode
 from arelis.ui.notify_host import on_notify_unread
 from arelis.ui.scale import default_window_size
@@ -647,10 +646,8 @@ class WindowChrome:
             was_minimized = bool(event.oldState() & Qt.WindowState.WindowMinimized)
             if self.isMinimized():
                 self._park_floating_docks()
-                park_hands(self)
             elif was_minimized:
                 self._unpark_floating_docks()
-                resume_hands(self)
             self._sync_chrome_state()
             self._apply_round_mask()
             self._clamp_dock_widths()

@@ -187,6 +187,7 @@ class ModelRouter:
         # Set by the UI/CLI when startup warmup is scheduled. A first turn
         # that does not wait for it races the prefix seed and pays the
         # prefill twice — that is the minute-to-first-token on a cold boot.
+        self._pin_gate: asyncio.Event | None = None
         self._warmup_gate: asyncio.Event | None = None
         # Agent loop binds this so a vision look paints thinking live.
         # Pin / unload stay silent — those are not thoughts.
@@ -201,11 +202,25 @@ class ModelRouter:
 
     def arm_warmup(self) -> None:
         """First stream must wait until mark_warmup_done (startup pin + prefill)."""
+        if self._pin_gate is None:
+            self._pin_gate = asyncio.Event()
         if self._warmup_gate is None:
             self._warmup_gate = asyncio.Event()
 
+    def mark_pin_done(self) -> None:
+        """Release UI startup gate once the model is pinned (prefix seed continues in bg)."""
+        if self._pin_gate is not None:
+            self._pin_gate.set()
+
+    def pin_pending(self) -> bool:
+        """True while startup model pinning is still in flight."""
+        gate = self._pin_gate
+        return gate is not None and not gate.is_set()
+
     def mark_warmup_done(self) -> None:
         """Release waiters. Safe to call when warmup was never armed."""
+        if self._pin_gate is not None:
+            self._pin_gate.set()
         if self._warmup_gate is not None:
             self._warmup_gate.set()
 

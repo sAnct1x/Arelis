@@ -125,16 +125,13 @@ def match_desk_intent(text: str) -> tuple[str, str] | None:
 
 
 _SOLAR_PAGE = re.compile(r"(?i)\bsolar\s+(?:lab|system)\b")
-_HANDS_PAGE = re.compile(r"(?i)\b(?:toy\s+area|hands(?:\s+sandbox)?|sandbox)\b")
 
 
 def world_page_for(text: str) -> str:
-    """solar / hands when the words name a page; empty means Reality's chooser."""
+    """'solar' when the words name Solar System; empty means Reality's default page."""
     raw = text or ""
     if _SOLAR_PAGE.search(raw):
         return "solar"
-    if _HANDS_PAGE.search(raw):
-        return "hands"
     return ""
 
 

@@ -284,12 +284,17 @@ async def _run_model_warmup(
     *,
     prefix: PrefixWarmup | None = None,
 ) -> None:
+    mark_pin_done = getattr(router, "mark_pin_done", None)
     if not router.warm_on_start:
+        if callable(mark_pin_done):
+            mark_pin_done()
         return
     role = router.default_role
     try:
         model = router.model_for(role)
     except RuntimeError:
+        if callable(mark_pin_done):
+            mark_pin_done()
         return
     try:
         await router.warm_default()
@@ -314,6 +319,9 @@ async def _run_model_warmup(
                 {"message": WARMUP_PINNED},
             )
         )
+    finally:
+        if callable(mark_pin_done):
+            mark_pin_done()
     # A failed pin used to return here and open the gate with no seed, so the
     # first turn prefills cold. The seed still has to finish before that gate opens.
     if prefix is not None:

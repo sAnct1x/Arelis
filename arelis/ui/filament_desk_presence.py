@@ -5,17 +5,24 @@ from __future__ import annotations
 import sys
 from typing import Any
 
-from PySide6.QtCore import QByteArray, QRect
+from PySide6.QtCore import QByteArray, QRect, Qt
 from PySide6.QtWidgets import QMenu
 
 from arelis.ui.filament_field import filament_row_desks
 from arelis.ui.filament_tile import apply_tile_size, flush_tile_geom
-from arelis.ui.hands_host import apply_hands_face
 from arelis.ui.theme import active_theme
 from arelis.ui.world_host import world_available
 
+_DESK_DEFAULTS = {
+    "active_theme": active_theme,
+    "filament_row_desks": filament_row_desks,
+    "world_available": world_available,
+}
+
 
 def _desk_attr(name: str, default: Any) -> Any:
+    if default is not _DESK_DEFAULTS.get(name):
+        return default
     mod = sys.modules.get("arelis.ui.filament_desk")
     return getattr(mod, name, default) if mod is not None else default
 
@@ -31,7 +38,13 @@ def enter_presence(desk: Any) -> None:
     was_max = w.isMaximized()
     parked_geo = QByteArray(w.saveGeometry())
     if was_full or was_max:
-        w.showNormal()
+        if w.isVisible():
+            w.showNormal()
+        else:
+            w.setWindowState(
+                w.windowState()
+                & ~(Qt.WindowState.WindowFullScreen | Qt.WindowState.WindowMaximized)
+            )
     w._filament_woken = False
     w._filament_home = None
     desk._filament_pin_home()
@@ -83,6 +96,10 @@ def enter_presence(desk: Any) -> None:
     sync_idle_mode(w)
     desk._place_filament_floats()
     desk._filament_apply_shape()
+    from arelis.ui.sanctuary_presence import ensure_sanctuary_pulse, sync_sanctuary_stance
+
+    sync_sanctuary_stance(w)
+    ensure_sanctuary_pulse(w)
     w._flush_glass_surface()
     w.update()
 
@@ -188,16 +205,13 @@ def sync_filament_face(desk: Any) -> None:
     floats = getattr(w, "_filament_floats", None)
     if floats is None:
         return
-    hands_fn = _desk_attr("apply_hands_face", apply_hands_face)
     if on:
         desk.take_hwnd()
         floats.setVisible(True)
         desk._place_filament_floats()
-        hands_fn(w)
     else:
         floats.setVisible(False)
         desk.release_hwnd()
-        hands_fn(w)
     empty = getattr(getattr(w, "chat", None), "empty", None)
     if empty is not None and hasattr(empty, "apply_theme_face"):
         empty.apply_theme_face()
@@ -254,6 +268,10 @@ def place_filament_floats(desk: Any, *, reshape: bool = True) -> None:
     w._filament.set_load("camera" if desk._filament_plate_open(camera) else "")
     floats.place(w.rect())
     desk._filament_sync_tethers()
+    from arelis.ui.sanctuary_presence import ensure_sanctuary_pulse, sync_sanctuary_stance
+
+    sync_sanctuary_stance(w)
+    ensure_sanctuary_pulse(w)
     if reshape:
         desk._filament_apply_shape()
 
@@ -283,9 +301,16 @@ def sync_tethers(desk: Any) -> None:
 
 
 def on_filament_float(desk: Any, name: str) -> None:
+    from arelis.ui.sanctuary_presence import react_to_panel_closed, react_to_user_open
+
     w = desk.window
     if name == "chat":
-        desk._filament_set_chat_open(not w._filament_chat_open)
+        was_open = bool(w._filament_chat_open)
+        desk._filament_set_chat_open(not was_open)
+        if not was_open:
+            react_to_user_open(w, "chat")
+        else:
+            react_to_panel_closed(w, "chat")
         return
     actions = {
         "history": w.act_history,
@@ -294,10 +319,29 @@ def on_filament_float(desk: Any, name: str) -> None:
         "notify": w.act_notifications,
         "contacts": w.act_contacts,
     }
-    if name in actions:
-        actions[name].trigger()
-    elif name == "reality":
-        desk._filament_open_reality()
+    plates = {
+        "history": getattr(w, "history_dock", None),
+        "days": getattr(w, "calendar_window", None),
+        "camera": getattr(w, "camera_dock", None),
+        "notify": getattr(w, "notify_inbox", None),
+        "contacts": getattr(w, "contacts_inbox", None),
+        "reality": getattr(w, "world_window", None),
+    }
+    if name not in actions and name != "reality":
+        return
+
+    def do_open() -> None:
+        if name == "reality":
+            desk._filament_open_reality()
+        else:
+            actions[name].trigger()
+
+    was_open = desk._filament_plate_open(plates.get(name))
+    do_open()
+    if not was_open:
+        react_to_user_open(w, name)
+    else:
+        react_to_panel_closed(w, name)
 
 
 def open_reality(desk: Any) -> None:
@@ -433,6 +477,7 @@ def build_filament_menu(desk: Any) -> QMenu:
     menu = QMenu(w)
     menu.setObjectName("FilamentMenu")
     from arelis.i18n import tr
+    from arelis.ui.avatar_actions import DANCE_MENU, GESTURE_MENU
     from arelis.ui.settings_host import open_settings
 
     themes = QMenu(tr("themes"), menu)
@@ -451,6 +496,36 @@ def build_filament_menu(desk: Any) -> QMenu:
     chat.setCheckable(True)
     chat.setChecked(bool(w._filament_chat_open))
     chat.triggered.connect(lambda c=False: desk._filament_set_chat_open(bool(c)))
+    panel = getattr(w, "persona_panel", None)
+    dance_menu = QMenu("dance", menu)
+    menu.addMenu(dance_menu)
+    dancing_now = bool(panel is not None and getattr(panel, "is_dancing", lambda: False)())
+    toggle_dance = dance_menu.addAction("dance (shuffle)")
+    toggle_dance.setCheckable(True)
+    toggle_dance.setChecked(dancing_now)
+    toggle_dance.triggered.connect(
+        lambda c=False, p=panel: p.set_dancing(bool(c), "") if p is not None else None
+    )
+    dance_menu.addSeparator()
+    for label, clip in DANCE_MENU:
+        if not clip:
+            continue
+        d_act = dance_menu.addAction(label)
+        d_act.triggered.connect(
+            lambda _c=False, p=panel, cl=clip: p.set_dancing(True, cl) if p is not None else None
+        )
+    if dancing_now:
+        stop_act = dance_menu.addAction("stop dancing")
+        stop_act.triggered.connect(
+            lambda _c=False, p=panel: p.set_dancing(False, "") if p is not None else None
+        )
+    gesture_menu = QMenu("gestures", menu)
+    menu.addMenu(gesture_menu)
+    for label, clip in GESTURE_MENU:
+        g_act = gesture_menu.addAction(label)
+        g_act.triggered.connect(
+            lambda _c=False, p=panel, cl=clip: p.trigger_gesture(cl) if p is not None else None
+        )
     desks = QMenu("desks", menu)
     menu.addMenu(desks)
     have = len(_desk_attr("filament_row_desks", filament_row_desks)(w, w._filament_home)[0])

@@ -1,0 +1,854 @@
+"""Live real-time underwater XPBD/Verlet cloth solver for Arelis's unified 360-deg sheer gown.
+
+Exposes ``OracleClothGeometry(QQuick3DGeometry)`` to QML (`Arelis.PersonaQ3D 1.0`).
+Reads Ellah's live bone transforms (`sceneTransform` / `scenePosition`) every frame, pins the
+draped torso (`rows 0..bodice_rows-3`) AND true 3D left-shoulder strap arch identically to
+`skinL10`, blends smoothly across waist rows into buoyant, non-collapsing 360-deg underwater
+XPBD cloth with calibrated glute/thigh/knee/calf/torso/forearm colliders and wide-arm/bow wakes.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import time
+from typing import Any
+
+import numpy as np
+from PySide6.QtCore import Property, QByteArray, QObject, Signal, Slot
+from PySide6.QtGui import QMatrix4x4, QVector3D
+from PySide6.QtQml import QmlElement
+from PySide6.QtQuick3D import QQuick3DGeometry
+
+from arelis.ui.persona_q3d.geometry import LOG, MISSING, local_path
+
+QML_IMPORT_NAME = "Arelis.PersonaQ3D"
+QML_IMPORT_MAJOR_VERSION = 1
+
+_A = QQuick3DGeometry.Attribute
+
+COLLIDER_BONE_NAMES = (
+    "CC_Base_Hip",
+    "CC_Base_Pelvis",
+    "CC_Base_Waist",
+    "CC_Base_Spine01",
+    "CC_Base_Spine02",
+    "CC_Base_L_Thigh",
+    "CC_Base_L_Calf",
+    "CC_Base_L_Foot",
+    "CC_Base_R_Thigh",
+    "CC_Base_R_Calf",
+    "CC_Base_R_Foot",
+    "CC_Base_L_Upperarm",
+    "CC_Base_L_Forearm",
+    "CC_Base_L_Hand",
+    "CC_Base_R_Upperarm",
+    "CC_Base_R_Forearm",
+    "CC_Base_R_Hand",
+)
+
+
+def _find_child(node: QObject, name: str) -> QObject | None:
+    if node is None:
+        return None
+    if node.objectName() == name:
+        return node
+    return node.findChild(QObject, name)
+
+
+def _mat4_row_major(obj: QObject | None) -> np.ndarray | None:
+    if obj is None:
+        return None
+    val = obj.property("sceneTransform")
+    if isinstance(val, QMatrix4x4):
+        return np.array(val.copyDataTo(), dtype=np.float32).reshape(4, 4)
+    return None
+
+
+def _constrain_grid_slices(
+    a: np.ndarray,
+    b: np.ndarray,
+    rest: np.ndarray,
+    wa: float | np.ndarray,
+    wb: float | np.ndarray,
+    k_stretch: float,
+    k_comp: float,
+) -> None:
+    """Apply unilateral distance constraint directly on contiguous 2D grid slices `(R, T, 3)`."""
+    d = b - a
+    dist = np.sqrt(np.sum(d * d, axis=-1))
+    ratio = dist / np.maximum(rest, 1e-6)
+    k = np.where(ratio >= 1.0, k_stretch, np.where(ratio < 0.86, k_comp, 0.0))
+    err = np.where(k > 0.0, (dist - rest) * k / np.maximum(dist, 1e-6), 0.0)
+    w_tot = wa + wb
+    scale = err / np.maximum(w_tot, 1e-6)
+    corr = d * scale[..., None]
+    if isinstance(wa, np.ndarray) or wa > 0.0:
+        a += corr * (wa[..., None] if isinstance(wa, np.ndarray) else wa)
+    if isinstance(wb, np.ndarray) or wb > 0.0:
+        b -= corr * (wb[..., None] if isinstance(wb, np.ndarray) else wb)
+
+
+@QmlElement
+class OracleClothGeometry(QQuick3DGeometry):
+    """Real-time underwater XPBD cloth geometry synced to Ellah's animated skeleton."""
+
+    changed = Signal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._source = ""
+        self._target_node: QObject | None = None
+        self._loaded = False
+        self._initialized = False
+
+        self._n_rings = 0
+        self._n_theta = 0
+        self._n_gown = 0
+        self._bodice_rows = 13
+        self._pin_rows = 11
+        self._slit_row = 20
+        self._strap_arch = 0
+        self._strap_width = 0
+        self._strap_verts = 0
+        self._v_count = 0
+
+        self._rest_pos = np.zeros((0, 3), dtype=np.float32)
+        self._rest_nrm = np.zeros((0, 3), dtype=np.float32)
+        self._uv = np.zeros((0, 2), dtype=np.float32)
+        self._veil = np.zeros((0, 2), dtype=np.float32)
+        self._rest_curv = np.zeros((0, 0), dtype=np.float32)
+        self._upper_curv_mask = np.zeros((0, 1), dtype=np.float32)
+        self._skirt_v_frac = np.zeros(0, dtype=np.float32)
+        self._theta_arr = np.zeros(0, dtype=np.float32)
+        self._index_bytes = b""
+
+        self._skin_src_pos = np.zeros((0, 3), dtype=np.float32)
+        self._bodice_si = np.zeros((0, 4), dtype=np.int32)
+        self._bodice_sw = np.zeros((0, 4), dtype=np.float32)
+        self._bodice_bones: list[int] = []
+        self._inv_bind = np.zeros((0, 4, 4), dtype=np.float32)
+        self._joint_names: list[str] = []
+        self._bone_nodes: dict[str, QObject | None] = {}
+        self._bones_bound = False
+
+        self._p = np.zeros((0, 3), dtype=np.float32)
+        self._p_prev = np.zeros((0, 3), dtype=np.float32)
+        self._prev_fig_mat: np.ndarray | None = None
+        self._prev_arm_pts: dict[str, np.ndarray] = {}
+        self._arm_vel: dict[str, np.ndarray] = {}
+        self._vbuf = np.zeros((0, 10), dtype=np.float32)
+
+        self._w_grid = np.zeros((0, 0), dtype=np.float32)
+        self._rl_warp_even = np.zeros(0, dtype=np.float32)
+        self._rl_warp_odd = np.zeros(0, dtype=np.float32)
+        self._rl_weft_even = np.zeros(0, dtype=np.float32)
+        self._rl_weft_odd = np.zeros(0, dtype=np.float32)
+        self._rl_yoke_seam = np.zeros(0, dtype=np.float32)
+        self._rl_shear_a = np.zeros(0, dtype=np.float32)
+        self._rl_shear_b = np.zeros(0, dtype=np.float32)
+
+        self._last_step_ms = 0.0
+
+    def _get_source(self) -> str:
+        return self._source
+
+    def _set_source(self, value: str) -> None:
+        if value != self._source:
+            self._source = value
+            self._load_assets()
+            self.changed.emit()
+
+    def _get_target_node(self) -> QObject | None:
+        return self._target_node
+
+    def _set_target_node(self, node: QObject | None) -> None:
+        if node is not self._target_node:
+            self._target_node = node
+            self._bone_nodes.clear()
+            self._bones_bound = False
+            self._initialized = False
+            self.changed.emit()
+
+    def _get_last_step_ms(self) -> float:
+        return self._last_step_ms
+
+    source = Property(str, _get_source, _set_source, notify=changed)
+    targetNode = Property(  # noqa: N815
+        QObject, _get_target_node, _set_target_node, notify=changed
+    )
+    lastStepMs = Property(float, _get_last_step_ms, notify=changed)  # noqa: N815
+
+    def _load_assets(self) -> None:
+        if not self._source:
+            return
+        base = local_path(self._source)
+        pos_file = base.with_name(base.name + "_position.bin")
+        meta_file = base.with_name(base.name + "_meta.json")
+        if not pos_file.is_file() or not meta_file.is_file():
+            LOG.error("[avatar] qq3d gown geometry missing: %s", base)
+            MISSING.append(str(base))
+            return
+
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        self._n_rings = int(meta["n_rings"])
+        self._n_theta = int(meta["n_theta"])
+        self._n_gown = self._n_rings * self._n_theta
+        self._bodice_rows = int(meta["bodice_rows"])
+        self._pin_rows = max(1, self._bodice_rows - 2)
+        self._slit_row = int(meta["slit_start_row"])
+        self._strap_arch = int(meta.get("strap_arch", 0))
+        self._strap_width = int(meta.get("strap_width", 0))
+        self._strap_verts = int(meta.get("strap_verts", 0))
+        self._bodice_bones = [int(x) for x in meta["bodice_bones"]]
+        self._joint_names = [str(x) for x in meta["joint_names"]]
+
+        self._rest_pos = np.fromfile(pos_file, np.float32).reshape(-1, 3)
+        self._rest_nrm = np.fromfile(
+            base.with_name(base.name + "_normal.bin"), np.float32
+        ).reshape(-1, 3)
+        self._uv = np.fromfile(
+            base.with_name(base.name + "_uv.bin"), np.float32
+        ).reshape(-1, 2)
+        self._veil = np.fromfile(
+            base.with_name(base.name + "_veil.bin"), np.float32
+        ).reshape(-1, 2)
+        self._rest_curv = (
+            self._veil[: self._n_gown, 1].reshape(self._n_rings, self._n_theta).copy()
+        )
+        r_idx = np.arange(self._n_rings, dtype=np.float32)[:, None]
+        t_fade = np.clip((r_idx - (self._pin_rows - 2)) / 5.0, 0.0, 1.0)
+        self._upper_curv_mask = (1.0 - t_fade).astype(np.float32)
+
+        # Normalized skirt fraction (0 above waist, 1 at hem) for radial buoyancy
+        vf_ring = np.clip(
+            (np.arange(self._n_rings, dtype=np.float32) - self._pin_rows)
+            / max(self._n_rings - 1 - self._pin_rows, 1),
+            0.0,
+            1.0,
+        )
+        self._skirt_v_frac = np.repeat(vf_ring, self._n_theta)
+        th_ring = np.linspace(0.0, 2.0 * math.pi, self._n_theta, endpoint=False, dtype=np.float32)
+        self._theta_arr = np.tile(th_ring, self._n_rings)
+
+        self._index_bytes = base.with_name(base.name + "_index.bin").read_bytes()
+        self._bodice_si = (
+            np.fromfile(base.with_name(base.name + "_bodice_skinIndex.bin"), np.float32)
+            .reshape(-1, 4)
+            .astype(np.int32)
+        )
+        self._bodice_sw = np.fromfile(
+            base.with_name(base.name + "_bodice_skinWeight.bin"), np.float32
+        ).reshape(-1, 4)
+        self._inv_bind = np.fromfile(
+            base.with_name(base.name + "_inv_bind.bin"), np.float32
+        ).reshape(-1, 4, 4)
+
+        n_br = self._bodice_rows * self._n_theta
+        if self._strap_verts > 0:
+            self._skin_src_pos = np.concatenate(
+                [self._rest_pos[:n_br], self._rest_pos[self._n_gown :]], axis=0
+            )
+        else:
+            self._skin_src_pos = self._rest_pos[:n_br]
+
+        self._v_count = len(self._rest_pos)
+        self._build_grid_rest_lengths()
+
+        self._p = self._rest_pos.copy()
+        self._p_prev = self._rest_pos.copy()
+        self._vbuf = np.zeros((self._v_count, 10), dtype=np.float32)
+        self._vbuf[:, 0:3] = self._rest_pos
+        self._vbuf[:, 3:6] = self._rest_nrm
+        self._vbuf[:, 6:8] = self._uv
+        self._vbuf[:, 8:10] = self._veil
+
+        self.clear()
+        self.setVertexData(QByteArray(self._vbuf.tobytes()))
+        self.setStride(40)
+        self.addAttribute(_A.Semantic.PositionSemantic, 0, _A.ComponentType.F32Type)
+        self.addAttribute(_A.Semantic.NormalSemantic, 12, _A.ComponentType.F32Type)
+        self.addAttribute(_A.Semantic.TexCoord0Semantic, 24, _A.ComponentType.F32Type)
+        self.addAttribute(_A.Semantic.TexCoord1Semantic, 32, _A.ComponentType.F32Type)
+        self.setIndexData(QByteArray(self._index_bytes))
+        self.addAttribute(_A.Semantic.IndexSemantic, 0, _A.ComponentType.U32Type)
+        self.setPrimitiveType(QQuick3DGeometry.PrimitiveType.Triangles)
+        self.setBounds(QVector3D(-2.0, -0.5, -2.0), QVector3D(2.0, 2.5, 2.0))
+        self.update()
+        self._loaded = True
+        self._initialized = False
+
+    def _build_grid_rest_lengths(self) -> None:
+        nr, nt = self._n_rings, self._n_theta
+        sr = self._pin_rows - 1
+        slit_rel = self._slit_row - sr
+        rg = self._rest_pos[: self._n_gown].reshape(nr, nt, 3)[sr:]
+
+        w = np.ones((nr, nt), dtype=np.float32)
+        w[: self._pin_rows, :] = 0.0
+        w[self._pin_rows, :] = 0.35
+        if self._pin_rows + 1 < nr:
+            w[self._pin_rows + 1, :] = 0.75
+        self._w_grid = w[sr:]
+
+        self._rl_warp_even = np.linalg.norm(rg[1::2] - rg[0:-1:2], axis=-1).astype(np.float32)
+        self._rl_warp_odd = np.linalg.norm(rg[2::2] - rg[1:-1:2], axis=-1).astype(np.float32)
+
+        self._rl_weft_even = np.linalg.norm(
+            rg[1:, 1::2] - rg[1:, 0:-1:2], axis=-1
+        ).astype(np.float32)
+        self._rl_weft_odd = np.linalg.norm(
+            rg[1:, 2::2] - rg[1:, 1:-1:2], axis=-1
+        ).astype(np.float32)
+        self._rl_yoke_seam = np.linalg.norm(
+            rg[1:slit_rel, 0] - rg[1:slit_rel, -1], axis=-1
+        ).astype(np.float32)
+
+        self._rl_shear_a = np.linalg.norm(rg[1:, 1:] - rg[:-1, :-1], axis=-1).astype(np.float32)
+        self._rl_shear_b = np.linalg.norm(rg[1:, :-1] - rg[:-1, 1:], axis=-1).astype(np.float32)
+
+    def _bind_bones(self) -> bool:
+        if self._target_node is None:
+            return False
+        if self._bones_bound:
+            return True
+        needed = set(COLLIDER_BONE_NAMES)
+        for j in self._bodice_bones:
+            needed.add(self._joint_names[j])
+        for name in needed:
+            self._bone_nodes[name] = _find_child(self._target_node, name)
+        self._bones_bound = self._bone_nodes.get("CC_Base_Pelvis") is not None
+        return self._bones_bound
+
+    def _bone_pos(self, name: str) -> np.ndarray | None:
+        node = self._bone_nodes.get(name)
+        if node is None:
+            return None
+        v = node.property("scenePosition")
+        if isinstance(v, QVector3D):
+            return np.array([v.x(), v.y(), v.z()], dtype=np.float32)
+        return None
+
+    def _eval_skinned_pins(self) -> tuple[np.ndarray, np.ndarray | None] | None:
+        """Evaluate world-space skinned positions for bodice rows AND 3D shoulder strap arch."""
+        nt, br = self._n_theta, self._bodice_rows
+        skin_mats: dict[int, np.ndarray] = {}
+        for j in self._bodice_bones:
+            node = self._bone_nodes.get(self._joint_names[j])
+            m = _mat4_row_major(node)
+            if m is None:
+                return None
+            skin_mats[j] = m @ self._inv_bind[j]
+
+        n_pts = len(self._skin_src_pos)
+        pts_h = np.concatenate([self._skin_src_pos, np.ones((n_pts, 1), dtype=np.float32)], axis=1)
+        out = np.zeros((n_pts, 3), dtype=np.float32)
+        for slot in range(4):
+            w = self._bodice_sw[:, slot : slot + 1]
+            j_arr = self._bodice_si[:, slot]
+            for j in self._bodice_bones:
+                sel = j_arr == j
+                if sel.any():
+                    out[sel] += (pts_h[sel] @ skin_mats[j].T)[:, :3] * w[sel]
+
+        n_br = br * nt
+        bodice_pins = out[:n_br].reshape(br, nt, 3)
+        strap_pins = out[n_br:] if self._strap_verts > 0 else None
+        return bodice_pins, strap_pins
+
+    def _build_capsules_batch(
+        self,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        a_list: list[np.ndarray] = []
+        b_list: list[np.ndarray] = []
+        r0_list: list[float] = []
+        r1_list: list[float] = []
+
+        pelvis_m = _mat4_row_major(self._bone_nodes.get("CC_Base_Pelvis"))
+        if pelvis_m is not None:
+            right = pelvis_m[:3, 0]
+            up = pelvis_m[:3, 1]
+            fwd = pelvis_m[:3, 2]
+            right = right / max(float(np.linalg.norm(right)), 1e-5)
+            up = up / max(float(np.linalg.norm(up)), 1e-5)
+            fwd = fwd / max(float(np.linalg.norm(fwd)), 1e-5)
+        else:
+            right = np.array([1.0, 0.0, 0.0], np.float32)
+            up = np.array([0.0, 1.0, 0.0], np.float32)
+            fwd = np.array([0.0, 0.0, 1.0], np.float32)
+
+        pelvis = self._bone_pos("CC_Base_Pelvis")
+        waist = self._bone_pos("CC_Base_Waist")
+        spine2 = self._bone_pos("CC_Base_Spine02")
+        lt = self._bone_pos("CC_Base_L_Thigh")
+        lc = self._bone_pos("CC_Base_L_Calf")
+        lf = self._bone_pos("CC_Base_L_Foot")
+        rt = self._bone_pos("CC_Base_R_Thigh")
+        rc = self._bone_pos("CC_Base_R_Calf")
+        rf = self._bone_pos("CC_Base_R_Foot")
+
+        def add(p0: np.ndarray, p1: np.ndarray, rad0: float, rad1: float) -> None:
+            a_list.append(p0)
+            b_list.append(p1)
+            r0_list.append(rad0)
+            r1_list.append(rad1)
+
+        if pelvis is not None and waist is not None:
+            add(pelvis, waist, 0.110, 0.098)
+        if waist is not None and spine2 is not None:
+            add(waist, spine2, 0.100, 0.114)
+
+        if pelvis is not None:
+            # Rear glute pad tucked strictly inside real +/-0.182 m hip silhouette
+            add(
+                pelvis + right * 0.052 - fwd * 0.056 - up * 0.080,
+                pelvis - right * 0.052 - fwd * 0.056 - up * 0.080,
+                0.104,
+                0.104,
+            )
+
+        for t, c, f in ((lt, lc, lf), (rt, rc, rf)):
+            if t is not None and c is not None:
+                # Tucked slightly below hip socket so outer collider never flares past hips
+                add(t + fwd * 0.016 - up * 0.035, c + fwd * 0.012, 0.088, 0.084)
+            if c is not None and f is not None:
+                add(c, f, 0.082, 0.056)
+
+        arm_pairs = (
+            ("CC_Base_L_Forearm", "CC_Base_L_Hand"),
+            ("CC_Base_R_Forearm", "CC_Base_R_Hand"),
+        )
+        for arm_f, arm_h in arm_pairs:
+            af = self._bone_pos(arm_f)
+            ah = self._bone_pos(arm_h)
+            if af is not None and ah is not None:
+                add(af, ah, 0.050, 0.042)
+
+        return (
+            np.asarray(a_list, dtype=np.float32),
+            np.asarray(b_list, dtype=np.float32),
+            np.asarray(r0_list, dtype=np.float32),
+            np.asarray(r1_list, dtype=np.float32),
+        )
+
+    def _solve_capsules_vectorized(
+        self,
+        free_pts: np.ndarray,
+        ca: np.ndarray,
+        cb: np.ndarray,
+        cr0: np.ndarray,
+        cr1: np.ndarray,
+    ) -> None:
+        if len(ca) == 0:
+            return
+        ab = cb - ca
+        len_sq = np.maximum(np.sum(ab * ab, axis=1), 1e-6)
+        ap = free_pts[:, None, :] - ca[None, :, :]
+        t = np.clip(np.sum(ap * ab[None, :, :], axis=2) / len_sq[None, :], 0.0, 1.0)
+        closest = ca[None, :, :] + t[:, :, None] * ab[None, :, :]
+        rad = cr0[None, :] + (cr1 - cr0)[None, :] * t
+        diff = free_pts[:, None, :] - closest
+        dist = np.sqrt(np.sum(diff * diff, axis=2))
+        pen = rad - dist
+        best_k = np.argmax(pen, axis=1)
+        m_idx = np.arange(len(free_pts))
+        best_pen = pen[m_idx, best_k]
+        hit = best_pen > 0.0
+        if hit.any():
+            hi = m_idx[hit]
+            hk = best_k[hit]
+            n = diff[hi, hk] / np.maximum(dist[hi, hk, None], 1e-5)
+            free_pts[hi] = closest[hi, hk] + n * rad[hi, hk, None]
+
+    def _compute_gown_normals_and_curv(self, p_grid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        slit = self._slit_row
+        dp_r = np.empty_like(p_grid)
+        dp_r[0] = p_grid[1] - p_grid[0]
+        dp_r[-1] = p_grid[-1] - p_grid[-2]
+        dp_r[1:-1] = 0.5 * (p_grid[2:] - p_grid[:-2])
+
+        dp_t = np.roll(p_grid, -1, axis=1) - np.roll(p_grid, 1, axis=1)
+        dp_t[slit:, 0] = p_grid[slit:, 1] - p_grid[slit:, 0]
+        dp_t[slit:, -1] = p_grid[slit:, -1] - p_grid[slit:, -2]
+
+        nrm = np.cross(dp_r, dp_t)
+        pelvis = self._bone_pos("CC_Base_Pelvis")
+        spine2 = self._bone_pos("CC_Base_Spine02")
+        if pelvis is not None:
+            center_x = 0.5 * (pelvis[0] + (spine2[0] if spine2 is not None else pelvis[0]))
+            center_z = 0.5 * (pelvis[2] + (spine2[2] if spine2 is not None else pelvis[2]))
+            rad = np.empty_like(p_grid)
+            rad[:, :, 0] = p_grid[:, :, 0] - center_x
+            rad[:, :, 1] = 0.0
+            rad[:, :, 2] = p_grid[:, :, 2] - center_z
+            flip = np.sum(nrm * rad, axis=2) < 0.0
+            nrm[flip] = -nrm[flip]
+
+        nrm /= np.maximum(np.sqrt(np.sum(nrm * nrm, axis=2, keepdims=True)), 1e-6)
+
+        lap_t = np.roll(p_grid, -1, axis=1) + np.roll(p_grid, 1, axis=1) - 2.0 * p_grid
+        lap_t[slit:, 0] = 0.0
+        lap_t[slit:, -1] = 0.0
+        curv_live = np.clip(np.sqrt(np.sum(lap_t * lap_t, axis=2)) * 82.0, 0.0, 1.0)
+        curv = np.maximum(curv_live, self._rest_curv * self._upper_curv_mask)
+        return nrm, curv
+
+    def _compute_strap_normals(self, s_pts: np.ndarray) -> np.ndarray:
+        sg = s_pts.reshape(self._strap_arch, self._strap_width, 3)
+        da = np.empty_like(sg)
+        da[0] = sg[1] - sg[0]
+        da[-1] = sg[-1] - sg[-2]
+        da[1:-1] = 0.5 * (sg[2:] - sg[:-2])
+        dw = np.empty_like(sg)
+        dw[:, 0] = sg[:, 1] - sg[:, 0]
+        dw[:, -1] = sg[:, -1] - sg[:, -2]
+        dw[:, 1:-1] = 0.5 * (sg[:, 2:] - sg[:, :-2])
+        sn = np.cross(dw, da)
+        pelvis = self._bone_pos("CC_Base_Pelvis")
+        spine2 = self._bone_pos("CC_Base_Spine02")
+        up_ref = (spine2 - pelvis) if (pelvis is not None and spine2 is not None) else None
+        if up_ref is None or float(np.linalg.norm(up_ref)) < 1e-4:
+            up_ref = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+        else:
+            up_ref = up_ref / float(np.linalg.norm(up_ref))
+        flip = np.sum(sn * up_ref[None, None, :], axis=2) < 0.0
+        sn[flip] = -sn[flip]
+        sn /= np.maximum(np.sqrt(np.sum(sn * sn, axis=2, keepdims=True)), 1e-6)
+        return sn.reshape(-1, 3)
+
+    def _blend_strap_root_normals(
+        self,
+        gown_pts: np.ndarray,
+        gown_nrm: np.ndarray,
+        strap_pts: np.ndarray,
+        strap_nrm: np.ndarray,
+    ) -> np.ndarray:
+        """Blend shoulder drape normals tangentially into gown Row 0 at front/back roots."""
+        sa, sw = self._strap_arch, self._strap_width
+        sg = strap_pts.reshape(sa, sw, 3)
+        sn = strap_nrm.reshape(sa, sw, 3).copy()
+        row0_p = gown_pts[: self._n_theta]
+        row0_n = gown_nrm[0]
+        for root_ai, step_dir in ((0, 1), (sa - 1, -1)):
+            d2 = np.sum((sg[root_ai, :, None, :] - row0_p[None, :, :]) ** 2, axis=-1)
+            nearest = np.argmin(d2, axis=1)
+            target_n = row0_n[nearest]
+            for k, w in ((0, 0.85), (1, 0.55), (2, 0.25)):
+                ai = root_ai + step_dir * k
+                sn[ai] = sn[ai] * (1.0 - w) + target_n * w
+        sn /= np.maximum(np.sqrt(np.sum(sn * sn, axis=2, keepdims=True)), 1e-6)
+        return sn.reshape(-1, 3)
+
+    def _run_constraints(
+        self,
+        gown_flat: np.ndarray,
+        bodice_pins: np.ndarray,
+        capsules: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+        iters: int,
+    ) -> None:
+        nr, nt = self._n_rings, self._n_theta
+        pr = self._pin_rows
+        sr = pr - 1
+        slit_rel = self._slit_row - sr
+
+        pg_full = gown_flat.reshape(nr, nt, 3)
+        pg = pg_full[sr:]
+        wg = self._w_grid
+        ca, cb, cr0, cr1 = capsules
+        free_slice = gown_flat[pr * nt :]
+
+        for _ in range(iters):
+            pg_full[:pr] = bodice_pins[:pr]
+            pg_full[pr] = 0.35 * pg_full[pr] + 0.65 * bodice_pins[pr]
+            if pr + 1 < len(bodice_pins):
+                pg_full[pr + 1] = 0.75 * pg_full[pr + 1] + 0.25 * bodice_pins[pr + 1]
+
+            _constrain_grid_slices(
+                pg[0:-1:2], pg[1::2], self._rl_warp_even, wg[0:-1:2], wg[1::2], 0.94, 0.42
+            )
+            _constrain_grid_slices(
+                pg[1:-1:2], pg[2::2], self._rl_warp_odd, wg[1:-1:2], wg[2::2], 0.94, 0.42
+            )
+            _constrain_grid_slices(
+                pg[1:, 0:-1:2],
+                pg[1:, 1::2],
+                self._rl_weft_even,
+                wg[1:, 0:-1:2],
+                wg[1:, 1::2],
+                0.86,
+                0.36,
+            )
+            _constrain_grid_slices(
+                pg[1:, 1:-1:2],
+                pg[1:, 2::2],
+                self._rl_weft_odd,
+                wg[1:, 1:-1:2],
+                wg[1:, 2::2],
+                0.86,
+                0.36,
+            )
+            _constrain_grid_slices(
+                pg[1:slit_rel, -1],
+                pg[1:slit_rel, 0],
+                self._rl_yoke_seam,
+                wg[1:slit_rel, -1],
+                wg[1:slit_rel, 0],
+                0.86,
+                0.36,
+            )
+            _constrain_grid_slices(
+                pg[:-1, :-1], pg[1:, 1:], self._rl_shear_a, wg[:-1, :-1], wg[1:, 1:], 0.38, 0.14
+            )
+            _constrain_grid_slices(
+                pg[:-1, 1:], pg[1:, :-1], self._rl_shear_b, wg[:-1, 1:], wg[1:, :-1], 0.38, 0.14
+            )
+
+            avg_t = 0.5 * (np.roll(pg[2:], -1, axis=1) + np.roll(pg[2:], 1, axis=1))
+            avg_t[slit_rel - 2 :, 0] = pg[slit_rel:, 0]
+            avg_t[slit_rel - 2 :, -1] = pg[slit_rel:, -1]
+            pg[2:] = 0.94 * pg[2:] + 0.06 * avg_t
+
+            self._solve_capsules_vectorized(free_slice, ca, cb, cr0, cr1)
+            free_slice[:, 1] = np.maximum(free_slice[:, 1], 0.035)
+            pg_full[:pr] = bodice_pins[:pr]
+
+        # Final post-smoothing collision clamp so zero knee/glute poke-through remains
+        self._solve_capsules_vectorized(free_slice, ca, cb, cr0, cr1)
+
+    def _initialize_pose(self, fig_mat: np.ndarray) -> None:
+        ones = np.ones((self._v_count, 1), dtype=np.float32)
+        world = (np.concatenate([self._rest_pos, ones], axis=1) @ fig_mat.T)[:, :3]
+        self._p = world.copy()
+        self._p_prev = world.copy()
+        self._prev_fig_mat = fig_mat.copy()
+        skinned = self._eval_skinned_pins()
+        if skinned is not None:
+            bodice_pins, strap_pins = skinned
+            pg = self._p[: self._n_gown].reshape(self._n_rings, self._n_theta, 3)
+            pg[: self._bodice_rows] = bodice_pins
+            if strap_pins is not None:
+                self._p[self._n_gown :] = strap_pins
+            capsules = self._build_capsules_batch()
+            self._run_constraints(self._p[: self._n_gown], bodice_pins, capsules, iters=10)
+            self._p_prev = self._p.copy()
+        self._prev_arm_pts.clear()
+        self._arm_vel.clear()
+        self._initialized = True
+
+    @Slot()
+    def resetCloth(self) -> None:
+        """Snap cloth cleanly to current live skeleton rest drape."""
+        self._initialized = False
+        fig_mat = _mat4_row_major(self._target_node)
+        if fig_mat is not None and self._bind_bones():
+            self._initialize_pose(fig_mat)
+            self._upload(fig_mat)
+
+    @Slot(float, float, float, float)
+    def step(self, dt: float, sim_time: float, energy: float = 0.0, speak: float = 0.0) -> None:
+        """Advance live underwater cloth simulation by `dt` seconds and upload geometry."""
+        if not self._loaded or self._target_node is None:
+            return
+        t0 = time.perf_counter()
+        if not self._bind_bones():
+            return
+        fig_mat = _mat4_row_major(self._target_node)
+        if fig_mat is None or abs(float(np.linalg.det(fig_mat[:3, :3]))) < 1e-8:
+            return
+
+        if not self._initialized:
+            self._initialize_pose(fig_mat)
+
+        if self._prev_fig_mat is not None:
+            delta_pos = float(np.linalg.norm(fig_mat[:3, 3] - self._prev_fig_mat[:3, 3]))
+            dot_fwd = float(np.dot(fig_mat[:3, 2], self._prev_fig_mat[:3, 2]))
+            if delta_pos > 0.35 or dot_fwd < 0.70:
+                rel = fig_mat @ np.linalg.inv(self._prev_fig_mat)
+                ones = np.ones((self._v_count, 1), dtype=np.float32)
+                self._p = (np.concatenate([self._p, ones], axis=1) @ rel.T)[:, :3]
+                self._p_prev = (np.concatenate([self._p_prev, ones], axis=1) @ rel.T)[:, :3]
+                self._prev_arm_pts.clear()
+        self._prev_fig_mat = fig_mat.copy()
+
+        dt = max(0.0, min(float(dt), 0.05))
+        if dt <= 1e-6:
+            self._upload(fig_mat)
+            return
+
+        skinned = self._eval_skinned_pins()
+        if skinned is None:
+            return
+        bodice_pins, strap_pins = skinned
+        if strap_pins is not None:
+            self._p[self._n_gown :] = strap_pins
+            self._p_prev[self._n_gown :] = strap_pins
+        capsules = self._build_capsules_batch()
+
+        for jname in (
+            "CC_Base_L_Hand",
+            "CC_Base_R_Hand",
+            "CC_Base_L_Forearm",
+            "CC_Base_R_Forearm",
+        ):
+            pos = self._bone_pos(jname)
+            if pos is not None:
+                prev = self._prev_arm_pts.get(jname)
+                if prev is not None:
+                    v_arm = np.clip((pos - prev) / dt, -3.2, 3.2)
+                    old = self._arm_vel.get(jname, np.zeros(3, dtype=np.float32))
+                    self._arm_vel[jname] = 0.65 * old + 0.35 * v_arm
+                else:
+                    self._arm_vel[jname] = np.zeros(3, dtype=np.float32)
+                self._prev_arm_pts[jname] = pos
+
+        n_sub = 2 if dt > 0.04 else 1
+        h = dt / n_sub
+        nt, nr = self._n_theta, self._n_rings
+        pelvis = self._bone_pos("CC_Base_Pelvis")
+        if pelvis is None:
+            pelvis = np.array([0.0, 1.07, 0.0], dtype=np.float32)
+        spine2 = self._bone_pos("CC_Base_Spine02")
+        pelvis_m = _mat4_row_major(self._bone_nodes.get("CC_Base_Pelvis"))
+        fwd = pelvis_m[:3, 2] if pelvis_m is not None else np.array([0.0, 0.0, 1.0], np.float32)
+        fwd = fwd / max(float(np.linalg.norm(fwd)), 1e-5)
+
+        en = max(0.0, min(1.0, float(energy)))
+        spk = max(0.0, min(1.0, float(speak)))
+
+        # Bow buoyancy kicks in on genuine forward lean (mx_QuickFormalBow peaks at +0.074m)
+        bow_lean = 0.0
+        if spine2 is not None:
+            sp_off = spine2 - pelvis
+            bow_lean = max(0.0, float(np.dot(sp_off, fwd)) - 0.025)
+
+        # Wide-arm spellcasting halo current when hands sweep apart
+        lh = self._prev_arm_pts.get("CC_Base_L_Hand")
+        rh = self._prev_arm_pts.get("CC_Base_R_Hand")
+        halo_amp = 0.0
+        if lh is not None and rh is not None:
+            span = float(np.linalg.norm(lh - rh))
+            halo_amp = max(0.0, min(1.0, (span - 0.78) / 0.45)) * 0.28
+
+        gown_p = self._p[: self._n_gown]
+        gown_prev = self._p_prev[: self._n_gown]
+        hip_clear = np.clip((self._skirt_v_frac - 0.24) / 0.76, 0.0, 1.0)
+        rad_buoy_w = (0.09 + halo_amp * 0.78) * (hip_clear[:, None] ** 1.5)
+
+        for _sub in range(n_sub):
+            nrm_grid, _ = self._compute_gown_normals_and_curv(gown_p.reshape(nr, nt, 3))
+            nrm_flat = nrm_grid.reshape(-1, 3)
+
+            vel = (gown_p - gown_prev) / h
+            rel_p = gown_p - pelvis[None, :]
+            ph = sim_time * 1.15
+            swirl_amp = 0.17 + 0.08 * spk + 0.09 * en
+
+            # Zero-mean omnidirectional underwater eddies + traveling circumferential wave
+            wave3 = np.sin(self._theta_arr * 3.0 - sim_time * 1.55)
+            v_water = np.empty_like(gown_p)
+            v_water[:, 0] = swirl_amp * (
+                math.sin(ph) * np.cos(rel_p[:, 1] * 3.8 + ph * 0.7)
+                + 0.50 * np.sin(rel_p[:, 2] * 5.0 - ph * 1.1)
+                + 0.30 * wave3
+            )
+            v_water[:, 2] = swirl_amp * (
+                math.cos(ph) * np.sin(rel_p[:, 1] * 3.8 + ph * 0.9)
+                + 0.50 * np.cos(rel_p[:, 0] * 5.0 + ph * 1.0)
+                + 0.30 * wave3
+            )
+            v_water[:, 1] = swirl_amp * 0.38 * np.sin(
+                rel_p[:, 0] * 4.5 + rel_p[:, 2] * 4.5 + ph * 1.3
+            )
+            v_water[:, 1] += 0.04 * spk + 0.04 * en
+
+            # Symmetric radial underwater fullness + wide-arm halo ring (zero directional bias!)
+            rad_xz = rel_p.copy()
+            rad_xz[:, 1] = 0.0
+            r_len = np.maximum(np.sqrt(np.sum(rad_xz * rad_xz, axis=1, keepdims=True)), 1e-4)
+            v_water += (rad_xz / r_len) * rad_buoy_w
+
+            if bow_lean > 0.01:
+                v_water[:, 1] += 1.25 * bow_lean * self._skirt_v_frac
+                v_water -= fwd[None, :] * (1.15 * bow_lean * self._skirt_v_frac[:, None])
+
+            for jname, v_arm in self._arm_vel.items():
+                arm_p = self._prev_arm_pts.get(jname)
+                if arm_p is None or float(np.dot(v_arm, v_arm)) < 0.01:
+                    continue
+                d2 = np.sum((gown_p - arm_p[None, :]) ** 2, axis=1)
+                falloff = np.exp(-d2 / 0.22)[:, None] * 0.42
+                v_water += falloff * v_arm[None, :]
+
+            v_rel = vel - v_water
+            vn_mag = np.sum(v_rel * nrm_flat, axis=1, keepdims=True)
+            v_n = vn_mag * nrm_flat
+            v_t = v_rel - v_n
+            vel_new = v_water + v_n * math.exp(-3.8 * h) + v_t * math.exp(-0.70 * h)
+            vel_new[:, 1] += -0.62 * h  # buoyant graceful drape (no hip bunching)
+
+            spd = np.sqrt(np.sum(vel_new * vel_new, axis=1, keepdims=True))
+            over = spd > 3.6
+            if over.any():
+                vel_new = np.where(over, vel_new * (3.6 / np.maximum(spd, 1e-5)), vel_new)
+
+            gown_prev[:] = gown_p
+            gown_p[:] = gown_p + vel_new * h
+            self._run_constraints(gown_p, bodice_pins, capsules, iters=2)
+
+        self._upload(fig_mat)
+        self._last_step_ms = (time.perf_counter() - t0) * 1000.0
+
+    def _upload(self, fig_mat: np.ndarray) -> None:
+        inv_fig = np.linalg.inv(fig_mat).astype(np.float32)
+        p_grid = self._p[: self._n_gown].reshape(self._n_rings, self._n_theta, 3)
+        gown_nrm, gown_curv = self._compute_gown_normals_and_curv(p_grid)
+
+        if self._strap_verts > 0:
+            strap_pts = self._p[self._n_gown :]
+            strap_nrm = self._compute_strap_normals(strap_pts)
+            strap_nrm = self._blend_strap_root_normals(
+                self._p[: self._n_gown], gown_nrm, strap_pts, strap_nrm
+            )
+            all_nrm = np.concatenate([gown_nrm.reshape(-1, 3), strap_nrm], axis=0)
+            all_curv = np.concatenate(
+                [gown_curv.reshape(-1), self._veil[self._n_gown :, 1]], axis=0
+            )
+        else:
+            all_nrm = gown_nrm.reshape(-1, 3)
+            all_curv = gown_curv.reshape(-1)
+
+        ones = np.ones((self._v_count, 1), dtype=np.float32)
+        local_pos = (np.concatenate([self._p, ones], axis=1) @ inv_fig.T)[:, :3]
+        inv_rot = inv_fig[:3, :3]
+        local_nrm = all_nrm @ inv_rot.T
+        local_nrm /= np.maximum(np.sqrt(np.sum(local_nrm * local_nrm, axis=1, keepdims=True)), 1e-6)
+
+        self._vbuf[:, 0:3] = local_pos
+        self._vbuf[:, 3:6] = local_nrm
+        self._vbuf[:, 6:8] = self._uv
+        self._vbuf[:, 8] = self._veil[:, 0]
+        self._vbuf[:, 9] = all_curv
+
+        self.setVertexData(QByteArray(self._vbuf.tobytes()))
+        self.update()
+
+    def diagnostics(self) -> dict[str, Any]:
+        if not self._loaded or len(self._p) == 0:
+            return {"loaded": False}
+        nt = self._n_theta
+        hem = self._p[self._n_gown - nt : self._n_gown]
+        pelvis = self._bone_pos("CC_Base_Pelvis")
+        cx, cy, cz = (float(hem[:, i].mean()) for i in range(3))
+        px = float(pelvis[0]) if pelvis is not None else 0.0
+        pz = float(pelvis[2]) if pelvis is not None else 0.0
+        rad = float(np.sqrt((hem[:, 0] - px) ** 2 + (hem[:, 2] - pz) ** 2).mean())
+        return {
+            "loaded": True,
+            "initialized": self._initialized,
+            "step_ms": round(self._last_step_ms, 3),
+            "hem_center_xyz": (round(cx, 4), round(cy, 4), round(cz, 4)),
+            "pelvis_xz": (round(px, 4), round(pz, 4)),
+            "hem_rel_dx": round(cx - px, 4),
+            "hem_rel_dz": round(cz - pz, 4),
+            "hem_mean_radius": round(rad, 4),
+        }

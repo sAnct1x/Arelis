@@ -6,7 +6,7 @@
 // blur chain into a whole block of the 1/32 mip, and the composite turns every pixel that samples
 // it black: her body vanished below a cut on d3d11 (cuts land on that mip's texel centres).
 // So the bloom only ever sees finite light.
-const float BRIGHT_MAX = 64.0;
+const float BRIGHT_MAX = 6.0;
 void MAIN() {
     vec4 t = texture(INPUT, INPUT_UV);
     if (any(isnan(t.rgb))) t.rgb = vec3(0.0);

@@ -83,30 +83,31 @@ def shue_surface(
     nt = max(int(n_theta), 8)
     np_ = max(int(n_phi), 8)
     row = np_ + 1
-    verts = np.empty(((nt + 1) * row, 3), dtype=np.float64)
-    for i in range(nt + 1):
-        theta = theta_max * i / nt
-        cth, sth = math.cos(theta), math.sin(theta)
-        r = shue_radius(r0_m, alpha, theta)
-        for j in range(row):
-            phi = 2.0 * math.pi * j / np_
-            cph, sph = math.cos(phi), math.sin(phi)
-            # Revolution about the Sun–Earth axis.
-            sx = cth
-            sy = sth * cph
-            sz = sth * sph
-            verts[i * row + j] = (
-                r * (sx * ux[0] + sy * uy[0] + sz * uz[0]),
-                r * (sx * ux[1] + sy * uy[1] + sz * uz[1]),
-                r * (sx * ux[2] + sy * uy[2] + sz * uz[2]),
-            )
-    idx: list[int] = []
-    for i in range(nt):
-        for j in range(np_):
-            a = i * row + j
-            b = a + row
-            idx.extend((a, b, a + 1, a + 1, b, b + 1))
-    return verts, np.asarray(idx, dtype=np.uint32)
+    theta = np.linspace(0.0, float(theta_max), nt + 1)
+    cth = np.cos(theta)
+    sth = np.sin(theta)
+    den = 1.0 + cth
+    r = np.where(
+        den >= 0.14, float(r0_m) * np.power(2.0 / np.maximum(den, 0.14), float(alpha)), 0.0
+    )
+    phi = np.linspace(0.0, 2.0 * math.pi, row)
+    cph = np.cos(phi)
+    sph = np.sin(phi)
+    # Revolution about the Sun–Earth axis in basis (ux, uy, uz): ((nt+1)*row, 3).
+    sx = np.broadcast_to((r * cth)[:, None], (nt + 1, row))
+    rs = (r * sth)[:, None]
+    sy = rs * cph[None, :]
+    sz = rs * sph[None, :]
+    basis = np.array([ux, uy, uz], dtype=np.float64)
+    local = np.stack((sx, sy, sz), axis=-1).reshape(-1, 3)
+    verts = local @ basis
+
+    i_idx = np.arange(nt, dtype=np.uint32)[:, None] * row
+    j_idx = np.arange(np_, dtype=np.uint32)[None, :]
+    a = i_idx + j_idx
+    b = a + row
+    quad = np.stack((a, b, a + 1, a + 1, b, b + 1), axis=-1).ravel()
+    return verts, quad
 
 
 def shue_meridians(

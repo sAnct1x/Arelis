@@ -10302,189 +10302,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_0.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_0.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_0.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_0.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_0.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -10497,14 +10322,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_0.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_0.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_0.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_0.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -10537,9 +10437,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_0.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_0.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_0.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -10552,9 +10467,94 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_0.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_0.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_0.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_0.qad"
         }
             KeyframeGroup {
             target: cc_Base_R_Thumb2
@@ -10583,179 +10583,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_1.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_1.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_1.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_1.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_1.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -10768,14 +10603,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_1.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_1.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_1.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_1.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -10808,9 +10718,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_1.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_1.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_1.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -10823,9 +10748,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_1.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_1.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_1.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_1.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -10864,179 +10864,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_2.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_2.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_2.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_2.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_2.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -11049,14 +10884,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_2.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_2.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_2.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_2.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -11089,9 +10999,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_2.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_2.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_2.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -11104,9 +11029,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_2.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_2.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_2.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_2.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -11145,179 +11145,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_3.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_3.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_3.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_3.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_3.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -11330,14 +11165,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_3.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_3.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_3.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_3.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -11370,9 +11280,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_3.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_3.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_3.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -11385,9 +11310,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_3.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_3.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_3.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_3.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -11426,199 +11426,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_4.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_4.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_4.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_4.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_4.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -11631,14 +11446,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_4.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_4.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_4.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_4.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -11671,9 +11561,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_4.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_4.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_4.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -11686,9 +11591,104 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_4.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_4.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_4.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_4.qad"
         }
     }
     Timeline {
@@ -11707,185 +11707,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_5.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_5.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            Keyframe {
-                frame: 0
-                value: Qt.quaternion(-0.974218, -0.222292, -0.0238052, 0.0303176)
-            }
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_5.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_5.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            Keyframe {
-                frame: 0
-                value: Qt.quaternion(0.969501, 0.242167, -0.0215952, 0.0309218)
-            }
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_5.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -11898,14 +11727,95 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_5.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_5.qad"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.974218, -0.222292, -0.0238052, 0.0303176)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_5.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969501, 0.242167, -0.0215952, 0.0309218)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_5.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -11938,9 +11848,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_5.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_5.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_5.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -11953,9 +11878,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_5.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_5.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_5.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_5.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -11994,179 +11994,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_6.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_6.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_6.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_6.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_6.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -12179,14 +12014,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_6.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_6.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_6.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_6.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -12219,9 +12129,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_6.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_6.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_6.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -12234,9 +12159,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_6.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_6.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_6.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_6.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -12275,179 +12275,14 @@ Node {
             loops: Animation.Infinite
         }
         KeyframeGroup {
-            target: cc_Base_R_Pinky3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index3_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid3_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid2_rotation_7.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_R_Ring3
             property: "rotation"
             keyframeSource: "animations/cc_Base_R_Ring3_rotation_7.qad"
         }
         KeyframeGroup {
-            target: cc_Base_R_Ring2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring2_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Ring1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Hand
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Hand_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Forearm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Forearm_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Upperarm
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thumb1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index3_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_NeckTwist01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Thigh_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine02
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine02_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Clavicle
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Foot
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Foot_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Index2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Index2_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Calf
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Calf_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Mid1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Pinky2
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Thigh
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Thigh_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Index1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Index1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Spine01
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Spine01_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_Waist
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_Waist_rotation_7.qad"
-        }
-        KeyframeGroup {
             target: cc_Base_L_Calf
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Calf_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_Mid1
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_Mid1_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_R_ToeBase
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_7.qad"
-        }
-        KeyframeGroup {
-            target: cc_Base_L_Ring3
-            property: "rotation"
-            keyframeSource: "animations/cc_Base_L_Ring3_rotation_7.qad"
         }
         KeyframeGroup {
             target: cc_Base_Hip
@@ -12460,14 +12295,89 @@ Node {
             keyframeSource: "animations/cc_Base_Hip_rotation_7.qad"
         }
         KeyframeGroup {
-            target: cc_Base_Head
+            target: cc_Base_L_ToeBase
             property: "rotation"
-            keyframeSource: "animations/cc_Base_Head_rotation_7.qad"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_7.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Foot
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Foot_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_7.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Upperarm
@@ -12500,9 +12410,24 @@ Node {
             keyframeSource: "animations/cc_Base_L_Pinky3_rotation_7.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_7.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Ring2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Ring2_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_7.qad"
         }
         KeyframeGroup {
             target: cc_Base_L_Mid2
@@ -12515,9 +12440,84 @@ Node {
             keyframeSource: "animations/cc_Base_L_Mid3_rotation_7.qad"
         }
         KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_7.qad"
+        }
+        KeyframeGroup {
             target: cc_Base_L_Index2
             property: "rotation"
             keyframeSource: "animations/cc_Base_L_Index2_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_7.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_7.qad"
         }
             KeyframeGroup {
             target: cc_Base_L_Thumb2
@@ -12540,6 +12540,14137 @@ Node {
             Keyframe { frame: 0; value: Qt.quaternion(0.999283, -0.00304144, -0.00237515, -0.0376552) }
         }
 }
+    Timeline {
+        id: mx_ArmStretching_timeline
+        objectName: "mx_ArmStretching"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 8867
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 8867
+            from: 0
+            to: 8867
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_8.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_8.qad"
+        }
+    }
+    Timeline {
+        id: mx_BellyDance_timeline
+        objectName: "mx_BellyDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 19634
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 19634
+            from: 0
+            to: 19634
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.917231, 0.376567, -0.108886, 0.0709162)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.95544, -0.280594, 0.039997, 0.0824724)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920467, 0.00585855, 0.0631443)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.900957, 0.41552, 0.106828, -0.0648691)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.944023, -0.314259, -0.0464254, -0.0889169)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445814, 0.00153143, -0.0573343)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_9.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_9.qad"
+        }
+    }
+    Timeline {
+        id: mx_BootyHipHopDance_timeline
+        objectName: "mx_BootyHipHopDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4900
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4900
+            from: 0
+            to: 4900
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.950951, 0.280327, -0.118093, 0.0562445)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332956, 0.062111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920476, 0.00585844, 0.0631442)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.942207, 0.304047, 0.116164, -0.0794129)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.036037, -0.0580367)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445808, 0.00153142, -0.0573343)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_10.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_10.qad"
+        }
+    }
+    Timeline {
+        id: mx_ButtonPushing_timeline
+        objectName: "mx_ButtonPushing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3234
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3234
+            from: 0
+            to: 3234
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786878, 0.000284841, -0.03896)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.982803, 0.180298, 0.0272389, -0.0291411)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998739, -0.0185371, -0.000491624, -0.0466432)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.982994, 0.180124, -0.0226581, 0.0276466)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157248, -3.38427e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999284, -0.00304261, 0.00236054, 0.0376462)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304141, -0.00237523, -0.0376553)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999555, 0.0157248, 3.50571e-05, -0.0253682)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_11.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_11.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865383, 0.000135182, 0.0167225) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185378, 0.00048529, 0.0466366) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786831, -0.000279578, 0.0389654) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865551, -0.000134379, -0.0167216) }
+        }
+}
+    Timeline {
+        id: mx_Clapping_timeline
+        objectName: "mx_Clapping"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1167
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1167
+            from: 0
+            to: 1167
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786882, 0.000284787, -0.03896)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.000865494, -0.000134351, -0.0167215)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998739, -0.018537, -0.000491551, -0.0466431)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999881, 0.0102603, -0.00531399, 0.0102069)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999763, 0.0206832, -0.00180779, -0.00659521)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999246, 0.0320357, 0.00154104, -0.0218646)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99874, -0.0185378, 0.000485206, 0.0466365)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.9983, 0.0573146, 0.000528697, -0.0106035)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999543, -0.00611484, -0.000255344, -0.0295889)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786829, -0.000279688, 0.0389653)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997896, 0.0627579, -0.0026606, -0.0160371)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999973, 0.00144239, 0.00350004, -0.00628707)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.00086532, 0.000135156, 0.0167225)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999881, 0.0102602, 0.00531333, -0.010208)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157248, -3.39414e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.89914, 0.409111, -0.128302, -0.0878272)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.963661, -0.185521, 0.0135992, 0.191712)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991863, 0.00485616, -0.0208892, 0.125492)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_12.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996037, 0.0682079, 0.008801, -0.0563974)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999544, -0.00611436, 0.000250069, 0.0295836)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995902, 0.0738952, 0.0115384, -0.0508503)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999974, 0.0014654, -0.00349249, 0.00614719)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.896522, 0.341618, 0.237783, -0.151671)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.0360368, -0.0580368)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445808, 0.00153117, -0.0573343)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996522, 0.065671, 0.0124606, -0.0497609)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999555, 0.0157248, 3.50323e-05, -0.0253682)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996227, 0.0667188, 0.0089583, -0.0547754)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999865, -0.00302241, 0.00142687, 0.0161063)
+            }
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.998364, 0.0544476, -0.00302007, -0.0171828) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180277, 0.0266761, -0.0289574) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180275, -0.0266737, 0.0289574) }
+        }
+}
+    Timeline {
+        id: mx_Disappointed_timeline
+        objectName: "mx_Disappointed"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4200
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4200
+            from: 0
+            to: 4200
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.927693, 0.353152, -0.120967, 0.00599624)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.950847, -0.293989, 0.0417578, 0.0878443)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993014, -0.0760848, 0.0168016, 0.0886097)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994217, -0.0657549, -0.00972009, -0.0843462)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_13.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_13.qad"
+        }
+    }
+    Timeline {
+        id: mx_Excited_timeline
+        objectName: "mx_Excited"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 6567
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 6567
+            from: 0
+            to: 6567
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.89753, -0.424825, -0.0154391, 0.117156)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994866, -0.0825666, 0.0192595, 0.0552591)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.89753, -0.424829, 0.0154159, -0.117141)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995765, -0.0772452, -0.0155159, -0.0473791)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_14.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_14.qad"
+        }
+    }
+    Timeline {
+        id: mx_FemaleWalk_timeline
+        objectName: "mx_FemaleWalk"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1167
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1167
+            from: 0
+            to: 1167
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999689, -0.0172339, -0.00513725, 0.0173046)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999169, -0.00840209, -0.00371832, 0.039704)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999545, -0.0278468, -0.00663104, 0.00955323)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992325, -0.00878126, -0.013261, 0.122628)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994271, 0.0041058, 0.0158138, -0.10563)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994896, 0.0189238, 0.0106756, -0.0985426)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999646, -0.0248746, 0.00469797, 0.00816129)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992966, 0.0407213, 0.0144284, -0.110235)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994111, -0.0188645, 0.00598678, -0.106549)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999893, -0.0142402, 0.00344272, 0.000440664)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99218, 0.0457206, 0.0106227, -0.115656)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996412, -0.0114865, 0.00845745, -0.0834196)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999742, -0.00543635, 0.00259802, -0.0219205)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992405, 0.0373879, 0.011076, -0.116672)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996121, -0.00268768, 0.0107863, -0.0872929)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999865, 0.00949034, 0.00180326, -0.013318)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.943355, 0.326399, -0.0317654, 0.0503522)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.958472, -0.275005, 0.0613347, 0.0440759)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997606, -0.03062, 0.0243395, 0.0570329)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_15.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995852, 0.0461089, -0.00989069, 0.077811)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.989547, -0.0248321, -0.00882949, 0.141783)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99518, 0.0512355, -0.00630017, 0.0833789)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992724, -0.0175301, -0.0106921, 0.118647)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.965121, 0.257465, 0.0448839, -0.0154315)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.962197, -0.264181, -0.0455677, -0.0480527)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998525, -0.00859233, -0.00582121, -0.0532937)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995494, 0.0429241, -0.00646968, 0.0843019)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99949, 0.00654754, -0.00263533, 0.0311269)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995797, 0.0445658, -0.00990197, 0.0793999)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991451, -0.0218527, -0.00784559, 0.1284)
+            }
+        }
+    }
+    Timeline {
+        id: mx_Happy_timeline
+        objectName: "mx_Happy"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 10000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 10000
+            from: 0
+            to: 10000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_16.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_16.qad"
+        }
+    }
+    Timeline {
+        id: mx_HipHopDancing_timeline
+        objectName: "mx_HipHopDancing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 6100
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 6100
+            from: 0
+            to: 6100
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.923872, 0.358699, -0.0766135, 0.109204)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.941905, -0.32863, 0.0560991, 0.0408694)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.980028, -0.174462, 0.061283, 0.0731633)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.924205, 0.356805, 0.0880484, -0.103836)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.939001, -0.337098, -0.052487, -0.0434446)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.985771, -0.148773, -0.041789, -0.0661416)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_17.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_17.qad"
+        }
+    }
+    Timeline {
+        id: mx_Laughing_timeline
+        objectName: "mx_Laughing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 9767
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 9767
+            from: 0
+            to: 9767
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.965581, -0.245768, 0.0345939, 0.0778154)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_18.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_18.qad"
+        }
+    }
+    Timeline {
+        id: mx_LeftTurn_timeline
+        objectName: "mx_LeftTurn"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1167
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1167
+            from: 0
+            to: 1167
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_19.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_19.qad"
+        }
+    }
+    Timeline {
+        id: mx_LockingHipHopDance_timeline
+        objectName: "mx_LockingHipHopDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 17000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 17000
+            from: 0
+            to: 17000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.923878, 0.379921, -0.0214117, 0.0406369)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332956, 0.062111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920463, 0.00585858, 0.0631442)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.036037, -0.0580368)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445813, 0.00153141, -0.0573342)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_20.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_20.qad"
+        }
+    }
+    Timeline {
+        id: mx_LookAround_timeline
+        objectName: "mx_LookAround"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 13334
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 13334
+            from: 0
+            to: 13334
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_21.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_21.qad"
+        }
+    }
+    Timeline {
+        id: mx_MacarenaDance_timeline
+        objectName: "mx_MacarenaDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 8234
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 8234
+            from: 0
+            to: 8234
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.941189, 0.312817, -0.117106, 0.050949)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332954, 0.062111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920471, 0.00585853, 0.0631442)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.0360371, -0.0580367)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445808, 0.00153143, -0.0573342)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_22.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_22.qad"
+        }
+    }
+    Timeline {
+        id: mx_MagicSpellCasting_timeline
+        objectName: "mx_MagicSpellCasting"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4267
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4267
+            from: 0
+            to: 4267
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.6745, 0.0411277, -0.0638476, 0.734358)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.633187, 0.106014, -0.089987, 0.761405)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.502743, 0.151934, -0.0952884, 0.845627)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.704314, -0.0486004, 0.0752633, -0.704213)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.56377, 0.135313, -0.0642346, 0.812237)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.643865, 0.133038, -0.0746424, 0.749778)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.558421, 0.135394, -0.0543325, 0.816629)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.589345, 0.130839, -0.0514134, 0.795557)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.724519, -0.0815073, 0.0995404, -0.677142)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.498484, 0.136928, -0.0630909, 0.853689)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(-0.609, 0.119205, -0.0378987, 0.783245)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.921921, 0.375233, -0.0796562, -0.0540098)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.87197, -0.486968, -0.0263066, 0.0428695)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.80987, -0.500044, 0.181103, 0.247525)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_23.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_23.qad"
+        }
+    }
+    Timeline {
+        id: mx_NeckStretching_timeline
+        objectName: "mx_NeckStretching"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3200
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3200
+            from: 0
+            to: 3200
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_24.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_24.qad"
+        }
+    }
+    Timeline {
+        id: mx_PointingForward_timeline
+        objectName: "mx_PointingForward"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4700
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4700
+            from: 0
+            to: 4700
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_25.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_25.qad"
+        }
+    }
+    Timeline {
+        id: mx_Pointing_timeline
+        objectName: "mx_Pointing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2767
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2767
+            from: 0
+            to: 2767
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.98191, -0.00963007, 0.0302564, -0.186664)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994902, 0.0189346, 0.0106683, -0.0984804)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999646, -0.0248693, 0.00469445, 0.0081927)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.980746, 0.0266843, 0.0258052, -0.191726)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994117, -0.0188541, 0.0059818, -0.106486)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999893, -0.014235, 0.00343961, 0.000472235)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.979649, 0.0312771, 0.0215197, -0.197095)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996418, -0.0114759, 0.00845353, -0.083357)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999742, -0.00543115, 0.00259593, -0.0218889)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.979672, 0.0229915, 0.0226416, -0.197995)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996126, -0.00267714, 0.010782, -0.0872304)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999865, 0.00949544, 0.00180169, -0.0132863)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.949074, 0.259772, -0.171719, 0.047861)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.948584, -0.298708, 0.0676444, 0.0799172)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995939, -0.0436273, 0.0250341, 0.0746714)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.0360369, -0.0580366)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445808, 0.00153143, -0.0573343)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_26.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_26.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180277, 0.0266761, -0.0289574) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180275, -0.0266737, 0.0289574) }
+        }
+}
+    Timeline {
+        id: mx_QuickFormalBow_timeline
+        objectName: "mx_QuickFormalBow"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2734
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2734
+            from: 0
+            to: 2734
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.982826, 0.180285, 0.0266754, -0.0289571)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_27.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_27.qad"
+        }
+    }
+    Timeline {
+        id: mx_ReachingOut_timeline
+        objectName: "mx_ReachingOut"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4000
+            from: 0
+            to: 4000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_28.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_28.qad"
+        }
+    }
+    Timeline {
+        id: mx_Reacting_timeline
+        objectName: "mx_Reacting"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3667
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3667
+            from: 0
+            to: 3667
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786886, 0.000284773, -0.0389602)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99874, -0.0185377, 0.000485264, 0.0466366)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786838, -0.000279551, 0.0389654)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.000865484, 0.0001351, 0.0167225)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157248, -3.38561e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999284, -0.00304257, 0.00236052, 0.0376462)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304147, -0.00237515, -0.0376552)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_29.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_29.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.700331, -0.0128297, 0.148832, -0.698012) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.700346, -0.012823, -0.148829, 0.697997) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999555, 0.0157248, 3.50807e-05, -0.0253682) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865551, -0.000134379, -0.0167216) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185371, -0.000491607, -0.0466432) }
+        }
+}
+    Timeline {
+        id: mx_RightTurn_timeline
+        objectName: "mx_RightTurn"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1167
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1167
+            from: 0
+            to: 1167
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_30.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_30.qad"
+        }
+    }
+    Timeline {
+        id: mx_SalsaDancing1_timeline
+        objectName: "mx_SalsaDancing1"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4500
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4500
+            from: 0
+            to: 4500
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999763, 0.0206832, -0.00180771, -0.0065952)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999246, 0.0320357, 0.00154096, -0.0218642)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.9983, 0.0573146, 0.000528759, -0.0106035)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999543, -0.00611481, -0.000255416, -0.02959)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786829, -0.000279539, 0.0389654)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997896, 0.0627579, -0.0026605, -0.0160371)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999973, 0.00144247, 0.00349998, -0.0062868)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998364, 0.0544476, -0.00302003, -0.0171827)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999881, 0.0102603, 0.00531319, -0.0102085)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999507, 0.0159886, -0.000111665, 0.0270085)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.90056, 0.417329, -0.120933, -0.014268)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332956, 0.062111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920466, 0.00585853, 0.0631442)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_31.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999544, -0.0061143, 0.000250135, 0.0295835)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.89978, 0.418712, 0.122369, 0.0101193)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.0360368, -0.0580368)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445809, 0.00153138, -0.0573342)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999507, 0.0159903, 0.000112641, -0.0270067)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998367, 0.0557949, -0.000454972, 0.0122132)
+            }
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865383, 0.000135182, 0.0167225) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185378, 0.00048529, 0.0466366) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.998364, 0.0544476, 0.00302055, 0.0171833) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999881, 0.0102603, -0.00531397, 0.0102067) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.997896, 0.0627348, 0.00264227, 0.0161746) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999974, 0.00146547, -0.0034924, 0.00614699) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865551, -0.000134379, -0.0167216) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999865, -0.0030224, 0.0014269, 0.016106) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185371, -0.000491607, -0.0466432) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.9983, 0.0573146, -0.000528331, 0.010604) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786875, 0.000284793, -0.0389602) }
+        }
+}
+    Timeline {
+        id: mx_SalsaDancing2_timeline
+        objectName: "mx_SalsaDancing2"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 11967
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 11967
+            from: 0
+            to: 11967
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993713, -0.0429783, -0.0166937, 0.102026)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996903, -0.00120036, -0.0101123, 0.0779822)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997366, -0.0362604, 0.0123136, -0.0615945)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997751, -0.02447, 0.00943454, -0.0616895)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997032, -0.0141593, 0.00600573, -0.0754387)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995082, -0.00453822, 0.0115636, -0.0982741)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998002, 0.0014543, 0.00416081, -0.0630221)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.935523, 0.331716, -0.12084, 0.0126302)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.943247, -0.314731, 0.0444834, 0.096177)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.990261, -0.0979152, 0.0203685, 0.0968537)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.93773, 0.324758, 0.121699, -0.0196085)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.937818, -0.330219, -0.048577, -0.09536)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991073, -0.092817, -0.0140579, -0.0946655)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999075, 0.00467389, -0.00317863, 0.0426325)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_32.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.985921, -0.0279069, -0.0108351, 0.16451)
+            }
+        }
+    }
+    Timeline {
+        id: mx_SalsaDancing3_timeline
+        objectName: "mx_SalsaDancing3"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2600
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2600
+            from: 0
+            to: 2600
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.928835, 0.329709, -0.138283, -0.0971329)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332956, 0.062111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.967312, -0.209051, 0.0384886, 0.138289)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.0360369, -0.0580367)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.984913, -0.132328, -0.0203927, -0.109639)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_33.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_33.qad"
+        }
+    }
+    Timeline {
+        id: mx_SalsaDancing4_timeline
+        objectName: "mx_SalsaDancing4"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2267
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2267
+            from: 0
+            to: 2267
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.970714, -0.22967, 0.0332955, 0.0621111)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.967312, -0.209051, 0.0384885, 0.138289)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.969023, -0.237333, -0.036037, -0.0580367)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.984913, -0.132328, -0.0203927, -0.109639)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_34.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_34.qad"
+        }
+    }
+    Timeline {
+        id: mx_SalsaDancing_timeline
+        objectName: "mx_SalsaDancing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 21567
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 21567
+            from: 0
+            to: 21567
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.947621, -0.292131, 0.117835, 0.0528155)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991472, -0.0803023, 0.0872805, 0.0540132)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.89978, 0.418712, 0.122369, 0.0101193)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.004458, 0.00153149, -0.0573343)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996469, 0.0811647, 0.00117356, 0.0214411)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_35.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999957, 0.00757431, 0.00261734, 0.00468884)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_35.qad"
+        }
+    }
+    Timeline {
+        id: mx_Salute_timeline
+        objectName: "mx_Salute"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2834
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2834
+            from: 0
+            to: 2834
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.982447, 0.182376, -0.0265038, 0.0288847)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_36.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_36.qad"
+        }
+    }
+    Timeline {
+        id: mx_ShakingHeadNo_timeline
+        objectName: "mx_ShakingHeadNo"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1800
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1800
+            from: 0
+            to: 1800
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_37.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_37.qad"
+        }
+    }
+    Timeline {
+        id: mx_Shrugging_timeline
+        objectName: "mx_Shrugging"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 2000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 2000
+            from: 0
+            to: 2000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999805, -0.0161039, -0.00448206, 0.0105009)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999427, -0.00728235, -0.00328524, 0.0328848)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999622, -0.0267255, -0.0058894, 0.00275654)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993934, -0.00648011, -0.0123075, 0.109092)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99261, 0.00169101, 0.0183633, -0.119942)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995397, 0.0198412, 0.0100413, -0.0932195)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999633, -0.0244347, 0.00440496, 0.0108408)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991329, 0.0382725, 0.0164378, -0.12463)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994687, -0.0179798, 0.00555298, -0.101208)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999895, -0.0137973, 0.00318382, 0.0031233)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.990487, 0.0432028, 0.0125456, -0.130045)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996859, -0.0105879, 0.00811379, -0.0780617)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.9998, -0.00499786, 0.00242673, -0.0192308)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.990677, 0.0348741, 0.0131169, -0.131041)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996581, -0.00178595, 0.0104071, -0.0819393)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999893, 0.00992484, 0.00167556, -0.0106247)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.922302, 0.378461, -0.0397528, -0.0674275)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.950122, -0.301773, 0.0107996, 0.0780002)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996548, -0.0478954, -0.00227366, 0.0677716)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_38.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.990274, 0.0366875, -0.0175894, 0.13305)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99145, -0.0225814, -0.00773562, 0.128287)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.989383, 0.0415532, -0.0136648, 0.138596)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994296, -0.0152407, -0.00982727, 0.105098)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.94037, 0.333188, -0.0298599, 0.0616364)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.953473, -0.287128, -0.0573683, -0.0718014)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997564, -0.0205882, -0.0103615, -0.0658451)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.989568, 0.0332516, -0.0142862, 0.139445)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999673, 0.00765896, -0.00231258, 0.0242978)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.990117, 0.0351306, -0.0176704, 0.134616)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993163, -0.0195863, -0.00672767, 0.114884)
+            }
+        }
+            KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180277, 0.0266761, -0.0289574) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.982828, 0.180275, -0.0266737, 0.0289574) }
+        }
+}
+    Timeline {
+        id: mx_SnakeHipHopDance_timeline
+        objectName: "mx_SnakeHipHopDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 15267
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 15267
+            from: 0
+            to: 15267
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995561, -0.00371255, 0.0112171, -0.0933759)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998301, 0.00225155, 0.00392737, -0.0580984)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.968954, -0.236169, 0.0341513, 0.0647043)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991202, -0.0909442, 0.0192298, 0.0942251)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.903071, 0.337051, 0.265824, -0.0140197)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.962136, -0.261129, -0.0392539, -0.067559)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993535, -0.072315, -0.0107715, -0.0868524)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_39.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_39.qad"
+        }
+    }
+    Timeline {
+        id: mx_StandUp_timeline
+        objectName: "mx_StandUp"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 8267
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 8267
+            from: 0
+            to: 8267
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_40.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_40.qad"
+        }
+    }
+    Timeline {
+        id: mx_Stand_timeline
+        objectName: "mx_Stand"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3100
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3100
+            from: 0
+            to: 3100
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_41.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_41.qad"
+        }
+    }
+    Timeline {
+        id: mx_StandingGreeting_timeline
+        objectName: "mx_StandingGreeting"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 5100
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 5100
+            from: 0
+            to: 5100
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999747, -0.0166747, 0.00486689, -0.0143135)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994133, -0.0153762, 0.00994409, -0.106608)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997475, -0.0132006, 0.00563134, -0.0695552)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_42.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_42.qad"
+        }
+    }
+    Timeline {
+        id: mx_StandingUp_timeline
+        objectName: "mx_StandingUp"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 6067
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 6067
+            from: 0
+            to: 6067
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157249, -3.38242e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999284, -0.00304249, 0.00236068, 0.0376462)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304135, -0.00237522, -0.0376552)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999555, 0.0157248, 3.50858e-05, -0.0253682)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_43.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_43.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865383, 0.000135182, 0.0167225) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185378, 0.00048529, 0.0466366) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786831, -0.000279578, 0.0389654) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865551, -0.000134379, -0.0167216) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185371, -0.000491607, -0.0466432) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786875, 0.000284793, -0.0389602) }
+        }
+}
+    Timeline {
+        id: mx_Standing_timeline
+        objectName: "mx_Standing"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3434
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3434
+            from: 0
+            to: 3434
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.000865527, -0.000134404, -0.0167216)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99921, -0.00786829, -0.000279595, 0.0389652)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999284, -0.00304267, 0.00236065, 0.0376461)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304138, -0.00237516, -0.0376551)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999555, 0.0157248, 3.50438e-05, -0.0253683)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_44.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_44.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999554, 0.0157248, -3.38293e-05, 0.0253697) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865383, 0.000135182, 0.0167225) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185378, 0.00048529, 0.0466366) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185371, -0.000491607, -0.0466432) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786875, 0.000284793, -0.0389602) }
+        }
+}
+    Timeline {
+        id: mx_StepHipHopDance_timeline
+        objectName: "mx_StepHipHopDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 7800
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 7800
+            from: 0
+            to: 7800
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994767, -0.0303698, -0.0127694, 0.0967076)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994694, -0.0184501, -0.00760219, 0.100924)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993435, -0.0433778, -0.0169607, 0.104487)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993418, -0.00724917, -0.0126264, 0.113617)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.98674, -0.00512759, 0.0255382, -0.160205)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.984091, 0.00537213, 0.0199645, -0.176458)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992921, -0.0439169, 0.0174696, -0.108969)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992249, 0.0396091, 0.0153425, -0.116783)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.987322, -0.0270666, 0.0100131, -0.156083)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995282, -0.0293817, 0.0123185, -0.0916455)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993984, 0.0488444, 0.00822302, -0.0976874)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.994431, -0.0149172, 0.00976897, -0.103872)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996329, -0.0155418, 0.00654571, -0.0839235)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99474, 0.0414412, 0.00776646, -0.0933487)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996151, -0.00263074, 0.0107623, -0.0869545)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998654, 0.0032963, 0.00362158, -0.0516449)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.951062, 0.277751, -0.11742, 0.0674469)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.950635, -0.294592, 0.041837, 0.0880862)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993751, -0.0693319, 0.0156977, 0.0860528)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_45.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.991781, 0.038778, -0.0158942, 0.12089)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.986509, -0.0280284, -0.0103843, 0.160953)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992621, 0.0463117, -0.0100636, 0.111611)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992532, -0.0177918, -0.0107909, 0.120196)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.943308, 0.305128, 0.118328, -0.0553726)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.948546, -0.301999, -0.0447719, -0.0839763)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996399, -0.0400723, -0.00560405, -0.0745057)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992052, 0.0367184, -0.0114997, 0.119802)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.996905, -0.00116977, -0.00486924, 0.0784544)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.986047, 0.0303373, -0.0215598, 0.162252)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.985496, -0.0283167, -0.0110375, 0.166954)
+            }
+        }
+    }
+    Timeline {
+        id: mx_Surprised_timeline
+        objectName: "mx_Surprised"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4000
+            from: 0
+            to: 4000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_46.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_46.qad"
+        }
+    }
+    Timeline {
+        id: mx_Thankful_timeline
+        objectName: "mx_Thankful"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3000
+            from: 0
+            to: 3000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_47.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_47.qad"
+        }
+    }
+    Timeline {
+        id: mx_Thinking_timeline
+        objectName: "mx_Thinking"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4234
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4234
+            from: 0
+            to: 4234
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.993114, -0.0139017, -0.0146059, 0.115404)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992459, -0.0196793, -0.00879783, 0.120668)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.995417, 0.00930273, -0.00450215, 0.0950716)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_48.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_48.qad"
+        }
+    }
+    Timeline {
+        id: mx_ThoughtfulHeadShake_timeline
+        objectName: "mx_ThoughtfulHeadShake"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3067
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3067
+            from: 0
+            to: 3067
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_49.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_49.qad"
+        }
+    }
+    Timeline {
+        id: mx_WalkingTurn180_timeline
+        objectName: "mx_WalkingTurn180"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 1000
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 1000
+            from: 0
+            to: 1000
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.000865557, -0.000134365, -0.0167216)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998739, -0.0185371, -0.000491546, -0.0466432)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99874, -0.0185378, 0.000485309, 0.0466366)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99986, 0.000865376, 0.000135157, 0.0167225)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157247, -3.38699e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.908378, 0.355642, -0.186384, -0.116744)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304132, -0.00237515, -0.0376553)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_50.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_50.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786831, -0.000279578, 0.0389654) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999284, -0.00304263, 0.0023606, 0.0376462) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.999555, 0.0157248, 3.50807e-05, -0.0253682) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786875, 0.000284793, -0.0389602) }
+        }
+}
+    Timeline {
+        id: mx_WaveHipHopDance_timeline
+        objectName: "mx_WaveHipHopDance"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 15967
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 15967
+            from: 0
+            to: 15967
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.902658, 0.41427, -0.10986, 0.0389781)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.948316, -0.301081, 0.0426901, 0.0906917)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.997945, -0.00920463, 0.00585847, 0.0631441)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.927827, 0.352312, 0.122032, -0.0110305)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.935931, -0.334895, -0.0492069, -0.0972502)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.998344, 0.00445804, 0.00153136, -0.0573342)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_51.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_51.qad"
+        }
+    }
+    Timeline {
+        id: mx_Waving1_timeline
+        objectName: "mx_Waving1"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3167
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3167
+            from: 0
+            to: 3167
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99874, -0.0185378, 0.000485315, 0.0466366)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999554, 0.0157248, -3.38323e-05, 0.0253697)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999284, -0.00304269, 0.00236049, 0.0376462)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999283, -0.00304131, -0.00237511, -0.0376552)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.999555, 0.0157248, 3.50533e-05, -0.0253682)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_52.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_52.qad"
+        }
+            KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865383, 0.000135182, 0.0167225) }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786831, -0.000279578, 0.0389654) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99986, 0.000865551, -0.000134379, -0.0167216) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99874, -0.0185371, -0.000491607, -0.0466432) }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            Keyframe { frame: 0; value: Qt.quaternion(0.99921, -0.00786875, 0.000284793, -0.0389602) }
+        }
+}
+    Timeline {
+        id: mx_Waving_timeline
+        objectName: "mx_Waving"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 4734
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 4734
+            from: 0
+            to: 4734
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.921555, -0.0431324, 0.0648683, -0.380352)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.915869, -0.0343844, 0.0463337, -0.39731)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.945892, -0.0761505, 0.0395121, -0.312935)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.943342, 0.00208385, 0.0449513, -0.328756)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.935131, -0.0588847, 0.0257168, -0.348426)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.963186, -0.0569205, 0.0285772, -0.261184)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.965472, 0.0201565, 0.0296956, -0.258024)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.967208, -0.0394901, 0.0191084, -0.250168)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.977871, -0.0353675, 0.0142852, -0.205704)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.98269, 0.0257996, 0.0204087, -0.182316)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.983963, -0.0177913, 0.0170956, -0.176657)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.992814, -0.00766846, 0.00682301, -0.119225)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.918097, 0.377613, -0.113868, 0.039243)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.923366, -0.369881, 0.00561058, 0.10272)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            Keyframe {
+                frame: 0
+                value: Qt.quaternion(0.99549, -0.0255549, 0.0118005, 0.0905948)
+            }
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_53.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_53.qad"
+        }
+    }
+    Timeline {
+        id: mx_WideArmSpellCasting_timeline
+        objectName: "mx_WideArmSpellCasting"
+        property real framesPerSecond: 1000
+        startFrame: 0
+        endFrame: 3534
+        currentFrame: 0
+        enabled: false
+        animations: TimelineAnimation {
+            duration: 3534
+            from: 0
+            to: 3534
+            running: false
+            loops: Animation.Infinite
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Calf_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "position"
+            keyframeSource: "animations/cc_Base_Hip_position_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Hip
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Hip_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_ToeBase_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thigh_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Foot_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Foot
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Foot_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thigh
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thigh_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Hand_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Calf
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Calf_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_ToeBase
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_ToeBase_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Waist
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Waist_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine01_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Spine02
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Spine02_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_NeckTwist01
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_NeckTwist01_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_Head
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_Head_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Clavicle_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Upperarm_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Forearm_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Hand
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Hand_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Pinky3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Pinky3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Ring3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Ring3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Mid3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Mid3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Index3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_L_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_L_Thumb3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Clavicle
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Clavicle_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Upperarm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Upperarm_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Forearm
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Forearm_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Ring2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Ring2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Mid2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Mid2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb2_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Thumb3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Thumb3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Index3
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Index3_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky1
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky1_rotation_54.qad"
+        }
+        KeyframeGroup {
+            target: cc_Base_R_Pinky2
+            property: "rotation"
+            keyframeSource: "animations/cc_Base_R_Pinky2_rotation_54.qad"
+        }
+    }
 
     // ---- aether layers (arelis/ui/persona_q3d/port.py) ----
     // voice level 0..1 from the host/face track; drives uAnim (glow, rim) and uFX.x (motes, strands)
@@ -12555,6 +26686,10 @@ Node {
     property bool clockRunning: true
     property string aetherState: "idle"
     property var camera: null
+    property real motionSpeed: 0
+    property vector3d motionVel: Qt.vector3d(0, 0, 0)
+    property real motionEnergy: 0
+    property vector3d bodyCenter: Qt.vector3d(cc_Base_Pelvis.scenePosition.x, 5.354769413603022e-06, cc_Base_Pelvis.scenePosition.z)
     property real aetherTime: 2.9000000000000012
     property real aetherFlow: 2.9000000000000012
     property real fxLevel: 0
@@ -12582,8 +26717,10 @@ Node {
         var b = 0.5 + 0.5 * Math.sin(2 * Math.PI * p[3] * aetherTime)
         lookAnim = Qt.vector4d((1 + 0.04 * (b - 0.5)) * (1 + 0.16 * speakingLevel + 0.1 * slowLevel),
                                p[1] + 0.12 * speakingLevel, p[2] * (0.875 + 0.125 * Math.sin(aetherTime * 0.9 * 6.2832)), 0)
+        if (typeof oracleCloth !== "undefined") oracleCloth.step(dt, aetherTime, motionEnergy, fxLevel)
         if (camera) {
-            var v = camera.mapToViewport(Qt.vector3d(0, 1.578408164404572, 0))
+            var np = cc_Base_NeckTwist01.scenePosition
+            var v = camera.mapToViewport(np.y > 0.1 ? np : Qt.vector3d(0, 1.578408164404572, 0))
             neckScreenY = Math.min(1, Math.max(0.05, 1 - v.y))
         }
     }
@@ -13492,12 +27629,12 @@ Node {
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uApp: 1.0
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uGain: 1.2
             property real uNeck: 1.578408164404572
             property real uPx: devicePixelRatio
             property vector2d uRes: viewportSize
-            property vector3d uRing: Qt.vector3d(0.0, 0.0, 0.0)
+            property vector3d uRing: Qt.vector3d(bodyCenter.x, 0.0, bodyCenter.z)
             property real uTime: aetherFlow
             property vector2d uVp: viewportSize
         } }
@@ -13510,12 +27647,12 @@ Node {
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uApp: 1.0
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uGain: 1.2
             property real uNeck: 1.578408164404572
             property real uPx: devicePixelRatio
             property vector2d uRes: viewportSize
-            property vector3d uRing: Qt.vector3d(0.0, 0.0, 0.0)
+            property vector3d uRing: Qt.vector3d(bodyCenter.x, 0.0, bodyCenter.z)
             property real uTime: aetherFlow
             property vector2d uVp: viewportSize
         } }
@@ -13528,12 +27665,12 @@ Node {
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uApp: 1.0
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uGain: 1.2
             property real uNeck: 1.578408164404572
             property real uPx: devicePixelRatio
             property vector2d uRes: viewportSize
-            property vector3d uRing: Qt.vector3d(0.0, 0.0, 0.0)
+            property vector3d uRing: Qt.vector3d(bodyCenter.x, 0.0, bodyCenter.z)
             property real uTime: aetherFlow
             property vector2d uVp: viewportSize
         } }
@@ -13544,12 +27681,12 @@ Node {
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uApp: 1.0
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uGain: 1.2
             property real uNeck: 1.578408164404572
             property real uPx: devicePixelRatio
             property vector2d uRes: viewportSize
-            property vector3d uRing: Qt.vector3d(0.0, 0.0, 0.0)
+            property vector3d uRing: Qt.vector3d(bodyCenter.x, 0.0, bodyCenter.z)
             property real uTime: aetherFlow
             property vector2d uVp: viewportSize
         } }
@@ -13562,12 +27699,12 @@ Node {
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uApp: 1.0
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uGain: 1.2
             property real uNeck: 1.578408164404572
             property real uPx: devicePixelRatio
             property vector2d uRes: viewportSize
-            property vector3d uRing: Qt.vector3d(0.0, 0.0, 0.0)
+            property vector3d uRing: Qt.vector3d(bodyCenter.x, 0.0, bodyCenter.z)
             property real uTime: aetherFlow
             property vector2d uVp: viewportSize
         } }
@@ -13587,7 +27724,9 @@ Node {
             property vector3d uArm4: cc_Base_R_Forearm.scenePosition
             property vector3d uArm5: cc_Base_R_Hand.scenePosition
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector3d uCenter: Qt.vector3d(-4.063371253992809e-05, 5.354769413603022e-06, 0.0061760314676966716)
+            property vector3d uCenter: bodyCenter
+            property vector3d uVel: motionVel
+            property real uEnergy: motionEnergy
             property real uFloor: 5.354769413603022e-06
             property real uH: 1.8460851574680215
             property real uHairLen: 1.25
@@ -13604,11 +27743,22 @@ Node {
             vertexShader: "aether_shaders/L45.vert"; fragmentShader: "aether_shaders/L45.frag"
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
-            property vector4d uFX: Qt.vector4d(fxLevel, 0, 0, 0)
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
             property real uK: 0.0
             property vector2d uO: Qt.vector2d(0.0, 0.0)
             property vector2d uO2: Qt.vector2d(0.0, 0.0)
             property real uPh: floorPhase
             property real uTime: aetherTime
+        } }
+    Model { objectName: "L46"; depthBias: 5600
+        geometry: OracleClothGeometry { id: oracleCloth; objectName: "oracleCloth"; targetNode: node; source: Qt.resolvedUrl("aether_scene/g26") }
+        materials: CustomMaterial { objectName: "M46"; shadingMode: CustomMaterial.Unshaded; sourceBlend: CustomMaterial.SrcAlpha; destinationBlend: CustomMaterial.OneMinusSrcAlpha; cullMode: Material.NoCulling
+            vertexShader: "aether_shaders/L46.vert"; fragmentShader: "aether_shaders/L46.frag"
+            property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
+            property real uAppL: 1.0
+            property vector3d uB: Qt.vector3d(0.37, 0.17, 0.87)
+            property vector4d uAnim: lookAnim
+            property vector4d uFX: Qt.vector4d(fxLevel, motionSpeed, motionVel.x, motionEnergy)
+            property real uEnergy: motionEnergy
         } }
 }

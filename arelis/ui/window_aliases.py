@@ -10,7 +10,6 @@ from __future__ import annotations
 from typing import Any
 
 from arelis.spatial.verbs import PhysicsAct
-from arelis.ui.hands_host import on_hands_chip
 from arelis.ui.history_host import (
     toast_finish_or_stop,
 )
@@ -107,9 +106,6 @@ class WindowAliases:
 
     def _on_world_window_closed(self) -> None:
         return on_world_window_closed(self)
-
-    def _on_hands_chip(self, on: bool) -> None:
-        return on_hands_chip(self, on)
 
     def _on_dock_visibility(self, visible: bool) -> None:
         return on_dock_visibility(self, visible)

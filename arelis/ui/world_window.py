@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from arelis.spatial.scene import WorldScene
 from arelis.ui.caption_fade import CaptionButton, CaptionTool, watch_caption
 from arelis.ui.glass import GlassFrame, advance_rim_pulse, seal_tool_window
 from arelis.ui.icons import (
@@ -21,7 +20,6 @@ from arelis.ui.icons import (
     window_maximize_icon,
     window_minimize_icon,
 )
-from arelis.ui.panels.world import WorldPanel
 from arelis.ui.reality_earth_host import RealityEarthHost
 from arelis.ui.reality_host import RealitySolarHost
 from arelis.ui.theme import GLASS, METRICS, SPACE, space_box
@@ -110,14 +108,14 @@ class WorldPause(QWidget):
 
 
 class WorldWindow(QWidget):
-    """Frameless Reality V2 plate (Qt Quick 3D Solar + Earth Zone + Hands sandbox).
+    """Frameless Reality V2 plate (Qt Quick 3D Solar + Earth Zone).
 
     Hide, do not destroy. Leave Reality must hide it.
     """
 
     closed = Signal()
 
-    def __init__(self, scene: WorldScene, parent: QWidget | None = None) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("WorldWindow")
         self.setWindowTitle("Reality")
@@ -177,14 +175,11 @@ class WorldWindow(QWidget):
         root.addLayout(head)
 
         self.stack = QStackedWidget(plate)
-        self.panel = WorldPanel(scene, plate)
         self.solar_v2 = RealitySolarHost(plate)
         self.earth_v2 = RealityEarthHost(plate)
         self.stack.addWidget(self.solar_v2)
         self.stack.addWidget(self.earth_v2)
-        self.stack.addWidget(self.panel)
         self.solar_v2.enter_earth_requested.connect(self.enter_earth)
-        self.solar_v2.hands_requested.connect(self.enter_hands)
         self.solar_v2.close_requested.connect(self.close)
         self.earth_v2.back_to_solar_requested.connect(self.enter_solar)
         self.earth_v2.close_requested.connect(self.close)
@@ -214,9 +209,6 @@ class WorldWindow(QWidget):
     def earth_active(self) -> bool:
         return self.stack.currentWidget() is self.earth_v2
 
-    def hands_active(self) -> bool:
-        return self.stack.currentWidget() is self.panel
-
     def enter_earth(self) -> None:
         self.solar_v2.controller.stop()
         self.stack.setCurrentWidget(self.earth_v2)
@@ -231,19 +223,6 @@ class WorldWindow(QWidget):
         from arelis.physics.export import dump_on_leave
 
         dump_on_leave(camera=self.solar_v2.camera_state())
-
-    def enter_hands(self) -> None:
-        try:
-            from arelis.physics.telemetry import emit
-
-            emit("enter_hands")
-        except Exception:
-            pass
-        self._end_solar_visit()
-        self.earth_v2.stop()
-        self.stack.setCurrentWidget(self.panel)
-        self.panel.refresh()
-        self._sync_heading()
 
     def enter_solar(self) -> None:
         self.earth_v2.stop()
@@ -265,8 +244,6 @@ class WorldWindow(QWidget):
             self.heading.setText("solar system")
         elif page is self.earth_v2:
             self.heading.setText("earth zone")
-        elif page is self.panel:
-            self.heading.setText("hands")
         else:
             self.heading.setText("Reality")
 
@@ -283,7 +260,9 @@ class WorldWindow(QWidget):
         self.pause.raise_()
         self.pause.show()
         self.pause.setFocus(Qt.FocusReason.OtherFocusReason)
-        self.panel.menu_up = True
+        for host in (self.solar_v2, self.earth_v2):
+            if hasattr(host, "menu_up"):
+                host.menu_up = True
         system = get_system()
         if system is not None:
             self._pause_was = system.paused
@@ -293,7 +272,9 @@ class WorldWindow(QWidget):
         from arelis.physics.runtime import get_system
 
         self.pause.hide()
-        self.panel.menu_up = False
+        for host in (self.solar_v2, self.earth_v2):
+            if hasattr(host, "menu_up"):
+                host.menu_up = False
         system = get_system()
         if system is not None:
             system.paused = self._pause_was

@@ -1,5 +1,4 @@
-"""Filament never opens the webcam on its own. Hands (which uses it) starts off every launch,
-even if it was on last time, and turning Hands off closes the camera."""
+"""Filament never opens the webcam on its own; only explicit Start camera starts it."""
 
 from __future__ import annotations
 
@@ -25,25 +24,12 @@ def _spy_camera(monkeypatch) -> list[str]:
 
 def test_startup_and_filament_layout_never_open_the_camera(arelis_window, monkeypatch) -> None:
     opened = _spy_camera(monkeypatch)
-    # Hands was on in an earlier run (the old saved ui.hands_chip).
     w = arelis_window({"ui": {**FILAMENT, "hands_chip": True}})
     w.show()
     QTest.qWait(1500)
     w.filament._filament_set_chat_open(True)
     QTest.qWait(300)
     assert opened == []
-    assert not w.spatial.tracking
-
-
-def test_turning_hands_off_in_filament_closes_the_camera(arelis_window, monkeypatch) -> None:
-    opened = _spy_camera(monkeypatch)
-    w = arelis_window({"ui": dict(FILAMENT)})
-    w.show()
-    QTest.qWait(500)
-    w._on_hands_chip(True)
-    assert opened == ["start"] and w.spatial.tracking
-    w._on_hands_chip(False)
-    assert not w.camera._running and not w.spatial.tracking
 
 
 def test_camera_tile_left_open_last_session_stays_closed_at_launch(
@@ -69,20 +55,6 @@ def test_camera_tile_left_open_last_session_stays_closed_at_launch(
     QTest.qWait(1000)
     assert opened == []
     assert not w.camera_dock.isVisible()
-
-
-def test_switching_to_sodium_with_hands_on_closes_the_camera(arelis_window, monkeypatch) -> None:
-    from arelis.ui.hands_host import apply_hands_face
-
-    _spy_camera(monkeypatch)
-    w = arelis_window({"ui": dict(FILAMENT)})
-    w.show()
-    QTest.qWait(500)
-    w._on_hands_chip(True)
-    assert w.camera._running
-    monkeypatch.setattr("arelis.ui.hands_host.active_theme", lambda: "sodium")
-    apply_hands_face(w)
-    assert not w.camera._running and not w.spatial.tracking
 
 
 def test_opening_the_camera_tile_waits_for_start_camera(arelis_window, monkeypatch) -> None:

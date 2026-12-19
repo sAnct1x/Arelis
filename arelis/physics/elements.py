@@ -174,16 +174,29 @@ def osculating(
     ey /= mu
     ez /= mu
     e = math.sqrt(ex * ex + ey * ey + ez * ez)
-    if n > 1e-12 and e > 1e-12:
-        argp = math.atan2((hx * ey - hy * ex) / n, (hx * ex + hy * ey) * hz / (n * h) + ez)
+    tau = 2.0 * math.pi
+    if e > 1e-12:
+        if n > 1e-12:
+            cos_w = (-hy * ex + hx * ey) / n
+            sin_w = (n / h) * ez - (hz / (n * h)) * (hx * ex + hy * ey)
+            argp = math.atan2(sin_w, cos_w) % tau
+        else:
+            # Equatorial orbit (raan == 0): position_at_true_anomaly rotates by cos i = +-1.
+            argp = (math.atan2(ey, ex) if hz >= 0.0 else math.atan2(-ey, ex)) % tau
+        hxe_x = hy * ez - hz * ey
+        hxe_y = hz * ex - hx * ez
+        hxe_z = hx * ey - hy * ex
+        sin_ta = (hxe_x * rx + hxe_y * ry + hxe_z * rz) / h
+        cos_ta = ex * rx + ey * ry + ez * rz
+        ta = math.atan2(sin_ta, cos_ta) % tau
     else:
         argp = 0.0
-    if e > 1e-12:
-        ta = math.acos(max(-1.0, min(1.0, (ex * rx + ey * ry + ez * rz) / (e * rmag))))
-        if rx * vx + ry * vy + rz * vz < 0.0:
-            ta = 2.0 * math.pi - ta
-    else:
-        ta = 0.0
+        if n > 1e-12:
+            cos_u = (-hy * rx + hx * ry) / n
+            sin_u = (n / h) * rz - (hz / (n * h)) * (hx * rx + hy * ry)
+            ta = math.atan2(sin_u, cos_u) % tau
+        else:
+            ta = (math.atan2(ry, rx) if hz >= 0.0 else math.atan2(-ry, rx)) % tau
     return Elements(
         a=a,
         e=e,

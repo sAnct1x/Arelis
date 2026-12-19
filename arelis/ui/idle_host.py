@@ -149,12 +149,6 @@ def enter_away_rest(window) -> None:
             window.camera.stop()
         except Exception:
             pass
-    try:
-        from arelis.ui.hands_host import park_hands
-
-        park_hands(window)
-    except Exception:
-        pass
     overlay = window.conversation.notify_overlay
     if overlay is not None and overlay.expanded:
         overlay.collapse()
@@ -194,12 +188,6 @@ def wake_from_away_rest(window) -> None:
     window._stack_left_instruments()
     sync_idle_mode(window)
     arm_away_rest_timer(window)
-    try:
-        from arelis.ui.hands_host import resume_hands
-
-        resume_hands(window)
-    except Exception:
-        pass
 
 
 def on_idle_readiness(window, snapshot) -> None:

@@ -40,6 +40,7 @@ _NEGATION_FORMS = {
 
 _OwnerPatterns = tuple[re.Pattern[str], re.Pattern[str]]
 _owner_cache: tuple[tuple[str, int], _OwnerPatterns | None] | None = None
+_UNSET = object()
 
 
 def _owner_name_patterns() -> _OwnerPatterns | None:
@@ -81,19 +82,25 @@ def _lower(text: str) -> str:
     return (text or "").strip().lower().translate(_APOSTROPHES)
 
 
-def _strip_owner_names(raw: str) -> str:
+def _resolve_patterns(patterns: object) -> _OwnerPatterns | None:
+    if patterns is _UNSET:
+        return _owner_name_patterns()
+    return patterns if isinstance(patterns, tuple) else None
+
+
+def _strip_owner_names(raw: str, patterns: object = _UNSET) -> str:
     raw = _THE_USER.sub(" ", raw)
-    patterns = _owner_name_patterns()
-    if patterns is None:
+    resolved = _resolve_patterns(patterns)
+    if resolved is None:
         return raw
-    at_start, possessive = patterns
+    at_start, possessive = resolved
     return possessive.sub(" ", at_start.sub(" ", raw))
 
 
-def normalize_fact_text(text: str) -> str:
+def normalize_fact_text(text: str, *, _patterns: object = _UNSET) -> str:
     """Canonical form for matching two wordings of the same fact."""
     raw = _FACT_OWNER.sub("", _lower(text))
-    patterns = _owner_name_patterns()
+    patterns = _resolve_patterns(_patterns)
     if patterns is not None:
         match = patterns[0].match(raw)
         if match is not None:
@@ -102,9 +109,9 @@ def normalize_fact_text(text: str) -> str:
     return " ".join(raw.split())
 
 
-def _content_words(text: str) -> list[str]:
+def _content_words(text: str, *, _patterns: object = _UNSET) -> list[str]:
     """The fact's content words in order, with owner words and filler dropped."""
-    raw = re.sub(r"n't\b", "nt", _strip_owner_names(_lower(text)))
+    raw = re.sub(r"n't\b", "nt", _strip_owner_names(_lower(text), _patterns))
     words: list[str] = []
     for token in re.findall(r"[a-z0-9]+", raw):
         for part in _NEGATION_FORMS.get(token, (token,)):
@@ -136,7 +143,14 @@ def _stem(word: str) -> str:
     return word
 
 
-def _facts_are_near_duplicates(left: str, right: str) -> bool:
+def _facts_are_near_duplicates(
+    left: str,
+    right: str,
+    *,
+    _patterns: object = _UNSET,
+    _norm_left: str | None = None,
+    _words_left: list[str] | None = None,
+) -> bool:
     """True when two facts should share one row.
 
     Merge only when both wordings have the same content words in the same
@@ -146,35 +160,27 @@ def _facts_are_near_duplicates(left: str, right: str) -> bool:
     (Saturn vs Jupiter, 8x50 vs 9x50) and any reordering (Boston to Denver
     vs Denver to Boston) keeps the facts apart.
     """
-    norm_left = normalize_fact_text(left)
-    norm_right = normalize_fact_text(right)
+    pat = _resolve_patterns(_patterns)
+    norm_left = normalize_fact_text(left, _patterns=pat) if _norm_left is None else _norm_left
+    norm_right = normalize_fact_text(right, _patterns=pat)
     if not norm_left or not norm_right:
         return False
     if norm_left == norm_right:
         return True
-    words_left = _content_words(left)
-    words_right = _content_words(right)
+    words_left = _content_words(left, _patterns=pat) if _words_left is None else _words_left
+    words_right = _content_words(right, _patterns=pat)
     if not words_left or not words_right:
         return False
-    return _fold_compounds(words_left, words_right) == _fold_compounds(
-        words_right, words_left
-    )
+    return _fold_compounds(words_left, words_right) == _fold_compounds(words_right, words_left)
 
 
 def _fact_rows(
-    store: MemoryStore,
-    *,
-    statuses: tuple[str, ...],
-    except_id: int | None = None,
+    store: MemoryStore, *, statuses: tuple[str, ...], except_id: int | None = None
 ) -> list[Any]:
     placeholders = ", ".join("?" for _ in statuses)
     rows = store._conn.execute(
-        f"""
-        SELECT id, text, source, status, created_at, updated_at, session_id, key
-        FROM facts
-        WHERE status IN ({placeholders})
-        ORDER BY id ASC
-        """,
+        "SELECT id, text, source, status, created_at, updated_at, session_id, key "
+        f"FROM facts WHERE status IN ({placeholders}) ORDER BY id ASC",
         statuses,
     ).fetchall()
     if except_id is None:
@@ -207,24 +213,27 @@ def _find_matching_fact(
         for row in rows:
             if _row_key(row) == fact_key:
                 return row
-    norm = normalize_fact_text(text)
+    pat = _owner_name_patterns()
+    norm = normalize_fact_text(text, _patterns=pat)
     if not norm:
         return None
     for row in rows:
-        if normalize_fact_text(str(row["text"] or "")) == norm:
+        if normalize_fact_text(str(row["text"] or ""), _patterns=pat) == norm:
             return row
+    words_left = _content_words(text, _patterns=pat)
+    if not words_left:
+        return None
     for row in rows:
-        if _facts_are_near_duplicates(text, str(row["text"] or "")):
+        words_right = _content_words(str(row["text"] or ""), _patterns=pat)
+        if words_right and _fold_compounds(words_left, words_right) == _fold_compounds(
+            words_right, words_left
+        ):
             return row
     return None
 
 
 def _find_matching_live_fact(
-    store: MemoryStore,
-    text: str,
-    *,
-    key: str | None = None,
-    except_id: int | None = None,
+    store: MemoryStore, text: str, *, key: str | None = None, except_id: int | None = None
 ) -> Any | None:
     return _find_matching_fact(
         store, text, statuses=("active", "pending"), key=key, except_id=except_id
@@ -232,35 +241,30 @@ def _find_matching_live_fact(
 
 
 def _find_matching_rejected_fact(
-    store: MemoryStore,
-    text: str,
-    *,
-    key: str | None = None,
-    except_id: int | None = None,
+    store: MemoryStore, text: str, *, key: str | None = None, except_id: int | None = None
 ) -> Any | None:
-    return _find_matching_fact(
-        store, text, statuses=("rejected",), key=key, except_id=except_id
-    )
+    return _find_matching_fact(store, text, statuses=("rejected",), key=key, except_id=except_id)
 
 
 def _reject_other_live_matches(
-    store: MemoryStore,
-    *,
-    fact_id: int,
-    text: str,
-    key: str | None,
-    now: str,
+    store: MemoryStore, *, fact_id: int, text: str, key: str | None, now: str
 ) -> None:
     fact_key = _normalize_fact_key(key)
+    pat = _owner_name_patterns()
+    norm_left = normalize_fact_text(text, _patterns=pat)
+    words_left = _content_words(text, _patterns=pat)
     for row in _live_fact_rows(store, except_id=fact_id):
         same_key = fact_key is not None and _row_key(row) == fact_key
-        if same_key or _facts_are_near_duplicates(text, str(row["text"] or "")):
+        dup = same_key or _facts_are_near_duplicates(
+            text,
+            str(row["text"] or ""),
+            _patterns=pat,
+            _norm_left=norm_left,
+            _words_left=words_left,
+        )
+        if dup:
             store._conn.execute(
-                """
-                UPDATE facts
-                SET status = 'rejected', updated_at = ?
-                WHERE id = ?
-                """,
+                "UPDATE facts SET status = 'rejected', updated_at = ? WHERE id = ?",
                 (now, int(row["id"])),
             )
 

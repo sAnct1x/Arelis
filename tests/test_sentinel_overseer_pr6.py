@@ -121,7 +121,7 @@ def test_overseer_inset_fade_scene_list_lod_zoom_and_lifecycle(qt_app, monkeypat
     small = inset_geometry(1280, 696)
     assert small[0] == 20 and small[1] == 22
     assert small[2] == 1055 and small[3] == 653
-    assert mote_pos(2560, 1392) == (1250, 1090)
+    assert mote_pos(2560, 1392) == (110, 1252)
     assert fade_duration_ms(opening=True, reduced=False) == FADE_OPEN_MS == 650
     assert fade_duration_ms(opening=False, reduced=False) == FADE_CLOSE_MS == 500
     assert fade_duration_ms(opening=True, reduced=True) == REDUCED_MS == 200
@@ -194,19 +194,20 @@ def test_overseer_inset_fade_scene_list_lod_zoom_and_lifecycle(qt_app, monkeypat
     owner._quick_surface = _Surf()
     mote = attach_sentinel_mote(owner)
     assert mote is not None
-    assert mote.pos().x() == 1250 - 11
-    assert mote.pos().y() == 1090 - 11
+    hx, hy = mote.width() // 2, mote.height() // 2
+    assert mote.pos().x() == 110 - hx
+    assert mote.pos().y() == 1252 - hy
     owner.show()
     qt_app.processEvents()
     owner.resize(1280, 696)
     qt_app.processEvents()
     mx, my = mote_pos(1280, 696)
-    assert mote.pos().x() == mx - 11
-    assert mote.pos().y() == my - 11
+    assert mote.pos().x() == mx - hx
+    assert mote.pos().y() == my - hy
     owner.resize(2560, 1392)
     qt_app.processEvents()
-    assert mote.pos().x() == 1250 - 11
-    assert mote.pos().y() == 1090 - 11
+    assert mote.pos().x() == 110 - hx
+    assert mote.pos().y() == 1252 - hy
     from arelis import sentinel_control
 
     monkeypatch.setattr(sentinel_control, "overseer_url", lambda: None)

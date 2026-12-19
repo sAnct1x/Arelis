@@ -44,13 +44,13 @@ VARYING float vKind;
     vec3 out2 = normalize(vec3(r.x-uCenter.x, 0.0, r.z-uCenter.z) + vec3(1e-4,0.0,0.0));
     if (k < 0.5) {            // dress ribbon: hugs, then S-waves down onto the floor
       float sideS = sign(r.x-uCenter.x+1e-4);
-      vec3 p1 = r + vec3(sideS*(0.015+sp*0.04)+sw*0.03, -0.3, sw2*0.03-0.01);
-      vec3 p2 = vec3(uCenter.x + sideS*(0.08+sp*0.12) + sin(T*0.4+sd*9.0)*0.04, uFloor+0.06+0.03*sw2, uCenter.z+sw*0.04);
-      float hem = 0.3 + sp*0.95;        // pooled hem radius
+      vec3 p1 = r + vec3(sideS*(0.015+sp*0.04)+sw*0.03 - uVel.x*0.08, -0.3, sw2*0.03-0.01);
+      vec3 p2 = vec3(uCenter.x + sideS*(0.08+sp*0.12) + sin(T*0.4+sd*9.0)*0.04 - uVel.x*0.24, uFloor+0.06+0.03*sw2, uCenter.z+sw*0.04);
+      float hem = (0.3 + sp*0.95) * (1.0 + 0.16 * uEnergy);        // pooled hem radius
       float a2 = ang + 0.25*sin(T*0.2+sd*6.0);
-      vec3 p3 = vec3(uCenter.x + cos(a2)*hem, uFloor+0.003, uCenter.z + sin(a2)*hem*0.85);
-      vec3 p = bez(r,p1,p2,p3,t); float env=sin(3.14159*t)*(1.0-t);
-      float wrap = (0.04 + 0.05*sp) * smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.75, 1.0, t));
+      vec3 p3 = vec3(uCenter.x + cos(a2)*hem - uVel.x*0.42, uFloor+0.003, uCenter.z + sin(a2)*hem*0.85);
+      vec3 p = bez(r,p1,p2,p3,t); float env=sin(3.14159*t)*(1.0-t)*(1.0 + 0.45 * uEnergy);
+      float wrap = (0.04 + 0.05*sp) * (1.0 + 0.25 * uEnergy) * smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.75, 1.0, t));
       float ph = t*(6.0+sp*5.0) - T*0.7 + sd*20.0;
       p.x += env*sin(t*(5.0+sp*4.0) - T*0.8 + sd*20.0)*0.03 + wrap*sin(ph);
       p.z += env*cos(t*4.0 - T*0.6 + sd*11.0)*0.03 + wrap*cos(ph);   // spirals around the legs on the way down
@@ -65,12 +65,12 @@ VARYING float vKind;
       if (uHairLen > 1.0) {   // long hair: drops close to the head, then falls straight down over back/shoulders, swaying gently
         float lift = 0.07 + sp*0.05;
         p1 = r + out2*0.03 + vec3(0.0, -len*0.15, 0.0);
-        p2 = r + out2*lift + vec3(sw*0.012, -len*0.55, sw2*0.012);
-        p3 = r + out2*(lift + 0.02) + vec3(sin(T*0.35+sd*5.0)*0.025, -len, cos(T*0.3+sd*3.0)*0.02);
+        p2 = r + out2*lift + vec3(sw*0.012 - uVel.x*0.06, -len*0.55, sw2*0.012);
+        p3 = r + out2*(lift + 0.02) + vec3(sin(T*0.35+sd*5.0)*0.025 - uVel.x*0.14, -len, cos(T*0.3+sd*3.0)*0.02);
       } else {
         p1 = r + out2*0.035 + vec3(0.0, 0.01, 0.0);
-        p2 = r + out2*(0.06+sp*0.08) + vec3(sw*0.05, -len*0.5, sw2*0.05);
-        p3 = r + out2*(0.1+sp*0.16)*uHairLen + vec3(sin(T*0.3+sd*5.0)*0.1, -len, cos(T*0.27+sd*3.0)*0.08);
+        p2 = r + out2*(0.06+sp*0.08) + vec3(sw*0.05 - uVel.x*0.06, -len*0.5, sw2*0.05);
+        p3 = r + out2*(0.1+sp*0.16)*uHairLen + vec3(sin(T*0.3+sd*5.0)*0.1 - uVel.x*0.14, -len, cos(T*0.27+sd*3.0)*0.08);
       }
       vec3 p = bez(r,p1,p2,p3,t);
       p += vec3(sin(t*6.0 - T*0.9 + sd*40.0), 0.0, cos(t*5.0 - T*0.7 + sd*21.0))*(uHairLen > 1.0 ? 0.008 : 0.02)*t;
@@ -82,11 +82,11 @@ VARYING float vKind;
       float dir = fract(sd*3.7) > 0.35 ? 1.0 : -1.0;
       float turns = 0.75 + fract(sd*5.3)*0.2;
       float th = ang + dir*(t*turns*6.2832 + 0.35*sin(t*6.2832) + 0.12*sin(T*0.15+sd*4.0));
-      float rad = 0.12 + (0.38 + sp*0.25)*t + 0.16*sin(3.14159*t*1.5 + sd)*t;
+      float rad = (0.12 + (0.38 + sp*0.25)*t + 0.16*sin(3.14159*t*1.5 + sd)*t) * (1.0 + 0.14 * uEnergy);
       // v7: rise first (wrapping up her body), then spiral down to the floor.
       float y = mix(r.y, uFloor + 0.01, smoothstep(0.35, 1.0, t)) + (0.18 + 0.1*fract(sd*9.1))*sin(3.14159*min(t/0.5,1.0))
               + 0.05*sin(t*9.0 + sd*5.0 - T*0.3)*(1.0-t);
-      vec3 helix = vec3(uCenter.x + cos(th)*rad*1.1, y, uCenter.z + sin(th)*rad*0.8);
+      vec3 helix = vec3(uCenter.x + cos(th)*rad*1.1 - uVel.x*0.28*t, y, uCenter.z + sin(th)*rad*0.8);
       helix.x += sin(t*5.0 - T*0.5 + sd*7.0)*0.03*t;
       vec3 q = mix(r, helix, smoothstep(0.0, 0.12, t));
       // v8: keep sweeps out of the face. Above the chin line, near the head, push them behind it.

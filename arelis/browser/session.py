@@ -214,11 +214,14 @@ class BrowserSession:
             if snap.ok and snap.output:
                 data = dict(result.data or {})
                 data["snapshot"] = True
-                result = ActionResult(
+                merged = ActionResult(
                     ok=True,
                     output=f"{result.output}\n\n{snap.output}",
                     data=data,
                 )
+                label = str((result.data or {}).get("label") or "")
+                wall = detect_wall(click_label=label)
+                return attach_wall(merged, wall) if wall is not None else merged
         label = str((result.data or {}).get("label") or "")
         return await self._with_wall(result, click_label=label)
 
@@ -363,7 +366,7 @@ class BrowserSession:
             if snap.ok and snap.output:
                 data = dict(result.data or {})
                 data["snapshot"] = True
-                result = ActionResult(
+                return ActionResult(
                     ok=True,
                     output=f"{result.output}\n\n{snap.output}",
                     data=data,
@@ -615,7 +618,19 @@ class BrowserSession:
             return result
         if str((result.data or {}).get("code") or "") == "YOUR_TURN":
             return result
-        wall = await self.probe_wall(click_label=click_label)
+        raw_data = dict(result.data or {})
+        embedded = raw_data.pop("_wall_signals", None)
+        if isinstance(embedded, dict):
+            result = ActionResult(ok=result.ok, output=result.output, data=raw_data)
+            wall = detect_wall(
+                url=str(embedded.get("url") or getattr(self._driver, "url", "") or ""),
+                title=str(embedded.get("title") or getattr(self._driver, "title", "") or ""),
+                heading=str(embedded.get("heading") or ""),
+                signals=embedded,
+                click_label=click_label,
+            )
+        else:
+            wall = await self.probe_wall(click_label=click_label)
         if wall is None:
             return result
         return attach_wall(result, wall)

@@ -17,7 +17,7 @@ import os
 import time
 from typing import Any
 
-from PySide6.QtCore import QEvent, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import Q_ARG, QEvent, QMetaObject, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget
 
@@ -178,6 +178,7 @@ class QQ3DAvatar(QWidget):
 
     failed = Signal(str)
     ready = Signal()
+    action_reached = Signal(str)
     # Whether she writes ARELIS_FRAMETIME_LOG herself. A host that logs the frames of the
     # window she is shown in (QuickSurface) turns this off: frames.csv has one writer.
     PAINTS_HER = True  # this widget draws her frame (paintEvent)
@@ -195,6 +196,7 @@ class QQ3DAvatar(QWidget):
 
         self._ready = False
         self._dead = False
+        self._greeted = False
         self._state = "idle"
         self._level = -1.0
         self._image: Any = None
@@ -308,6 +310,10 @@ class QQ3DAvatar(QWidget):
         root.setProperty("avatarState", self._state)
         try:
             root.sceneStatusChanged.connect(self._on_status)
+        except (AttributeError, TypeError):
+            pass
+        try:
+            root.actionReached.connect(self._on_action_reached)
         except (AttributeError, TypeError):
             pass
         self._poll = QTimer(self)
@@ -434,6 +440,10 @@ class QQ3DAvatar(QWidget):
             self._state = name
             self._set("avatarState", name)
             self._set("speaking", name == "speaking")
+        else:
+            root = getattr(self, "root", None)
+            if root is not None and not self._dead:
+                QMetaObject.invokeMethod(root, "syncAvatarState")
 
     def set_level(self, level: float | None) -> None:
         v = 0.0 if level is None else max(0.0, min(1.0, float(level)))
@@ -456,6 +466,105 @@ class QQ3DAvatar(QWidget):
         if aura is not None:
             boost = max(-0.35, min(0.75, (float(aura) - 0.55) * 0.72))
             self._set("veilEnergyBoost", boost)
+
+    def set_look_point(self, pitch: float, yaw: float, weight: float) -> None:
+        """Continuously steer her eye/head gaze target toward normalized UI coordinates."""
+        self._set("lookPitch", float(pitch))
+        self._set("lookYaw", float(yaw))
+        self._set("lookWeight", max(0.0, min(1.0, float(weight))))
+        self._request()
+
+    def _on_action_reached(self, tag: str) -> None:
+        if not self._dead:
+            self.action_reached.emit(str(tag or ""))
+
+    def walk_and_touch(
+        self,
+        target_x: float,
+        target_y: float,
+        tag: str,
+        gesture: str = "",
+    ) -> bool:
+        root = getattr(self, "root", None)
+        if root is None or self._dead:
+            return False
+        ok = QMetaObject.invokeMethod(
+            root,
+            "walkAndTouch",
+            Q_ARG("QVariant", float(target_x)),
+            Q_ARG("QVariant", float(target_y)),
+            Q_ARG("QVariant", str(tag)),
+            Q_ARG("QVariant", str(gesture or "")),
+        )
+        if ok:
+            self._request()
+        return bool(ok)
+
+    def reach_for_target(
+        self,
+        target_x: float,
+        target_y: float,
+        tag: str = "",
+        gesture: str = "",
+        style: str = "",
+    ) -> bool:
+        root = getattr(self, "root", None)
+        if root is None or self._dead:
+            return False
+        self._set("nextReachStyle", str(style or ""))
+        ok = QMetaObject.invokeMethod(
+            root,
+            "reachForTarget",
+            Q_ARG("QVariant", float(target_x)),
+            Q_ARG("QVariant", float(target_y)),
+            Q_ARG("QVariant", str(tag)),
+            Q_ARG("QVariant", str(gesture or "")),
+        )
+        if ok:
+            self._request()
+        return bool(ok)
+
+    def set_home_x(self, world_x: float) -> bool:
+        clamped = max(-0.45, min(0.25, float(world_x)))
+        ok = self._set("homeWorldX", clamped)
+        if ok:
+            self._request()
+        return ok
+
+    def cancel_walk(self) -> None:
+        root = getattr(self, "root", None)
+        if root is not None and not self._dead:
+            QMetaObject.invokeMethod(root, "cancelWalkAndTouch")
+            self._request()
+
+    def trigger_gesture(self, name: str) -> bool:
+        root = getattr(self, "root", None)
+        if root is None or self._dead or not name:
+            return False
+        ok = QMetaObject.invokeMethod(root, "triggerGesture", Q_ARG("QVariant", str(name)))
+        if ok:
+            self._request()
+        return bool(ok)
+
+    def set_dancing(self, on: bool, style: str = "") -> bool:
+        root = getattr(self, "root", None)
+        if root is None or self._dead:
+            return False
+        ok = QMetaObject.invokeMethod(
+            root,
+            "setDancing",
+            Q_ARG("QVariant", bool(on)),
+            Q_ARG("QVariant", str(style or "")),
+        )
+        if ok:
+            self._request()
+        return bool(ok)
+
+    def is_dancing(self) -> bool:
+        root = getattr(self, "root", None)
+        if root is None or self._dead:
+            return False
+        return bool(root.property("dancing"))
 
     def refit(self) -> None:
         """The layout settled: Quick 3D follows the size; the scene redraws."""
@@ -506,10 +615,19 @@ class QQ3DAvatar(QWidget):
             self._ready = True
             self._poll.stop()
             self._deadline.stop()
+            save_after = getattr(self._render, "save_cache_after", None)
+            if callable(save_after):
+                save_after(self._render._started + 1)
             from arelis.ui.persona_face.panel import alog
 
             alog("ready", engine="qq3d", clips=clips)
             self.ready.emit()
+            if not self._greeted and not os.environ.get("PYTEST_CURRENT_TEST"):
+                self._greeted = True
+                greet = QTimer(self)
+                greet.setSingleShot(True)
+                greet.timeout.connect(lambda: self.trigger_gesture("mx_Waving"))
+                greet.start(650)
 
     def _fail_later(self, reason: str) -> None:
         # A child timer dies with her, so the fail never fires on a freed avatar

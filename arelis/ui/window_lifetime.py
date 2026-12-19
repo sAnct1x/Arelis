@@ -91,6 +91,7 @@ class WindowLifetime:
             return
         self._disposed = True
         bind_app_bus(None)
+        release_quiet_launch(self)
 
         app = QApplication.instance()
         if app is not None:
@@ -107,7 +108,6 @@ class WindowLifetime:
 
         # Devices Qt will not release on its own, and Windows keeps claimed.
         for release in (
-            lambda: self.spatial.stop_track(),
             lambda: self.camera.stop(),
             lambda: self.voice_controller.stop_all() if self.voice_controller is not None else None,
             lambda: stop_speech(self),

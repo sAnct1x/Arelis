@@ -20,13 +20,7 @@ from arelis.ui.calendar_host import (
 from arelis.ui.camera_host import (
     on_camera_ask,
     on_camera_dock_visibility,
-    on_camera_pose,
-    on_camera_pose_video,
-    on_camera_record,
     on_camera_running_changed,
-    on_camera_track,
-    on_spatial_hands,
-    on_spatial_recording,
 )
 from arelis.ui.event_host import dispatch_event
 from arelis.ui.history_host import (
@@ -58,7 +52,7 @@ from arelis.ui.notify_host import (
     on_notify_poll,
     on_notify_unread,
 )
-from arelis.ui.settings_host import on_reach_changed, open_settings
+from arelis.ui.settings_host import open_settings
 from arelis.ui.sms_host import (
     on_notice_reply,
     on_sms_send_finished,
@@ -83,15 +77,6 @@ def bind_window_hosts(window) -> None:
     window.sms_chats.set_shown_handler(
         lambda alias, phone: on_sms_tile_shown(window, alias, phone)
     )
-    window.spatial.frame_ready.connect(lambda frame: on_spatial_hands(window, frame))
-    window.spatial.recording_changed.connect(lambda on: on_spatial_recording(window, on))
-    window.camera.track_toggled.connect(lambda on: on_camera_track(window, on))
-    window.camera.record_toggled.connect(lambda on: on_camera_record(window, on))
-    window.camera.pose_frame.connect(lambda payload: on_camera_pose(window, payload))
-    window.camera.pose_video.connect(
-        lambda frame, t: on_camera_pose_video(window, frame, t)
-    )
-    window.camera.reach_changed.connect(lambda reach: on_reach_changed(window, reach))
     window.camera.ask_arelis.connect(lambda path: on_camera_ask(window, path))
     window.camera.running_changed.connect(
         lambda running: on_camera_running_changed(window, running)

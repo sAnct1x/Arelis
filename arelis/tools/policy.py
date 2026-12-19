@@ -213,29 +213,54 @@ def floor_call(name: str, args: dict[str, Any] | None = None) -> bool:
     return action_is_delete(name, args)
 
 
+def _iter_step_args(args: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Return [args] plus any dict sub-steps inside ``args['steps']``."""
+    if not isinstance(args, dict):
+        return []
+    out: list[dict[str, Any]] = [args]
+    steps = args.get("steps")
+    if isinstance(steps, list):
+        for item in steps:
+            if isinstance(item, dict):
+                out.append(item)
+    return out
+
+
 def _browser_is_pay(args: dict[str, Any] | None) -> bool:
     """Checkout / Pay / Buy, she stops. You click, or you say yes."""
     from arelis.browser.walls import pay_cta_label
 
-    action = _action(args)
-    if action not in {"click", "press", "type"}:
-        return False
-    raw = args or {}
-    label = str(raw.get("text") or raw.get("target") or raw.get("url") or "")
-    return pay_cta_label(label) is not None
+    for step in _iter_step_args(args):
+        if _action(step) not in {"click", "press", "type"}:
+            continue
+        label = str(step.get("text") or step.get("target") or step.get("url") or "")
+        if pay_cta_label(label) is not None:
+            return True
+    return False
 
 
 def _desktop_is_destructive(args: dict[str, Any] | None) -> bool:
     """Delete / Pay / UAC on the desk, she stops."""
-    action = _action(args)
-    if action not in {"click", "press", "type", "hotkey"}:
-        return False
     from arelis.desktop.walls import label_wall
 
-    raw = args or {}
-    label = str(raw.get("text") or raw.get("target") or raw.get("key") or raw.get("keys") or "")
-    hit = label_wall(label)
-    return hit is not None and hit.kind in {"pay", "delete", "uac"}
+    for step in _iter_step_args(args):
+        if _action(step) not in {
+            "click",
+            "press",
+            "type",
+            "hotkey",
+            "dblclick",
+            "double_click",
+            "right_click",
+        }:
+            continue
+        label = str(
+            step.get("text") or step.get("target") or step.get("key") or step.get("keys") or ""
+        )
+        hit = label_wall(label)
+        if hit is not None and hit.kind in {"pay", "delete", "uac"}:
+            return True
+    return False
 
 
 def action_is_destructive(name: str, args: dict[str, Any] | None) -> bool:
@@ -255,7 +280,7 @@ def always_pause(name: str, args: dict[str, Any] | None = None) -> bool:
         return False
     if tool in ALWAYS_PAUSE_TOOLS:
         return True
-    if tool == "browser" and _action(args) == "upload":
+    if tool == "browser" and any(_action(step) == "upload" for step in _iter_step_args(args)):
         return True
     if tool == "image_edit" and _image_download_pause(args):
         return True

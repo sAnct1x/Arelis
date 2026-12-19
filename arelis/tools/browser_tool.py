@@ -56,7 +56,9 @@ _ACTIONS = (
     "right_click",
     "drag",
     "watch",
+    "batch",
 )
+_MAX_BATCH_STEPS = 8
 # Read/navigation aliases only; never alias click/type/press/upload (gated in policy.py).
 _SAFE_ACTION_ALIASES: dict[str, str] = {
     "goto": "navigate",
@@ -150,7 +152,22 @@ class BrowserTool:
                     "reserve / click / type / scroll / press / select / wait / "
                     "back / forward / reload / find / tabs / screenshot / "
                     "download / upload / pdf / hover / dblclick / "
-                    "right_click / drag / watch / relaunch"
+                    "right_click / drag / watch / relaunch / batch"
+                ),
+            },
+            "steps": {
+                "type": "array",
+                "items": {"type": "object"},
+                "description": (
+                    "Sequential browser actions to run in one call (max 8). "
+                    "Stops on first error or your-turn wall."
+                ),
+            },
+            "snapshot": {
+                "type": "boolean",
+                "description": (
+                    "open: return a compact interactive snapshot immediately "
+                    "when you plan to click or type next."
                 ),
             },
             "url": {
@@ -357,6 +374,51 @@ class BrowserTool:
             log.debug("browser event sink failed", exc_info=True)
 
     async def run(self, **kwargs: Any) -> ToolResult:
+        raw_steps = kwargs.get("steps")
+        raw_action = str(kwargs.get("action") or "").strip().lower()
+        if raw_action == "batch" or isinstance(raw_steps, list):
+            return await self._run_batch(kwargs, raw_action, raw_steps)
+        return await self._run_one(kwargs)
+
+    async def _run_batch(
+        self,
+        kwargs: dict[str, Any],
+        raw_action: str,
+        raw_steps: Any,
+    ) -> ToolResult:
+        steps: list[dict[str, Any]] = []
+        if raw_action and raw_action != "batch":
+            first = {k: v for k, v in kwargs.items() if k != "steps"}
+            steps.append(first)
+        if isinstance(raw_steps, list):
+            for item in raw_steps:
+                if isinstance(item, dict):
+                    steps.append(dict(item))
+        if not steps:
+            return ToolResult(ok=False, output="batch needs a non-empty steps list.")
+        if len(steps) > _MAX_BATCH_STEPS:
+            steps = steps[:_MAX_BATCH_STEPS]
+        outputs: list[str] = []
+        last_res = ToolResult(ok=True, output="Done.")
+        ran = 0
+        for step in steps:
+            res = await self._run_one(step)
+            ran += 1
+            if res.output:
+                outputs.append(res.output)
+            last_res = res
+            code = str((res.data or {}).get("code") or "")
+            if not res.ok or code in {"YOUR_TURN", "SECRET_FIELD"}:
+                break
+        data = dict(last_res.data or {})
+        data["steps_run"] = ran
+        return ToolResult(
+            ok=last_res.ok,
+            output="\n\n".join(outputs).strip() or last_res.output,
+            data=data,
+        )
+
+    async def _run_one(self, kwargs: dict[str, Any]) -> ToolResult:
         action = str(kwargs.get("action") or "").strip().lower()
         browser = str(kwargs.get("browser") or "default").strip().lower()
         private = bool(kwargs.get("private"))
@@ -381,7 +443,7 @@ class BrowserTool:
             action = rewritten
         else:
             action = _SAFE_ACTION_ALIASES.get(action, action)
-        if action not in _ACTIONS:
+        if action not in _ACTIONS or action == "batch":
             return ToolResult(
                 ok=False,
                 output=(
@@ -412,6 +474,7 @@ class BrowserTool:
         private: bool,
         already_ensured: bool = False,
         prefix: str = "",
+        want_snapshot: bool = False,
     ) -> ToolResult:
         return await open_or_navigate(
             self,
@@ -421,6 +484,7 @@ class BrowserTool:
             private=private,
             already_ensured=already_ensured,
             prefix=prefix,
+            want_snapshot=want_snapshot,
         )
 
     async def _revive_once(

@@ -15,7 +15,6 @@
 1 arelis/browser/live.py
 1 arelis/calendar/models.py
 1 arelis/cli.py
-1 arelis/core/agent_loop_finish.py
 1 arelis/core/bus.py
 1 arelis/core/email_complete_draft.py
 1 arelis/core/lesson_mine.py
@@ -27,7 +26,7 @@
 11 arelis/core/world_state.py
 1 arelis/desktop/launch.py
 1 arelis/desktop/session.py
-6 arelis/desktop/snapshot.py
+5 arelis/desktop/snapshot.py
 1 arelis/desktop/windows.py
 2 arelis/earth/ais.py
 2 arelis/earth/barentswatch.py
@@ -37,7 +36,7 @@
 1 arelis/earth/wx.py
 1 arelis/eval/board_cleanup.py
 2 arelis/guard/watch.py
-2 arelis/housekeep.py
+1 arelis/housekeep.py
 1 arelis/jobs/schedule.py
 1 arelis/lan_announce.py
 3 arelis/llm/router.py
@@ -78,8 +77,7 @@
 1 arelis/ui/audio.py
 1 arelis/ui/calendar_host.py
 7 arelis/ui/foreground.py
-1 arelis/ui/hands_desk.py
-3 arelis/ui/idle_host.py
+1 arelis/ui/idle_host.py
 1 arelis/ui/launch.py
 3 arelis/ui/launch_lifecycle.py
 1 arelis/ui/layout_store.py
@@ -93,7 +91,7 @@
 7 arelis/ui/window_resize.py
 2 arelis/ui/window_turn.py
 1 arelis/ui/world_host.py
-2 arelis/ui/world_window.py
+1 arelis/ui/world_window.py
 1 arelis/uninstall.py
 1 arelis/voice/__init__.py
 1 arelis/voice/openwake.py

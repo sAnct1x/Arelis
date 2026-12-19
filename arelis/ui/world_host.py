@@ -21,7 +21,6 @@ from arelis.spatial.verbs import (
 )
 
 if TYPE_CHECKING:
-    from arelis.spatial.scene import WorldScene
     from arelis.ui.world_window import WorldWindow
 
 _PLATE_ONLY = (
@@ -49,11 +48,11 @@ def should_offer_world(room_id: str | None = None) -> bool:
     return world_available()
 
 
-def attach_world(scene: WorldScene, parent: Any = None) -> WorldWindow:
+def attach_world(parent: Any = None) -> WorldWindow:
     """Build the floating plate. Hidden until the window toggles it."""
     from arelis.ui.world_window import WorldWindow
 
-    window = WorldWindow(scene, parent)
+    window = WorldWindow(parent)
     window.hide()
     return window
 
@@ -65,15 +64,13 @@ def show_world(
     page: str = "",
     placed: bool = False,
 ) -> bool:
-    """Place (once), show, and open the chooser / solar / hands page."""
+    """Place (once), show, and open the solar or earth page."""
     if not placed:
         window.move(owner_geo.x() + 48, owner_geo.y() + 48)
         placed = True
     window.show()
     window.raise_()
-    if page == "hands":
-        window.enter_hands()
-    elif page == "earth":
+    if page == "earth":
         window.enter_earth()
     else:
         window.enter_solar()
@@ -158,14 +155,8 @@ def toggle_world(window, checked: bool, page: str = "", *, force: bool = False) 
 
 
 def hide_and_reset_world(window) -> None:
-    """Reset the sandbox scene and hide the Reality plate."""
-    window.world_scene.reset()
-    if hasattr(window, "world_depth"):
-        window.world_depth.reset()
+    """Hide the Reality plate."""
     hide_world(getattr(window, "world_window", None))
-    plate = getattr(window, "world_window", None)
-    if plate is not None:
-        plate.panel.refresh()
     if hasattr(window, "act_world"):
         window.act_world.setChecked(False)
 
@@ -223,20 +214,32 @@ def try_tile_speech(window, text: str) -> bool:
         return False
     action, name = hit
     if not name and action == "close":
-        from arelis.ui.hands_desk import front_tile_key
+        from arelis.ui.filament_desk_layout import front_tile_key
 
         name = front_tile_key(window)
     if not name:
         return False
     page = world_page_for(text) if name == "world" else ""
     show = action == "open"
-    apply_tile(window, name, show=show, page=page)
-    if show:
-        window._filament_front = name
-    elif getattr(window, "_filament_front", "") == name:
-        window._filament_front = ""
-    verb = "Opened" if show else "Closed"
-    _speak_closed(window, f"{verb} the {name} tile.")
+    from arelis.ui.avatar_actions import orb_frac_for_tile, tile_is_open
+    from arelis.ui.sanctuary_presence import reach_and_open, sync_sanctuary_stance
+
+    def _finish_tile() -> None:
+        apply_tile(window, name, show=show, page=page)
+        if show:
+            window._filament_front = name
+        elif getattr(window, "_filament_front", "") == name:
+            window._filament_front = ""
+        sync_sanctuary_stance(window)
+        verb = "Opened" if show else "Closed"
+        _speak_closed(window, f"{verb} the {name} tile.")
+
+    orb_info = orb_frac_for_tile(window, name) if show and not tile_is_open(window, name) else None
+    if orb_info is not None:
+        orb_tag, _fx, _fy = orb_info
+        reach_and_open(window, orb_tag, _finish_tile)
+        return True
+    _finish_tile()
     return True
 
 
@@ -500,20 +503,6 @@ def apply_physics_act(window, act: PhysicsAct) -> str | None:
             kind="status",
         )
         return
-    result = window.world_scene.apply_verb(verb)
-    if hasattr(window, "world_window"):
-        window.world_window.panel.refresh()
-    if result:
-        mass = result.get("mass")
-        frozen = result.get("frozen")
-        bits = [str(result.get("verb") or verb)]
-        if isinstance(mass, (int, float)):
-            bits.append(f"{mass:.2f}×")
-        if frozen:
-            bits.append("frozen")
-        window.thinking.append(" ".join(bits), kind="status")
-    else:
-        window.thinking.append("Nothing is held", kind="status")
 
 
 def touch_solar(window) -> None:

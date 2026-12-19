@@ -22,14 +22,12 @@ from arelis.core.context import allocate_history, message_tokens, split_recent_h
 from arelis.core.events import Event, EventType
 from arelis.core.facts import facts_prompt_line
 from arelis.core.loop_helpers_summary import _format_transcript, _parse_summary_response
-from arelis.llm.router import ModelRole
-from arelis.memory.store import MemoryStore
 
 if TYPE_CHECKING:
     from arelis.core.bus import EventBus
     from arelis.core.memory import SessionMemory
     from arelis.core.turn_telemetry import TurnTimer
-    from arelis.llm.router import ModelRouter
+    from arelis.llm.router import ModelRole, ModelRouter
 
 log = logging.getLogger(__name__)
 
@@ -56,6 +54,10 @@ class _AgentLoopCompactionMixin:
     def _active_facts_line(self) -> str:
         """Approved facts from the archive, if this session has a sink."""
         sink = self.memory.sink
+        if sink is None:
+            return ""
+        from arelis.memory.store import MemoryStore
+
         if not isinstance(sink, MemoryStore):
             return ""
         try:

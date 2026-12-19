@@ -19,6 +19,7 @@ composites in z-order, so lower() really puts it under every other child.
 from __future__ import annotations
 
 import logging
+import math
 import os
 import time
 
@@ -209,19 +210,24 @@ def _quick_widget_class():
 
             self.orbit_state = OrbitState(self)
             self.rootContext().setContextProperty("orbitState", self.orbit_state)
-            from arelis.ui.persona_face.aether_fluid import AetherFluidWorker
+            from arelis.ui.persona_face.aether_fluid_fields import fluid_smoke_enabled
 
             self._fluid_aura_boost = 0.0
+            self._fluid_motion_boost = 0.0
+            self._tendril_active = False
+            self._tendril_intensity = 1.0
+            self._tendril_source: QPointF | None = None
+            self._tendril_progress: float = -1.0
+            self._hand_point: QPointF | None = None
             self._paused = False
             self._aura_decay_timer = QTimer(self)
             self._aura_decay_timer.setSingleShot(True)
             self._aura_decay_timer.setInterval(12_000)
             self._aura_decay_timer.timeout.connect(lambda: self.set_fluid_aura(None))
 
-            self._fluid = AetherFluidWorker(self)
-            self._fluid.frame_ready.connect(
-                self._on_fluid_frame, Qt.ConnectionType.QueuedConnection
-            )
+            self._fluid_enabled = fluid_smoke_enabled(getattr(window, "config", None))
+            self._fluid = None
+            self._last_joints: list[tuple[float, float]] | None = None
             self.orbit_state.activeChanged.connect(self._sync_fluid_state)
             self.orbit_state.hubChanged.connect(self._sync_fluid_anchors)
             self.orbit_state.treeChanged.connect(self._sync_fluid_anchors)
@@ -293,65 +299,58 @@ def _quick_widget_class():
             if shiboken6.isValid(self):
                 self.set_fluid(image)
 
-        def _sync_fluid_anchors(self) -> None:
-            from arelis.ui.persona_face.aether_fluid import FluidAnchors
+        def fluid_enabled(self) -> bool:
+            return bool(self._fluid_enabled)
 
-            w = max(1.0, float(self.width()))
-            h = max(1.0, float(self.height()))
-            st = self.orbit_state
-            hub = st.hub
-            feet = st.feet
-            tree = st.tree
-            ring = st.ring
-            weather = str(st.weather or "idle")
-            target = st.target or [0.0, 0.08, 0.0, 0.0, 0.0]
-            form = float(target[0]) if len(target) > 0 else 0.0
-            pulse = float(target[2]) if len(target) > 2 else 0.0
-            energy = max(
-                0.22,
-                min(
-                    1.45,
-                    0.36
-                    + form * 0.55
-                    + (0.28 if weather == "speak" else 0.0)
-                    + self._fluid_aura_boost,
-                ),
-            )
-            anchors = FluidAnchors(
-                her_x=(
-                    max(0.08, min(0.95, float(hub.x()) / w))
-                    if st.hasHub and hub.x() > 0
-                    else 0.82
-                ),
-                her_y=(
-                    max(0.15, min(0.88, float(hub.y()) / h))
-                    if st.hasHub and hub.y() > 0
-                    else 0.56
-                ),
-                feet_x=max(0.08, min(0.95, float(feet.x()) / w)) if feet.x() > 0 else 0.78,
-                feet_y=max(0.55, min(0.98, float(feet.y()) / h)) if feet.y() > 0 else 0.93,
-                tree_base_x=max(0.08, min(0.92, float(tree.x()) / w)) if tree.x() > 0 else 0.34,
-                tree_base_y=max(0.55, min(0.98, float(tree.y()) / h)) if tree.y() > 0 else 0.94,
-                tree_crown_x=max(0.08, min(0.92, float(tree.z()) / w)) if tree.z() > 0 else 0.34,
-                tree_crown_y=max(0.12, min(0.75, float(tree.w()) / h)) if tree.w() > 0 else 0.48,
-                energy=energy,
-                pulse=pulse,
-                aspect=w / h,
-                view_h=h,
-                ring=(
-                    float(ring.x()) / w, float(ring.y()) / h,
-                    float(ring.z()) / w, float(ring.w()) / h,
-                ),
+        def _ensure_fluid(self):
+            if self._fluid is None:
+                from arelis.ui.persona_face.aether_fluid import AetherFluidWorker
+
+                self._fluid = AetherFluidWorker(self)
+                self._fluid.frame_ready.connect(
+                    self._on_fluid_frame, Qt.ConnectionType.QueuedConnection
+                )
+                if self._last_joints is not None:
+                    self._fluid.set_joints(self._last_joints)
+                self._fluid.set_motion(self._fluid_motion_boost)
+                self._sync_tendril_fluid()
+            return self._fluid
+
+        def set_fluid_enabled(self, on: bool) -> None:
+            self._fluid_enabled = bool(on)
+            if not self._fluid_enabled:
+                self._stop_fluid()
+                self.set_fluid(None)
+                return
+            self._sync_fluid_state()
+
+        def _sync_fluid_anchors(self) -> None:
+            if not self._fluid_enabled or self._fluid is None:
+                return
+            from arelis.ui.persona_face.aether_fluid_fields import anchors_from_orbit_state
+
+            anchors = anchors_from_orbit_state(
+                self.orbit_state,
+                float(self.width()),
+                float(self.height()),
+                self._fluid_aura_boost,
+                self._fluid_motion_boost,
             )
             self._fluid.set_anchors(anchors)
 
         def _sync_fluid_state(self) -> None:
-            self._sync_fluid_anchors()
+            if not self._fluid_enabled:
+                self._stop_fluid()
+                self.set_fluid(None)
+                return
             active = bool(self.orbit_state.active)
             if not getattr(self, "_paused", False) and active and self.isVisible():
-                self._fluid.start()
+                fluid = self._ensure_fluid()
+                self._sync_fluid_anchors()
+                self._sync_tendril_fluid()
+                fluid.start()
             else:
-                self._fluid.stop()
+                self._stop_fluid()
                 if not active:
                     self.set_fluid(None)
 
@@ -369,6 +368,14 @@ def _quick_widget_class():
                     orbit.setProperty("clockRunning", not want)
             self._sync_fluid_state()
 
+        def _apply_fluid_boost(self) -> None:
+            root = self.rootObject()
+            if root is not None:
+                combined = max(
+                    -0.35, min(1.0, self._fluid_aura_boost + self._fluid_motion_boost * 0.28)
+                )
+                root.setProperty("fluidAuraBoost", combined)
+
         def set_fluid_aura(self, aura: float | None) -> None:
             """Apply an embodied presence aura boost (0.0..1.5) to the fluid shaders and solver."""
             boost = (
@@ -377,13 +384,26 @@ def _quick_widget_class():
                 else max(-0.35, min(0.75, (float(aura) - 0.55) * 0.72))
             )
             self._fluid_aura_boost = boost
-            root = self.rootObject()
-            if root is not None:
-                root.setProperty("fluidAuraBoost", boost)
+            self._apply_fluid_boost()
             if boost != 0.0:
                 self._aura_decay_timer.start()
             else:
                 self._aura_decay_timer.stop()
+            self._sync_fluid_anchors()
+
+        def set_fluid_motion(self, energy: float) -> None:
+            """Forward live avatar locomotion/dance/gesture energy to the fluid solver & shader."""
+            try:
+                val = float(energy)
+            except (TypeError, ValueError):
+                val = 0.0
+            clamped = max(0.0, min(1.0, val if math.isfinite(val) else 0.0))
+            if abs(clamped - self._fluid_motion_boost) < 0.015:
+                return
+            self._fluid_motion_boost = clamped
+            if self._fluid is not None:
+                self._fluid.set_motion(clamped)
+            self._apply_fluid_boost()
             self._sync_fluid_anchors()
 
         def set_fluid(self, image: QImage | None) -> None:
@@ -392,7 +412,77 @@ def _quick_widget_class():
 
         def set_fluid_joints(self, joints: list[tuple[float, float]] | None) -> None:
             """Her live skeleton (normalized window coords): the smoke wraps her pose."""
-            self._fluid.set_joints(joints)
+            self._last_joints = joints
+            if self._fluid is not None:
+                self._fluid.set_joints(joints)
+
+        def _sync_tendril_fluid(self) -> None:
+            if self._fluid is None:
+                return
+            if not self._tendril_active or self._hand_point is None:
+                self._fluid.set_tendril_contact(0.0, 0.0, 0.0)
+                return
+            w = max(1.0, float(self.width()))
+            h = max(1.0, float(self.height()))
+            du, dv = self._hand_point.x() / w, self._hand_point.y() / h
+            if self._tendril_source is not None:
+                prog = 1.0 if self._tendril_progress < 0 else self._tendril_progress
+                self._fluid.set_tendril_span(
+                    self._tendril_source.x() / w, self._tendril_source.y() / h,
+                    du, dv, prog, self._tendril_intensity,
+                )
+            else:
+                self._fluid.set_tendril_contact(du, dv, self._tendril_intensity)
+
+        def hand_point(self) -> QPointF | None:
+            return self._hand_point
+
+        def set_hand_point(self, pt: QPointF | None) -> None:
+            """Update her live projected fingertip/palm anchor (window px)."""
+            self._hand_point = pt
+            root = self.rootObject()
+            if root is not None:
+                root.setProperty("handPoint", QPointF(-1, -1) if pt is None else pt)
+            self._sync_tendril_fluid()
+
+        def set_tendril_progress(self, progress: float) -> None:
+            """Sync GPU branch growth with her live arm extension (-1: self-animate)."""
+            self._tendril_progress = float(progress)
+            root = self.rootObject()
+            if root is not None:
+                root.setProperty("tendrilProgress", self._tendril_progress)
+            if self._tendril_active:
+                self._sync_tendril_fluid()
+
+        def set_tendril(
+            self,
+            source: QPointF | None,
+            *,
+            active: bool = False,
+            intensity: float = 1.0,
+            style: str = "",
+            external_progress: float | None = None,
+        ) -> None:
+            """Grow or retract the Living Branch between ``source`` (window px) and her hand."""
+            self._tendril_active = bool(active) and source is not None
+            self._tendril_intensity = max(0.0, min(1.5, float(intensity)))
+            if source is not None:
+                self._tendril_source = source
+            if external_progress is not None:
+                self._tendril_progress = float(external_progress)
+            elif not self._tendril_active:
+                self._tendril_progress = -1.0
+            root = self.rootObject()
+            if root is not None:
+                if source is not None:
+                    root.setProperty("tendrilSource", source)
+                if style:
+                    root.setProperty("tendrilStyle", str(style))
+                if external_progress is not None or not self._tendril_active:
+                    root.setProperty("tendrilProgress", self._tendril_progress)
+                root.setProperty("tendrilIntensity", self._tendril_intensity)
+                root.setProperty("tendrilActive", self._tendril_active)
+            self._sync_tendril_fluid()
 
         def _frame_began(self) -> None:
             self._frame_t0 = time.perf_counter()
@@ -570,6 +660,15 @@ class QuickSurfaceAvatar(QQ3DAvatar):
         if hasattr(root, "jointsChanged"):
             root.jointsChanged.connect(self._on_joints)
             self._on_joints()
+        if hasattr(root, "motionEnergyChanged"):
+            root.motionEnergyChanged.connect(self._on_motion_energy)
+            self._on_motion_energy()
+        for sig_name in ("rightHandChanged", "leftHandChanged", "reachAnchorChanged"):
+            if hasattr(root, sig_name):
+                getattr(root, sig_name).connect(self._on_hand)
+        self._on_hand()
+        if hasattr(root, "reachProgressChanged"):
+            root.reachProgressChanged.connect(self._on_reach_progress)
 
     # ---- attach and place ----
 
@@ -687,8 +786,24 @@ class QuickSurfaceAvatar(QQ3DAvatar):
                 root.jointsChanged.disconnect(self._on_joints)
             except (AttributeError, RuntimeError, TypeError):
                 pass
-        if self.surface is not None and hasattr(self.surface, "set_fluid_joints"):
-            self.surface.set_fluid_joints(None)
+            try:
+                root.motionEnergyChanged.disconnect(self._on_motion_energy)
+            except (AttributeError, RuntimeError, TypeError):
+                pass
+            for sig_name in ("rightHandChanged", "leftHandChanged"):
+                sig = getattr(root, sig_name, None)
+                if sig is not None:
+                    try:
+                        sig.disconnect(self._on_hand)
+                    except (RuntimeError, TypeError):
+                        pass
+        if self.surface is not None:
+            if hasattr(self.surface, "set_fluid_joints"):
+                self.surface.set_fluid_joints(None)
+            if hasattr(self.surface, "set_fluid_motion"):
+                self.surface.set_fluid_motion(0.0)
+            if hasattr(self.surface, "set_hand_point"):
+                self.surface.set_hand_point(None)
 
     def deleteLater(self) -> None:  # panel swaps hosts with hide() + deleteLater()
         self._drop()
@@ -784,6 +899,47 @@ class QuickSurfaceAvatar(QQ3DAvatar):
             return
         field.set_heart(QPointF(slot.x() + c.x(), slot.y() + c.y()))
 
+    def _on_motion_energy(self) -> None:
+        """Forward live motion energy (walk/dance/gesture) to the rolling-smoke solver."""
+        root, surface = getattr(self, "root", None), self.surface
+        if root is None or surface is None:
+            return
+        send = getattr(surface, "set_fluid_motion", None)
+        if send is None:
+            return
+        try:
+            send(float(root.property("motionEnergy") or 0.0))
+        except (TypeError, ValueError):
+            send(0.0)
+
+    def _on_reach_progress(self) -> None:
+        root, surface = getattr(self, "root", None), self.surface
+        send = getattr(surface, "set_tendril_progress", None) if surface is not None else None
+        if root is None or send is None:
+            return
+        if bool(root.property("walking")):
+            send(float(root.property("reachProgress") or 0.0))
+        else:
+            send(-1.0)
+
+    def _on_hand(self) -> None:
+        """Forward her live projected fingertip/palm anchor (window px) for the Living Branch."""
+        root, slot, surface = getattr(self, "root", None), self._slot, self.surface
+        if root is None or slot is None or surface is None:
+            return
+        send = getattr(surface, "set_hand_point", None)
+        if send is None:
+            return
+        pt = root.property("reachAnchor")
+        if pt is None or pt.x() < 0 or pt.y() < 0:
+            rh = root.property("rightHand")
+            lh = root.property("leftHand")
+            pt = rh if (rh is not None and rh.x() >= 0 and rh.y() >= 0) else lh
+        if pt is None or pt.x() < 0 or pt.y() < 0:
+            send(None)
+            return
+        send(QPointF(slot.x() + pt.x(), slot.y() + pt.y()))
+
     def _on_joints(self) -> None:
         """Her skeleton, mapped to the window: the rolling smoke's silhouette follows it."""
         root, slot, surface = getattr(self, "root", None), self._slot, self.surface
@@ -799,11 +955,19 @@ class QuickSurfaceAvatar(QQ3DAvatar):
             pts = [float(v) for v in (vals or [])]
         except (TypeError, ValueError):
             pts = []
-        if len(pts) < 4 or any(v < 0.0 for v in pts):
+        if len(pts) < 34 or any(not math.isfinite(v) or v <= -5000.0 for v in pts):
             send(None)
             return
         sx, sy = float(slot.x()), float(slot.y())
-        send([((sx + x) / w, (sy + y) / h) for x, y in zip(pts[0::2], pts[1::2], strict=False)])
+        send(
+            [
+                (
+                    max(-0.15, min(1.15, (sx + x) / w)),
+                    max(-0.15, min(1.15, (sy + y) / h)),
+                )
+                for x, y in zip(pts[0::2], pts[1::2], strict=False)
+            ]
+        )
 
     def set_presence(
         self,

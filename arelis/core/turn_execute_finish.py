@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from arelis.browser.walls import your_turn_spoken
 from arelis.contacts import format_contact_spoken
 from arelis.core.agenda_complete import looks_like_calendar_delete
 from arelis.core.events import Event, EventType
@@ -49,16 +50,17 @@ async def handle_walls_and_ready_events(
         wall_code = str(data_dict.get("code") or "")
         wall_kind = str(data_dict.get("wall") or "")
         if wall_code in {"YOUR_TURN", "SECRET_FIELD"}:
+            eff_kind = str(
+                wall_kind or ("login" if wall_code == "SECRET_FIELD" else "")
+            )
             await loop.bus.publish(
                 Event(
                     EventType.TURN_PAUSE,
                     {
                         "reason": "your_turn",
                         "tool": name,
-                        "kind": str(
-                            wall_kind
-                            or ("login" if wall_code == "SECRET_FIELD" else "")
-                        ),
+                        "kind": eff_kind,
+                        "url": str(data_dict.get("url") or ""),
                     },
                 )
             )
@@ -70,6 +72,24 @@ async def handle_walls_and_ready_events(
             if name == "desktop" and wall_kind in {"pay", "delete", "uac"}:
                 await loop._finish(str(result.output or "").strip(), sources, streamed="")
                 return True
+            will_speak_fn = getattr(loop, "_voice_lane_will_speak", None)
+            if callable(will_speak_fn) and will_speak_fn():
+                wall_target = str(
+                    data_dict.get("url")
+                    or data_dict.get("title")
+                    or data_dict.get("target")
+                    or ""
+                )
+                await loop.bus.publish(
+                    Event(
+                        EventType.VOICE_SPEAK,
+                        {
+                            "text": your_turn_spoken(
+                                eff_kind, tool=name, target=wall_target
+                            )
+                        },
+                    )
+                )
             await loop._await_your_turn(wall_kind, tool_name=name)
             wall_kind = ""
     if name == "browser" and result.ok:

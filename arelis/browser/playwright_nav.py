@@ -128,9 +128,11 @@ class _PlaywrightNavigation(_PlaywrightConnection):
             if isinstance(raw, list):
                 heading = ""
                 collected = raw
+                wall_signals = None
             else:
                 heading = str((raw or {}).get("heading") or "").strip()
                 collected = list((raw or {}).get("nodes") or [])
+                wall_signals = (raw or {}).get("wall_signals")
             nodes = rank_snapshot_nodes(collected)
             if nodes:
                 await self._page.evaluate(
@@ -183,15 +185,18 @@ class _PlaywrightNavigation(_PlaywrightConnection):
             set_drive_labels(
                 {ref: info.text or info.name for ref, info in self._refs.items()}
             )
+            snap_data: dict[str, Any] = {
+                "url": url,
+                "title": title,
+                "refs": list(self._refs),
+                "focus": (focus or "").strip().lower(),
+            }
+            if isinstance(wall_signals, dict):
+                snap_data["_wall_signals"] = wall_signals
             return ActionResult(
                 ok=True,
                 output=text,
-                data={
-                    "url": url,
-                    "title": title,
-                    "refs": list(self._refs),
-                    "focus": (focus or "").strip().lower(),
-                },
+                data=snap_data,
             )
         except Exception as exc:
             self._page = None

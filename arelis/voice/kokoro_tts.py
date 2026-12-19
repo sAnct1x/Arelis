@@ -12,6 +12,7 @@ import os
 import re
 import threading
 import wave
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,11 @@ _VOICES_URL = (
 # Piper spells the name so Jenny does not say "airelyse". Espeak sees Arelis.
 _PIPER_NAME = re.compile(r"(?i)\bUh-rell-iss\b")
 _ARELIS = re.compile(r"(?i)\b(?:Airelyse|Airelis|Ahrelis)\b")
+# Kokoro v1.0 IPA pronunciation for "Arelis" ("uh-RELL-iss", all glyphs in _VOCAB).
+_ARELIS_IPA = "əɹˈɛlɪs"
+_ARELIS_WORD = re.compile(
+    r"(?i)(\b(?:Arelis|Airelyse|Airelis|Ahrelis|Uh-rell-iss|Uhrelliss)\b)"
+)
 
 # Kokoro v1 token map (hexgrad / kokoro-onnx config.json). Unknown glyphs drop.
 _VOCAB: dict[str, int] = {
@@ -92,9 +98,12 @@ def kokoro_files_present(model_path: Path | None = None, voices_path: Path | Non
 
 
 def prepare_kokoro_text(text: str) -> str:
-    """Undo Piper's phonetic spelling so espeak sees the real name."""
+    """Undo Piper's phonetic spelling and normalize clock times before Kokoro G2P."""
+    from arelis.voice.speech_text import _CLOCK, _sub_clock
+
     cleaned = _PIPER_NAME.sub("Arelis", text or "")
-    return _ARELIS.sub("Arelis", cleaned)
+    cleaned = _ARELIS.sub("Arelis", cleaned)
+    return _CLOCK.sub(_sub_clock, cleaned)
 
 
 def _default_intra_op_threads() -> int:
@@ -104,6 +113,21 @@ def _default_intra_op_threads() -> int:
 _ESPEAK_CONFIGURED = False
 _ESPEAK_LOCK = threading.Lock()
 _ESPEAK_BACKENDS: dict[str, Any] = {}
+_PHONEME_CACHE_MAX = 512
+_PHONEME_CACHE: OrderedDict[tuple[str, str], str] = OrderedDict()
+
+_SHORT_AUDIO_MAX_CHARS = 64
+_SHORT_AUDIO_CACHE_MAX = 64
+_SHORT_AUDIO_LOCK = threading.Lock()
+_SHORT_AUDIO_CACHE: OrderedDict[tuple[str, str, str, float, str, str], np.ndarray] = OrderedDict()
+
+
+def clear_kokoro_caches() -> None:
+    """Clear bounded G2P phoneme and short-phrase audio caches (test helper)."""
+    with _ESPEAK_LOCK:
+        _PHONEME_CACHE.clear()
+    with _SHORT_AUDIO_LOCK:
+        _SHORT_AUDIO_CACHE.clear()
 
 
 class KokoroSynthesizer:
@@ -163,8 +187,10 @@ class KokoroSynthesizer:
         import onnxruntime as ort
 
         opts = ort.SessionOptions()
+        opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         opts.inter_op_num_threads = 1
         opts.intra_op_num_threads = _default_intra_op_threads()
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         opts.log_severity_level = 3
         self._session = ort.InferenceSession(
             str(self.model_path),
@@ -176,13 +202,7 @@ class KokoroSynthesizer:
         for item in self._session.get_inputs():
             if item.name == "speed" and "int" in (item.type or ""):
                 self._speed_dtype = np.int32
-        self._voices = _load_voices(self.voices_path)
-        if self.voice not in self._voices:
-            available = ", ".join(sorted(self._voices)[:12]) or "(none)"
-            raise KokoroUnavailableError(
-                f"Kokoro voice {self.voice!r} is not in {self.voices_path}. "
-                f"Known (first): {available}"
-            )
+        self._voices = _load_voice_pack(self.voices_path, self.voice)
         british = self.voice.startswith("bf_") or self.voice.startswith("bm_")
         self._phoneme_lang = "en-gb" if british else "en-us"
         _configure_espeak()
@@ -196,11 +216,25 @@ class KokoroSynthesizer:
             raise KokoroUnavailableError("Nothing to speak.")
         voice_name = self.voice_zh if lang == "zh" else self.voice
         if voice_name not in self._voices:
-            known = ", ".join(sorted(self._voices)[:12]) or "(none)"
-            raise KokoroUnavailableError(
-                f"Kokoro voice {voice_name!r} is not in {self.voices_path}. "
-                f"Known (first): {known}"
+            self._voices.update(_load_voice_pack(self.voices_path, voice_name))
+
+        cache_key: tuple[str, str, str, float, str, str] | None = None
+        if len(spoken) <= _SHORT_AUDIO_MAX_CHARS:
+            cache_key = (
+                str(self.model_path),
+                str(self.voices_path),
+                voice_name,
+                round(float(self.speed), 3),
+                lang,
+                spoken,
             )
+            with _SHORT_AUDIO_LOCK:
+                cached_audio = _SHORT_AUDIO_CACHE.get(cache_key)
+                if cached_audio is not None:
+                    _SHORT_AUDIO_CACHE.move_to_end(cache_key)
+                    _write_wav(out_path, cached_audio, SAMPLE_RATE)
+                    return out_path
+
         if lang == "zh":
             phonemes = _phonemize_zh(spoken, self)
         else:
@@ -215,6 +249,12 @@ class KokoroSynthesizer:
             part = self._infer_chunk(chunk, style)
             audio_parts.append(_trim_silence(part))
         samples = np.concatenate(audio_parts) if audio_parts else np.zeros(0, dtype=np.float32)
+        if cache_key is not None and samples.size > 0:
+            with _SHORT_AUDIO_LOCK:
+                _SHORT_AUDIO_CACHE[cache_key] = samples.copy()
+                _SHORT_AUDIO_CACHE.move_to_end(cache_key)
+                while len(_SHORT_AUDIO_CACHE) > _SHORT_AUDIO_CACHE_MAX:
+                    _SHORT_AUDIO_CACHE.popitem(last=False)
         _write_wav(out_path, samples, SAMPLE_RATE)
         return out_path
 
@@ -304,29 +344,63 @@ def _load_zh_g2p() -> Any:
         return ZHG2P()
 
 
-def _phonemize(text: str, lang: str) -> str:
-    _configure_espeak()
-    with _ESPEAK_LOCK:
-        backend = _ESPEAK_BACKENDS.get(lang)
-        if backend is None:
-            try:
-                from phonemizer.backend import EspeakBackend
+def _phonemize_espeak(text: str, lang: str) -> str:
+    backend = _ESPEAK_BACKENDS.get(lang)
+    if backend is None:
+        try:
+            from phonemizer.backend import EspeakBackend
 
-                backend = EspeakBackend(
-                    lang, preserve_punctuation=True, with_stress=True
-                )
-                _ESPEAK_BACKENDS[lang] = backend
-            # Fall back to one-shot phonemizer.phonemize() when direct EspeakBackend init fails.
-            except Exception:
-                backend = None
-        if backend is not None:
-            return str((backend.phonemize([text], strip=True) or [""])[0] or "")
+            backend = EspeakBackend(
+                lang, preserve_punctuation=True, with_stress=True
+            )
+            _ESPEAK_BACKENDS[lang] = backend
+        # Fall back to one-shot phonemizer.phonemize() when direct EspeakBackend init fails.
+        except Exception:
+            backend = None
+    if backend is not None:
+        return str((backend.phonemize([text], strip=True) or [""])[0] or "")
     import phonemizer
 
     raw = phonemizer.phonemize(
         text, lang, preserve_punctuation=True, with_stress=True
     )
     return str(raw or "")
+
+
+def _phonemize(text: str, lang: str) -> str:
+    _configure_espeak()
+    cache_key = (lang, text)
+    with _ESPEAK_LOCK:
+        cached = _PHONEME_CACHE.get(cache_key)
+        if cached is not None:
+            _PHONEME_CACHE.move_to_end(cache_key)
+            return cached
+        if str(lang or "").lower().startswith("en") and _ARELIS_WORD.search(text):
+            chunks = _ARELIS_WORD.split(text)
+            parts: list[str] = []
+            for idx, chunk in enumerate(chunks):
+                if idx % 2 == 1:
+                    parts.append(_ARELIS_IPA)
+                    continue
+                if not chunk:
+                    continue
+                leading = (
+                    " "
+                    if chunk[0].isspace() and parts and not parts[-1].endswith((" ", "\n"))
+                    else ""
+                )
+                trailing = " " if chunk[-1].isspace() else ""
+                body = chunk.strip()
+                ph = _phonemize_espeak(body, lang) if body else ""
+                parts.append(f"{leading}{ph}{trailing}")
+            out = "".join(parts)
+        else:
+            out = _phonemize_espeak(text, lang)
+        _PHONEME_CACHE[cache_key] = out
+        _PHONEME_CACHE.move_to_end(cache_key)
+        while len(_PHONEME_CACHE) > _PHONEME_CACHE_MAX:
+            _PHONEME_CACHE.popitem(last=False)
+        return out
 
 
 def _clean_speed(value: Any) -> float:
@@ -399,14 +473,48 @@ def _write_wav(path: Path, samples: np.ndarray, sample_rate: int) -> None:
         wav.writeframes(frames.tobytes())
 
 
+def _load_voice_pack(path: Path, voice_name: str) -> dict[str, np.ndarray]:
+    """Load only ``voice_name`` from an NPZ pack (avoids reading all 54 arrays at boot)."""
+    data = np.load(str(path), allow_pickle=True)
+    try:
+        if hasattr(data, "files"):
+            if voice_name not in data.files:
+                available = ", ".join(sorted(data.files)[:12]) or "(none)"
+                raise KokoroUnavailableError(
+                    f"Kokoro voice {voice_name!r} is not in {path}. "
+                    f"Known (first): {available}"
+                )
+            return {voice_name: np.asarray(data[voice_name])}
+        if isinstance(data, np.ndarray) and data.dtype == object:
+            item = data.item()
+            if isinstance(item, dict):
+                if voice_name not in item:
+                    available = ", ".join(sorted(str(k) for k in item)[:12]) or "(none)"
+                    raise KokoroUnavailableError(
+                        f"Kokoro voice {voice_name!r} is not in {path}. "
+                        f"Known (first): {available}"
+                    )
+                return {str(k): np.asarray(v) for k, v in item.items()}
+    finally:
+        close = getattr(data, "close", None)
+        if callable(close):
+            close()
+    raise KokoroUnavailableError(f"Could not read Kokoro voices from {path}")
+
+
 def _load_voices(path: Path) -> dict[str, np.ndarray]:
     data = np.load(str(path), allow_pickle=True)
-    if hasattr(data, "files"):
-        return {name: np.asarray(data[name]) for name in data.files}
-    if isinstance(data, np.ndarray) and data.dtype == object:
-        item = data.item()
-        if isinstance(item, dict):
-            return {str(k): np.asarray(v) for k, v in item.items()}
+    try:
+        if hasattr(data, "files"):
+            return {name: np.asarray(data[name]) for name in data.files}
+        if isinstance(data, np.ndarray) and data.dtype == object:
+            item = data.item()
+            if isinstance(item, dict):
+                return {str(k): np.asarray(v) for k, v in item.items()}
+    finally:
+        close = getattr(data, "close", None)
+        if callable(close):
+            close()
     raise KokoroUnavailableError(f"Could not read Kokoro voices from {path}")
 
 

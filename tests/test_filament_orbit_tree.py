@@ -104,3 +104,54 @@ def test_chat_strand_leaves_her_chest_not_her_hub(qt_app) -> None:
     field, _state, rect = _crown_field(qt_app)
     field.set_heart(QPointF(1004, 250))
     assert field.thread_start("chat", rect) == QPointF(1004, 250)
+
+
+def test_tree_quiets_in_idle_and_wakes_on_activity(qt_app) -> None:
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from PySide6.QtQuick import QQuickItem
+    from PySide6.QtTest import QTest
+
+    from arelis.ui.filament_field import FilamentField
+    from arelis.ui.persona_face.orbit_state import OrbitState
+    from arelis.ui.persona_face.quick_surface import SURFACE_QML
+
+    rect = QRect(0, 0, 1200, 700)
+    field = FilamentField()
+    field.set_hub(QPointF(1000, 320), 900)
+    field.begin_ring_growth(lambda: True)
+    state = OrbitState()
+    state.update(field, rect, now=0.0)
+    state._set("titleShow", 1.0)
+
+    engine = QQmlEngine()
+    engine.rootContext().setContextProperty("orbitState", state)
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(SURFACE_QML)))
+    root = component.create()
+    assert root is not None, [e.toString() for e in component.errors()]
+
+    orbit = next(i for i in root.findChildren(QQuickItem) if i.property("treeOn") is not None)
+    layers = ("orbitTree", "orbitTreeGlow", "orbitPool", "orbitPulses")
+
+    orbit.setProperty("form", 0.0)
+    orbit.setProperty("words", 0.0)
+    orbit.setProperty("interactionBoost", 0.0)
+    idle_opacities = {name: root.findChild(QQuickItem, name).property("opacity") for name in layers}
+    for name in layers:
+        layer = root.findChild(QQuickItem, name)
+        assert layer.property("visible") is True
+    assert orbit.property("treeOn") == 1.0
+
+    orbit.setProperty("form", 1.0)
+    active_opacities = {
+        name: root.findChild(QQuickItem, name).property("opacity") for name in layers
+    }
+    for name in layers:
+        assert idle_opacities[name] < active_opacities[name], (name, idle_opacities, active_opacities)
+
+    orbit.setProperty("form", 0.0)
+    root.setProperty("tendrilActive", True)
+    for _ in range(20):
+        QTest.qWait(40)
+        if float(orbit.property("wake")) > 0.5:
+            break
+    assert orbit.property("wake") > 0.5

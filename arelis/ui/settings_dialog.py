@@ -292,6 +292,7 @@ class SettingsDialog(_MediaWindowMixin, _NotifyMixin, _AccessRootsMixin, QDialog
                 "language": str(self.language_combo.currentData() or "en"),
                 "scale": float(self.ui_scale.currentData() or 1.0),
                 "expand_thinking": self.expand_thinking.isChecked(),
+                "sanctuary_smoke": self.sanctuary_smoke.isChecked(),
                 "notifications": {
                     "channels": {
                         key: str(combo.currentData() or "visual")

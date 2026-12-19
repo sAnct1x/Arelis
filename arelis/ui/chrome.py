@@ -76,7 +76,6 @@ class TitleBar(QWidget):
         self.setFixedHeight(40)
         self._drag_pos: QPoint | None = None
         self._slim = False
-        self._hands_wanted = False
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(*space_box("plate", "flush", "gap", "flush"))
@@ -99,18 +98,6 @@ class TitleBar(QWidget):
         self.title.setAccessibleName("Arelis")
         self.title.clicked.connect(lambda: self.title_menu_requested.emit(self.title))
         layout.addWidget(self.title)
-
-        self.hands_btn = QToolButton()
-        self.hands_btn.setObjectName("ChromeHandsBtn")
-        self.hands_btn.setText("hands")
-        self.hands_btn.setCheckable(True)
-        self.hands_btn.setAutoRaise(True)
-        self.hands_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.hands_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.hands_btn.setToolTip("C920 hands. Camera tile is inspect-only.")
-        self.hands_btn.setAccessibleName("hands")
-        self.hands_btn.setVisible(False)
-        layout.addWidget(self.hands_btn)
         layout.addSpacing(SPACE["gap"])
 
         self.view_btn = QToolButton()
@@ -244,14 +231,13 @@ class TitleBar(QWidget):
         self._span_right.setFixedWidth(right)
 
     def set_slim(self, on: bool) -> None:
-        """Filament: arelis · hands · 1 2 3. View / settings live on the field."""
+        """Filament: arelis · 1 2 3. View / settings live on the field."""
         slim = bool(on)
         self._slim = slim
         self.view_btn.setVisible(not slim)
         self.settings_btn.setVisible(not slim)
         for btn in self.span_btns.values():
             btn.setVisible(slim)
-        self.hands_btn.setVisible(slim and self._hands_wanted)
         self.setFixedHeight(32 if slim else 40)
         lay = self.layout()
         if lay is not None:
@@ -261,10 +247,6 @@ class TitleBar(QWidget):
                 control_pad_y() if slim else SPACE["gap"],
                 0,
             )
-
-    def set_hands_visible(self, on: bool) -> None:
-        self._hands_wanted = bool(on)
-        self.hands_btn.setVisible(self._slim and self._hands_wanted)
 
     def set_span_choice(self, n: int) -> None:
         btn = self.span_btns.get(max(1, min(3, int(n))))

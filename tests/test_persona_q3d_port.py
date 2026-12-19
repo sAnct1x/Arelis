@@ -40,3 +40,17 @@ def test_neck_cut_follows_her_head():
     face_fill = Path(port.__file__).parents[2] / "assets/qq3d/aether_shaders/L1.vert"
     for vert in (port.FILL_VERT, face_fill.read_text()):
         assert re.findall(r"vWp = ([\w.]+);", vert) in (["VERTEX"], ["MORPHED_VERTEX"])
+
+
+def test_shell_shaders_apply_dual_quat_elbow_skinning_and_keep_projection():
+    from pathlib import Path
+
+    shell_names = (
+        "L8", "L10", "L12", "L14", "L16", "L17",
+        "L21", "L23", "L29", "L30", "L34", "L35", "L36",
+    )
+    sdir = Path(port.__file__).parents[2] / "assets/qq3d/aether_shaders"
+    for src in [port.SHELL_VERT, *((sdir / f"{n}.vert").read_text() for n in shell_names)]:
+        assert "TANGENT.z > 0.001" in src
+        assert "dqOf(" in src and "dqRot(" in src
+        assert _projection(src) == _projection(port.FILL_VERT)

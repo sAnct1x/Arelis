@@ -127,6 +127,33 @@ SNAPSHOT_COLLECT_JS = f"""(focus) => {{
   const heading = ((document.querySelector('h1') || {{}}).innerText || '')
     .trim().slice(0, 120);
   const nodes = pick(focus || '');
+  try {{
+    window.__arelisSnapNodes = nodes;
+    window.__arelisSnapFocus = focus || '';
+  }} catch (e) {{}}
+  const bodyText = ((document.body && document.body.innerText) || '').slice(0, 2500);
+  const wall_signals = {{
+    url: location.href,
+    title: document.title || '',
+    heading: heading,
+    recaptcha: !!(document.querySelector(
+      'iframe[src*="recaptcha"], .g-recaptcha, [data-sitekey]'
+    )),
+    hcaptcha: !!(document.querySelector(
+      'iframe[src*="hcaptcha"], .h-captcha'
+    )),
+    turnstile: !!(document.querySelector(
+      'iframe[src*="challenges.cloudflare"], .cf-turnstile'
+    )),
+    password: !!(document.querySelector('input[type="password"]')),
+    otp: !!(document.querySelector(
+      'input[autocomplete*="one-time"], input[name*="otp"]'
+    )),
+    card: !!(document.querySelector(
+      'input[autocomplete*="cc-"], input[name*="cardnumber"]'
+    )),
+    text: bodyText,
+  }};
   const vh = window.innerHeight || 800;
   const vw = window.innerWidth || 1200;
   const visibleOf = (el) => {{
@@ -144,6 +171,7 @@ SNAPSHOT_COLLECT_JS = f"""(focus) => {{
   }};
   return {{
     heading: heading,
+    wall_signals: wall_signals,
     nodes: nodes.map((el, i) => {{
       const r = el.getBoundingClientRect();
       const tag = el.tagName.toLowerCase();
@@ -214,7 +242,14 @@ SNAPSHOT_STAMP_JS = f"""(payload) => {{
 {_SNAPSHOT_WALK_JS}
   const focus = (payload && payload.focus) || '';
   const pairs = (payload && payload.pairs) || [];
-  const nodes = pick(focus);
+  const stashed = (
+    window.__arelisSnapFocus === focus && Array.isArray(window.__arelisSnapNodes)
+  ) ? window.__arelisSnapNodes : null;
+  const nodes = stashed || pick(focus);
+  try {{
+    window.__arelisSnapNodes = null;
+    window.__arelisSnapFocus = '';
+  }} catch (e) {{}}
   const clearRefs = (root, depth = 0) => {{
     if (!root || !root.querySelectorAll || depth > 4) return;
     root.querySelectorAll('[data-arelis-ref]').forEach((el) => {{

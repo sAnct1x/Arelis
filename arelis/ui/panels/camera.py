@@ -5,22 +5,18 @@ or cameras are missing, same stance as arelis.ui.audio for the mic.
 
 Ask Arelis: snapshot then emit ask_arelis so the app submits an Identify look.
 Optional snapshot_blocking() for the camera tool while the dock is live.
-
-In Reality, track/record map knuckles onto the same preview.
-The camera tool stays snapshot-only. Pose is not ambient watching.
 """
 
 from __future__ import annotations
 
 import logging
 import threading
-import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QEventLoop, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QImage
+from PySide6.QtCore import QEventLoop, QRect, Qt, QThread, QTimer, Signal
+from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -34,12 +30,8 @@ from PySide6.QtWidgets import (
 from arelis.core.failure_copy import plain_reason
 from arelis.paths import outputs_dir
 from arelis.spatial import PREFERRED_CAMERA
-from arelis.spatial.scene import REACH_DEFAULT, clamp_reach
 from arelis.spatial.takes import prune_stills
-from arelis.spatial.types import Hand
 from arelis.spatial.video import PREVIEW_MAX_WIDTH, pick_preview_format
-from arelis.ui.panels.hand_preview import HandPreview
-from arelis.ui.panels.world import make_reach_control
 from arelis.ui.theme import METRICS, polish_combo_popup
 
 log = logging.getLogger(__name__)
@@ -401,6 +393,32 @@ def _match_video_device(hint: str):
     return devices[0]
 
 
+class CameraPreview(QWidget):
+    """Letterboxed live webcam frame surface."""
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        self.setMinimumHeight(180)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self._image = QImage()
+
+    def set_frame(self, image: QImage) -> None:
+        self._image = image
+        self.update()
+
+    def paintEvent(self, event) -> None:  # type: ignore[override]
+        super().paintEvent(event)
+        if self._image.isNull() or self.width() < 1 or self.height() < 1:
+            return
+        iw, ih = self._image.width(), self._image.height()
+        scale = min(self.width() / iw, self.height() / ih)
+        dw, dh = int(iw * scale), int(ih * scale)
+        dest = QRect((self.width() - dw) // 2, (self.height() - dh) // 2, dw, dh)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        painter.drawImage(dest, self._image)
+
+
 class CameraPanel(QWidget):
     """Instrument body: pick a camera, preview, grab a still to outputs/images."""
 
@@ -408,11 +426,6 @@ class CameraPanel(QWidget):
     snapshot_saved = Signal(str)
     ask_arelis = Signal(str)
     running_changed = Signal(bool)
-    pose_frame = Signal(object)
-    pose_video = Signal(object, float)
-    track_toggled = Signal(bool)
-    record_toggled = Signal(bool)
-    reach_changed = Signal(float)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -422,11 +435,10 @@ class CameraPanel(QWidget):
         self._session = None
         self._image_capture = None
         self._running = False
-        self.user_started = False  # the user clicked Start camera (not Hands or Track)
+        self.user_started = False  # the user clicked Start camera
         self._pending_snapshot: Path | None = None
         self._ask_after_next_save = False
         self._sink = None
-        self._want_pose = False
         self._preview: PreviewConvertWorker | None = None
 
         layout = QVBoxLayout(self)
@@ -447,21 +459,11 @@ class CameraPanel(QWidget):
         self.stop_btn = QPushButton("stop")
         self.snap_btn = QPushButton("snapshot")
         self.ask_btn = QPushButton("ask Arelis")
-        self.track_btn = QPushButton("track")
-        self.record_btn = QPushButton("record")
-        self.track_btn.setCheckable(True)
-        self.record_btn.setCheckable(True)
-        self.track_btn.setVisible(False)
-        self.record_btn.setVisible(False)
-        self.track_btn.setToolTip("Map knuckles on this preview. Reality only.")
-        self.record_btn.setToolTip("Write a take under outputs/physics/takes/.")
         for btn in (
             self.start_btn,
             self.stop_btn,
             self.snap_btn,
             self.ask_btn,
-            self.track_btn,
-            self.record_btn,
         ):
             btn.setObjectName("InstrumentAction")
             btn.setFixedHeight(METRICS["row"])
@@ -473,8 +475,6 @@ class CameraPanel(QWidget):
         self.stop_btn.clicked.connect(self.stop)
         self.snap_btn.clicked.connect(self.snapshot)
         self.ask_btn.clicked.connect(self.ask)
-        self.track_btn.toggled.connect(self._on_track_toggled)
-        self.record_btn.toggled.connect(self._on_record_toggled)
         self.ask_btn.setToolTip(
             "One still, then Allow, Identify what is in frame. "
             "Typed chat can Read, Translate, or ask if food is still good."
@@ -485,23 +485,7 @@ class CameraPanel(QWidget):
         row.addWidget(self.stop_btn)
         row.addWidget(self.snap_btn)
         row.addWidget(self.ask_btn)
-        row.addWidget(self.track_btn)
-        row.addWidget(self.record_btn)
         layout.addLayout(row)
-
-        reach_row = QHBoxLayout()
-        reach_row.setSpacing(8)
-        self.reach_caption = QLabel("reach")
-        self.reach_caption.setObjectName("InstrumentHint")
-        self.reach_slider, self.reach_label = make_reach_control(self, REACH_DEFAULT)
-        self.reach_slider.valueChanged.connect(self._on_reach_slider)
-        reach_row.addWidget(self.reach_caption)
-        reach_row.addWidget(self.reach_slider)
-        reach_row.addWidget(self.reach_label)
-        reach_row.addStretch(1)
-        layout.addLayout(reach_row)
-        for widget in (self.reach_caption, self.reach_slider, self.reach_label):
-            widget.hide()
 
         self.hint = QLabel("")
         self.hint.setObjectName("InstrumentHint")
@@ -509,7 +493,7 @@ class CameraPanel(QWidget):
         layout.addWidget(self.hint)
 
         if CAMERA_MULTIMEDIA_AVAILABLE:
-            self.video = HandPreview(self)
+            self.video = CameraPreview(self)
             layout.addWidget(self.video, stretch=1)
         else:
             self.video = QLabel("Camera preview unavailable in this PySide6 build.")
@@ -566,8 +550,6 @@ class CameraPanel(QWidget):
         self.stop_btn.setEnabled(ok and self._running)
         self.snap_btn.setEnabled(ok and self._running)
         self.ask_btn.setEnabled(ok)
-        self.track_btn.setEnabled(ok)
-        self.record_btn.setEnabled(ok and self.track_btn.isChecked())
         self.device_combo.setEnabled(ok)
 
     def _on_start_clicked(self) -> None:
@@ -633,72 +615,13 @@ class CameraPanel(QWidget):
         self._sync_controls()
         if was_running:
             self.running_changed.emit(False)
-        if self.track_btn.isChecked():
-            self.track_btn.setChecked(False)
-
-    def set_spatial_available(self, available: bool) -> None:
-        """Show track/record only in Reality."""
-        self.track_btn.setVisible(available)
-        self.record_btn.setVisible(available)
-        for widget in (self.reach_caption, self.reach_slider, self.reach_label):
-            widget.setVisible(available)
-        if not available:
-            if self.track_btn.isChecked():
-                self.track_btn.setChecked(False)
-            if self.record_btn.isChecked():
-                self.record_btn.setChecked(False)
-
-    def set_reach(self, reach: float) -> None:
-        value = clamp_reach(reach)
-        slider = round(value * 100)
-        if self.reach_slider.value() != slider:
-            self.reach_slider.blockSignals(True)
-            self.reach_slider.setValue(slider)
-            self.reach_slider.blockSignals(False)
-        self.reach_label.setText(f"{value:.2f}x")
-
-    def _on_reach_slider(self, raw: int) -> None:
-        value = clamp_reach(raw / 100.0)
-        self.reach_label.setText(f"{value:.2f}x")
-        self.reach_changed.emit(value)
 
     def set_preview(self, image: QImage) -> None:
-        if isinstance(self.video, HandPreview) and not image.isNull():
+        if isinstance(self.video, CameraPreview) and not image.isNull():
             self.video.set_frame(image)
-
-    def set_hands(
-        self,
-        hands: tuple[Hand, ...],
-        closed: bool = False,
-        state: str = "",
-        fps: float = 0.0,
-        closed_kinds: dict[str, str] | None = None,
-        closed_labels: frozenset[str] | set[str] | None = None,
-    ) -> None:
-        if isinstance(self.video, HandPreview):
-            self.video.set_hands(
-                hands,
-                closed=closed,
-                state=state,
-                fps=fps,
-                closed_kinds=closed_kinds,
-                closed_labels=closed_labels,
-            )
 
     def current_device_name(self) -> str:
         return str(self.device_combo.currentData() or "")
-
-    def _on_track_toggled(self, checked: bool) -> None:
-        self._want_pose = bool(checked)
-        if not checked and isinstance(self.video, HandPreview):
-            self.video.clear_hands()
-        if not checked and self.record_btn.isChecked():
-            self.record_btn.setChecked(False)
-        self._sync_controls()
-        self.track_toggled.emit(bool(checked))
-
-    def _on_record_toggled(self, checked: bool) -> None:
-        self.record_toggled.emit(bool(checked))
 
     def _ensure_preview_worker(self) -> None:
         if self._preview is not None:
@@ -729,10 +652,6 @@ class CameraPanel(QWidget):
     def _on_video_frame(self, frame) -> None:
         if QVideoFrame is None or not frame.isValid():
             return
-        if self._want_pose:
-            # Pose worker already converts off the UI thread.
-            self.pose_video.emit(frame, time.perf_counter())
-            return
         self._ensure_preview_worker()
         if self._preview is None or self._preview.pending:
             return
@@ -752,8 +671,7 @@ class CameraPanel(QWidget):
                 sink.videoFrameChanged.disconnect(self._on_video_frame)
             except (TypeError, RuntimeError):
                 pass
-        if isinstance(self.video, HandPreview):
-            self.video.clear_hands()
+        if isinstance(self.video, CameraPreview):
             self.video.set_frame(QImage())
         if cam is None:
             return

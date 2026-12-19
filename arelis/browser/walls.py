@@ -110,6 +110,44 @@ def your_turn_status(kind: str) -> str:
     return labels.get(kind, "your turn: page stays")
 
 
+def _short_wall_target(target: str) -> str:
+    raw = (target or "").strip()
+    if not raw:
+        return ""
+    if raw.lower().startswith(("http://", "https://")):
+        host = (urlparse(raw).hostname or "").lower()
+        return host.removeprefix("www.")
+    for suffix in (" - Google Chrome", " - Microsoft Edge", " - Mozilla Firefox"):
+        if raw.endswith(suffix):
+            raw = raw[: -len(suffix)].strip()
+            break
+    return raw[:32].strip()
+
+
+def your_turn_spoken(kind: str, *, tool: str = "browser", target: str = "") -> str:
+    """Short, natural TTS copy when Arelis needs the user to step in."""
+    del tool
+    eff = (kind or "").strip().lower()
+    label = _short_wall_target(target)
+    if eff in {"login", "password"}:
+        if label:
+            return f"I need you to sign in on {label}. Say done when you're in."
+        return "I need you to enter your password. Say done when you're in."
+    if eff == "captcha":
+        return "There's a captcha up. Solve it and I'll keep going automatically."
+    if eff == "pay":
+        return "I'm at checkout. You click pay when you're ready."
+    if eff == "delete":
+        return "I stopped before deleting that. Take over if you want it gone."
+    if eff == "uac":
+        return "Windows is asking for permission. Handle that prompt when you're ready."
+    if eff == "hands":
+        return "You've got the mouse, so I paused. Say go when you want me to take back over."
+    if eff == "stuck":
+        return "I couldn't find the next control on this screen. Click it or show me, then say go."
+    return "I need you for this step. Say go when you're ready for me to continue."
+
+
 def checkout_receipt(
     *,
     url: str = "",

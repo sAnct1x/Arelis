@@ -53,7 +53,7 @@ def test_area_lists_include_the_importers_the_globs_missed() -> None:
     calendar = decide(["arelis/calendar/service.py"])
     memory = decide(["arelis/memory/store.py"])
     assert physics.area == "physics"
-    assert "tests/test_world_physics.py" in physics.tests
+    assert "tests/test_world_panel.py" in physics.tests
     assert calendar.area == "calendar"
     assert "tests/test_issue129_calendar_booking.py" in calendar.tests
     assert memory.area == "memory"

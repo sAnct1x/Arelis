@@ -81,7 +81,6 @@ class RealitySolarHost(QWidget):
     """Frameless GPU-native Solar System widget for ``WorldWindow``."""
 
     enter_earth_requested = Signal()
-    hands_requested = Signal()
     close_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -93,7 +92,6 @@ class RealitySolarHost(QWidget):
         self._loading = False
         self.controller = RealitySolarController(self)
         self.controller.enterEarthRequested.connect(self.enter_earth_requested.emit)
-        self.controller.openHandsRequested.connect(self.hands_requested.emit)
         self.controller.closeRequested.connect(self.close_requested.emit)
 
         self._layout = QVBoxLayout(self)

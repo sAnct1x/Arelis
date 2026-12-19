@@ -203,6 +203,15 @@ class _MediaWindowMixin:
             "slower. On by default. Takes effect the next time Arelis starts the model server."
         )
 
+        self.sanctuary_smoke = QCheckBox("Ambient rolling smoke in Filament")
+        self.sanctuary_smoke.setChecked(
+            bool((config.get("ui") or {}).get("sanctuary_smoke", False))
+        )
+        self.sanctuary_smoke.setToolTip(
+            "Soft 2D fluid smoke around Arelis and the Filament tree. "
+            "Off by default for a cleaner dark void and lower CPU usage. Takes effect immediately."
+        )
+
         self.away_rest = QCheckBox("collapse unused panels")
         self.away_rest.setChecked(bool(away_rest))
         self.away_rest.setToolTip(
@@ -289,6 +298,7 @@ class _MediaWindowMixin:
         win_form.addRow(self.always_on_top)
         win_form.addRow(self.close_to_tray)
         win_form.addRow(self.avatar_headroom)
+        win_form.addRow(self.sanctuary_smoke)
         win_form.addRow(self.away_rest)
         win_form.addRow("After", self.away_rest_min)
         win_form.addRow(self.expand_thinking)

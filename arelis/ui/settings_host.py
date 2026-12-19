@@ -10,7 +10,6 @@ from PySide6.QtCore import Qt
 
 from arelis.config import _parse_workspace_roots, deep_merge, merge_local_config
 from arelis.paths import outputs_dir
-from arelis.spatial.scene import clamp_reach
 from arelis.ui.layout_store import clamp_away_rest_min, save_ui_prefs
 from arelis.ui.settings_dialog import SettingsDialog
 from arelis.ui.voice_host import commit_voice_directions
@@ -128,6 +127,16 @@ def apply_settings(window, values: dict[str, Any]) -> None:
         window.config.setdefault("ui", {})["expand_thinking"] = expand
         merge_local_config({"ui": {"expand_thinking": expand}})
         window.chat.set_expand_thinking_default(expand)
+    if "sanctuary_smoke" in ui_patch:
+        smoke = bool(ui_patch["sanctuary_smoke"])
+        window.config.setdefault("ui", {})["sanctuary_smoke"] = smoke
+        merge_local_config({"ui": {"sanctuary_smoke": smoke}})
+        surface = getattr(window, "_quick_surface", None)
+        set_fluid = getattr(surface, "set_fluid_enabled", None)
+        if callable(set_fluid):
+            from arelis.ui.persona_face.aether_fluid_fields import fluid_smoke_enabled
+
+            set_fluid(fluid_smoke_enabled(window.config))
     notify_patch = ui_patch.get("notifications") or {}
     if notify_patch:
         deep_merge(
@@ -426,18 +435,6 @@ def apply_chat_font_scale(window, scale: float, *, persist: bool = True) -> None
     window.conversation.input.setStyleSheet(f"font-size: {body}px;")
     if persist:
         save_ui_prefs(chat_font_scale=window._chat_font_scale)
-
-
-def on_reach_changed(window, reach: float) -> None:
-    apply_world_reach(window, reach)
-
-
-def apply_world_reach(window, reach: float, *, persist: bool = True) -> None:
-    window._world_reach = clamp_reach(reach)
-    if hasattr(window, "camera"):
-        window.camera.set_reach(window._world_reach)
-    if persist:
-        save_ui_prefs(world_reach=window._world_reach)
 
 
 def _list_live_models(window) -> list[str]:

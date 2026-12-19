@@ -1,4 +1,4 @@
-"""WorldWindow (Reality V2 plate): Solar V2, Earth V2, Hands sandbox, and Pause overlay."""
+"""WorldWindow (Reality V2 plate): Solar V2, Earth V2, and Pause overlay."""
 
 from __future__ import annotations
 
@@ -6,17 +6,15 @@ import pytest
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent
 
-from arelis.spatial.scene import WorldScene
 
-
-def test_world_window_enters_solar_earth_and_hands(qt_app, monkeypatch, tmp_path) -> None:
+def test_world_window_enters_solar_and_earth(qt_app, monkeypatch, tmp_path) -> None:
     from arelis.physics.engine import rebound_available
     from arelis.physics.runtime import get_system, set_system
     from arelis.ui.world_window import WorldWindow
 
     monkeypatch.setenv("ARELIS_DATA_DIR", str(tmp_path))
     set_system(None)
-    window = WorldWindow(WorldScene())
+    window = WorldWindow()
     window.show()
     qt_app.processEvents()
 
@@ -28,11 +26,6 @@ def test_world_window_enters_solar_earth_and_hands(qt_app, monkeypatch, tmp_path
     assert window.heading.text() == "solar system"
     if rebound_available():
         assert get_system() is not None
-
-    window.enter_hands()
-    assert window.stack.currentWidget() is window.panel
-    assert window.hands_active()
-    assert window.heading.text() == "hands"
 
     window.enter_earth()
     assert window.stack.currentWidget() is window.earth_v2
@@ -54,7 +47,7 @@ def test_esc_opens_pause_menu(qt_app, monkeypatch, tmp_path) -> None:
         pytest.skip("REBOUND is not installed")
     monkeypatch.setenv("ARELIS_DATA_DIR", str(tmp_path))
     set_system(SolarSystem.from_states(sun_and_planet(), tracers=0))
-    window = WorldWindow(WorldScene())
+    window = WorldWindow()
     window.show()
     qt_app.processEvents()
     window.enter_solar()
@@ -89,7 +82,7 @@ def test_world_window_solar_graceful_without_rebound(qt_app, monkeypatch, tmp_pa
     monkeypatch.setenv("ARELIS_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(reality_bridge, "rebound_available", lambda: False)
     set_system(None)
-    window = WorldWindow(WorldScene())
+    window = WorldWindow()
     window.show()
     qt_app.processEvents()
     window.enter_solar()

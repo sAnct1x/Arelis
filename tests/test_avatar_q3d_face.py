@@ -106,3 +106,39 @@ QtObject {
     assert "CC_Base_Teeth01.rot" not in writes
     assert "CC_Base_Head.pos" not in writes
     assert writes.get("CC_Base_Head.rot", 0) == 10
+
+
+def test_face_look_point_and_screen_hand_targets(qapp: object, tmp_path: Path) -> None:
+    qml = """import QtQml
+import "__FACE__" as Face
+QtObject {
+    function run() {
+        const q = Qt.quaternion(1, 0, 0, 0)
+        const v = Qt.vector3d(0, 0, 0)
+        const bone = (n, kids) => ({
+            objectName: n, rotation: q, sceneRotation: q, position: v, children: kids || []
+        })
+        const head = bone("CC_Base_Head", [bone("CC_Base_JawRoot"), bone("CC_Base_L_Eye"), bone("CC_Base_R_Eye")])
+        const root = { objectName: "ellah", sceneRotation: q, children: [bone("CC_Base_NeckTwist01", [head])] }
+        const link = (n) => n.children.forEach((c) => { c.parent = n; link(c) }); link(root)
+        const f = Face.create(root, { seed: 7 })
+        f.setGazeTarget("screen"); const screenSet = f.gazeTarget
+        f.setGazeTarget("hand"); const handSet = f.gazeTarget
+        f.setLookPoint(-0.18, -0.32, 1.0)
+        for (let i = 0; i < 20; i++) f.update(0.033)
+        const hr = head.rotation
+        return JSON.stringify({ screenSet, handSet, headY: hr.y, headX: hr.x })
+    }
+}
+""".replace("__FACE__", FACE.as_uri())
+    src = tmp_path / "t_look.qml"
+    src.write_text(qml, encoding="utf-8")
+    eng = QtQml.QQmlEngine()
+    comp = QtQml.QQmlComponent(eng, QtCore.QUrl.fromLocalFile(str(src)))
+    obj = comp.create()
+    assert obj is not None, [e.toString() for e in comp.errors()]
+    out = json.loads(QtCore.QMetaObject.invokeMethod(obj, "run", QtCore.Q_RETURN_ARG("QVariant")))
+    assert out["screenSet"] == "screen"
+    assert out["handSet"] == "hand"
+    assert out["headY"] < -0.02  # head turns left toward screen/orb target
+    assert out["headX"] < 0.0   # head lifts slightly toward high target

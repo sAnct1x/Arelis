@@ -159,10 +159,20 @@ def build_histogram_series(
             )
         frame = _load_table(path)
         y_name = str(kwargs.get("y") or "").strip()
-        if not y_name:
+        x_name = str(kwargs.get("x") or "").strip()
+        col_name = str(kwargs.get("column") or kwargs.get("col") or "").strip()
+        cols_lower = {str(c).strip().lower() for c in frame.columns}
+        target = y_name
+        if not target or (
+            target.lower() in {"count", "counts", "freq", "frequency", "density"}
+            and target.lower() not in cols_lower
+            and (x_name or col_name)
+        ):
+            target = x_name or col_name
+        if not target:
             cols = ", ".join(str(c) for c in frame.columns[:12])
             raise ValueError(f"histogram needs a y column name. Columns: {cols}.")
-        values = _column(frame, y_name)
+        values = _column(frame, target)
         np = _numpy()
         values = values[np.isfinite(values)]
         if len(values) < 1:
@@ -170,8 +180,10 @@ def build_histogram_series(
         if len(values) > _MAX_ROWS:
             values = values[:_MAX_ROWS]
         display = resolved.qualified(multi=len(workspace) > 1)
-        return values, y_name, display
+        return values, target, display
     ys = _inline_pair(kwargs, primary="ys", alias="y")
+    if _missing_inline(ys):
+        ys = _inline_pair(kwargs, primary="xs", alias="x")
     if _missing_inline(ys):
         raise ValueError(
             'histogram needs ys="1,2,3" (or a ys list), or a table path '

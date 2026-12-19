@@ -130,26 +130,61 @@ def _chain_sdf(
     With ``vel`` (each point's velocity) and ``out_v`` (best distance, vx, vy), the velocity of
     the nearest capsule point is written wherever this chain is the nearest so far.
     """
-    out = np.full(px.shape, 1e3, dtype=np.float32)
-    for i in range(len(pts) - 1):
-        ax, ay, ar = pts[i]
-        bx, by, br = pts[i + 1]
-        dx, dy = bx - ax, by - ay
-        ll = max(dx * dx + dy * dy, 1e-9)
-        h = np.clip(((px - ax) * dx + (py - ay) * dy) / ll, 0.0, 1.0)
+    n_seg = len(pts) - 1
+    if n_seg <= 0:
+        return np.full(px.shape, 1e3, dtype=np.float32)
+    f0 = np.float32(0.0)
+    f1 = np.float32(1.0)
+    if n_seg == 1:
+        ax, ay, ar = np.float32(pts[0][0]), np.float32(pts[0][1]), np.float32(pts[0][2])
+        bx, by, br = np.float32(pts[1][0]), np.float32(pts[1][1]), np.float32(pts[1][2])
+        dx, dy = np.float32(bx - ax), np.float32(by - ay)
+        inv_ll = np.float32(1.0 / max(float(dx * dx + dy * dy), 1e-9))
+        h = (((px - ax) * dx + (py - ay) * dy) * inv_ll).clip(f0, f1)
         qx = px - (ax + dx * h)
         qy = py - (ay + dy * h)
-        d = np.sqrt(qx * qx + qy * qy) - (ar + (br - ar) * h)
+        d = np.sqrt(qx * qx + qy * qy) - (ar + np.float32(br - ar) * h)
         if vel is not None and out_v is not None:
             best, bvx, bvy = out_v
             win = d < best
             if np.any(win):
                 hw = h[win]
-                bvx[win] = vel[i][0] + (vel[i + 1][0] - vel[i][0]) * hw
-                bvy[win] = vel[i][1] + (vel[i + 1][1] - vel[i][1]) * hw
+                bvx[win] = np.float32(vel[0][0]) + np.float32(vel[1][0] - vel[0][0]) * hw
+                bvy[win] = np.float32(vel[0][1]) + np.float32(vel[1][1] - vel[0][1]) * hw
                 best[win] = d[win]
-        np.minimum(out, d, out=out)
-    return out
+        return d
+
+    # Vectorize all segments of the chain in a single (K, H, W) float32 tensor pass.
+    p = np.asarray(pts, dtype=np.float32)
+    pa = p[:-1]
+    pb = p[1:]
+    ax, ay, ar = pa[:, 0:1, None], pa[:, 1:2, None], pa[:, 2:3, None]
+    dx = pb[:, 0:1, None] - ax
+    dy = pb[:, 1:2, None] - ay
+    dr = pb[:, 2:3, None] - ar
+    inv_ll = np.float32(1.0) / np.maximum(dx * dx + dy * dy, np.float32(1e-9))
+    px3, py3 = px[None, ...], py[None, ...]
+    h = (((px3 - ax) * dx + (py3 - ay) * dy) * inv_ll).clip(f0, f1)
+    qx = px3 - (ax + dx * h)
+    qy = py3 - (ay + dy * h)
+    d_all = np.sqrt(qx * qx + qy * qy) - (ar + dr * h)
+    if vel is not None and out_v is not None:
+        best, bvx, bvy = out_v
+        idx = np.argmin(d_all, axis=0)
+        yy, xx = np.ogrid[: px.shape[0], : px.shape[1]]
+        d_min = d_all[idx, yy, xx]
+        win = d_min < best
+        if np.any(win):
+            wi = idx[win]
+            hw = h[wi, win]
+            v_arr = np.asarray(vel, dtype=np.float32)
+            v0 = v_arr[:-1]
+            dv = v_arr[1:] - v0
+            bvx[win] = v0[wi, 0] + dv[wi, 0] * hw
+            bvy[win] = v0[wi, 1] + dv[wi, 1] * hw
+            best[win] = d_min[win]
+        return d_min
+    return d_all.min(axis=0)
 
 
 def body_sdfs(

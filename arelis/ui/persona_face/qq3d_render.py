@@ -69,6 +69,7 @@ class _RenderThread(QThread):
         self._no_cache_logged = False
         self._cache_saved = False
         self._timed = 0  # frames whose step times were logged (the first _TIMED_FRAMES)
+        self._cache_save_after_seq: int | None = None
         self._dispose_queued = False  # dispose waits for finished when a frame outlives stop
         self.incubator: Any = None  # her engine's incubation controller (_incubation)
         self.engine: Any = None
@@ -132,6 +133,19 @@ class _RenderThread(QThread):
             if self.share_failed is None:
                 self._share_kind = kind
                 self._cv.notify_all()
+
+    def save_cache_after(self, seq: int) -> None:
+        """Re-save the QRhi pipeline cache once frame ``seq`` (her first posed frame) renders."""
+        with self._cv:
+            self._cache_save_after_seq = int(seq)
+
+    def _maybe_save_posed_cache(self) -> None:
+        with self._cv:
+            save_after = self._cache_save_after_seq
+            if save_after is None or self._drawn < save_after:
+                return
+            self._cache_save_after_seq = None
+        self._save_pipeline_cache()
 
     def unshare(self, reason: str) -> None:
         """Back to reading frames back (the surface could not open a shared texture)."""
@@ -317,6 +331,7 @@ class _RenderThread(QThread):
                     self._timed, (t1 - t0) * 1e3, (t2 - t1) * 1e3, (t3 - t2) * 1e3,
                     (t4 - t3) * 1e3,
                 )
+            self._maybe_save_posed_cache()
             self._publish(result, read_seq)
 
     # ---- shared frames (render thread) ----
@@ -393,6 +408,7 @@ class _RenderThread(QThread):
                 "[avatar] qq3d frame %d begin=%.1fms sync=%.1fms render=%.1fms end=%.1fms shared",
                 self._timed, (t1 - t0) * 1e3, (t2 - t1) * 1e3, (t3 - t2) * 1e3, (t4 - t3) * 1e3,
             )
+        self._maybe_save_posed_cache()
         self._hand_over()
 
     def _hand_over(self) -> None:
@@ -527,6 +543,9 @@ class _RenderThread(QThread):
             os.replace(tmp, path)
             path.with_suffix(".key").write_text(key, encoding="utf-8")
             self._cache_saved = True
+            logging.getLogger("arelis.avatar").info(
+                "[avatar] qq3d pipeline cache saved (%d bytes)", len(data)
+            )
         except (OSError, RuntimeError, AttributeError):
             logging.getLogger("arelis.avatar").debug("pipeline cache not saved", exc_info=True)
 

@@ -78,15 +78,11 @@ def spiral_points(
     r0 = max(float(r0_m), 1.0)
     r1 = max(float(r1_m), r0 + 1.0)
     rs = np.geomspace(r0, r1, max(int(n), 8))
-    out = np.empty((rs.size, 3), dtype=np.float64)
-    for i, r in enumerate(rs):
-        phi = spiral_phi(phi0, r, r0_m, v_m_s=v_m_s)
-        c, s = math.cos(phi), math.sin(phi)
-        # Magnetic-frame equator: x̂, ŷ.
-        out[i, 0] = r * (c * xx[0] + s * yx[0])
-        out[i, 1] = r * (c * xx[1] + s * yx[1])
-        out[i, 2] = r * (c * xx[2] + s * yx[2])
-    return out
+    v = max(float(v_m_s), 1.0)
+    phis = float(phi0) - OMEGA_S * (rs - float(r0_m)) / v
+    rc = (rs * np.cos(phis))[:, None]
+    rs_sin = (rs * np.sin(phis))[:, None]
+    return rc * np.asarray(xx, dtype=np.float64) + rs_sin * np.asarray(yx, dtype=np.float64)
 
 
 def heliopause_ring(radius_m: float, jd: float, *, n: int = 96) -> np.ndarray:
@@ -94,11 +90,8 @@ def heliopause_ring(radius_m: float, jd: float, *, n: int = 96) -> np.ndarray:
     xx, yx, zx = sun_frame_ecliptic(jd)
     del zx
     r = max(float(radius_m), 1.0)
-    out = np.empty((max(int(n), 8), 3), dtype=np.float64)
-    for i in range(out.shape[0]):
-        ang = 2.0 * math.pi * i / out.shape[0]
-        c, s = math.cos(ang), math.sin(ang)
-        out[i, 0] = r * (c * xx[0] + s * yx[0])
-        out[i, 1] = r * (c * xx[1] + s * yx[1])
-        out[i, 2] = r * (c * xx[2] + s * yx[2])
-    return out
+    count = max(int(n), 8)
+    angs = np.linspace(0.0, 2.0 * math.pi, count, endpoint=False)
+    rc = (r * np.cos(angs))[:, None]
+    rs_sin = (r * np.sin(angs))[:, None]
+    return rc * np.asarray(xx, dtype=np.float64) + rs_sin * np.asarray(yx, dtype=np.float64)

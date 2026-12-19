@@ -125,7 +125,7 @@ def _ease_in_out_cubic(x: float) -> float:
 
 SPLASH_TITLE = "Arelis loading"
 _RING_GAP = 24  # clear space round the outer ring at full breath: plate edge and status line
-_HANDOFF_S = 0.56  # choreographed orbital convergence -> cross-dissolve duration
+_HANDOFF_S = 0.36  # choreographed orbital convergence -> cross-dissolve duration
 
 
 class LaunchSplash(QWidget):
@@ -208,10 +208,10 @@ class LaunchSplash(QWidget):
         if self._handoff_t0 is None or self._handoff_window is None:
             return
         p = min(1.0, (time.monotonic() - self._handoff_t0) / _HANDOFF_S)
-        # Phase 1 (0..0.25): convergence pulse on splash while window stays at 0.0
-        # Phase 2 (0.25..1.0): smooth synchronized cross-dissolve into the app
-        if p >= 0.25:
-            q = _ease_in_out_cubic((p - 0.25) / 0.75)
+        # Phase 1 (0..0.18): convergence pulse on splash while window stays at 0.0
+        # Phase 2 (0.18..1.0): smooth synchronized cross-dissolve into the app
+        if p >= 0.18:
+            q = _ease_in_out_cubic((p - 0.18) / 0.82)
             self._handoff_window.setWindowOpacity(q)
             self.setWindowOpacity(max(0.0, 1.0 - q))
         if p >= 1.0:

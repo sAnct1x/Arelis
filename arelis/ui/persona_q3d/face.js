@@ -38,6 +38,14 @@ const flatMap = (a, fn) => a.reduce((o, x) => o.concat(fn(x)), []);
 const fromEntries = (ps) => { const o = {}; for (const [k, v] of ps) o[k] = v; return o; };
 const qarr = (q) => [q.scalar, q.x, q.y, q.z];
 function qinv(q) { return [q[0], -q[1], -q[2], -q[3]]; }
+function qnlerpQ(qa, qb, w) {
+  const sg = (qa.scalar * qb.scalar + qa.x * qb.x + qa.y * qb.y + qa.z * qb.z) < 0 ? -1 : 1;
+  const u = 1 - w, v = w * sg;
+  return Qt.quaternion(
+    u * qa.scalar + v * qb.scalar, u * qa.x + v * qb.x,
+    u * qa.y + v * qb.y, u * qa.z + v * qb.z
+  ).normalized();
+}
 // One step of a critically damped spring toward `to`, solved exactly rather than with an Euler step, so a long
 // frame (the mixer passes up to 0.1 s after a stall) lands where the spring would have been instead of overshooting.
 // An Euler step with om * dt near 1 throws the head past its target and, held there, rings out of range.
@@ -102,11 +110,17 @@ function create(root, opts) {
   // ---- state weights (two cascaded lags -> smooth S-curve, ~0.45 s) ----
   let mode = 'idle'; const w1 = {}, w = {}; for (const m of MODES) { w1[m] = w[m] = m === 'idle' ? 1 : 0; }
   let settleT = 99, prevMode = 'idle';
+  const clipHead = { w: 0, neck: null, head: null };
   const lvl = { target: 0, fast: 0, med: 0, slow: 0, nod: 0 };
   const api = {
     setState(m) { m = ALIAS[m] || m; if (!MODES.includes(m) || m === mode) return; prevMode = mode; mode = m;
       if (m === 'done') settleT = 0; if (m !== 'speaking') lvl.target = 0; },
     setLevel(v) { lvl.target = Math.max(0, Math.min(1, +v || 0)); },
+    setClipHead(neckQ, headQ, weight) {
+      clipHead.w = Math.max(0, Math.min(1, +weight || 0));
+      clipHead.neck = neckQ || null;
+      clipHead.head = headQ || null;
+    },
     setMood(m) {
       const key = String(m || 'calm').trim().toLowerCase();
       if (!MOOD_PROFILES[key]) return;
@@ -119,6 +133,13 @@ function create(root, opts) {
       emb.gaze = key;
       emb.gazeAge = 0;
       gz.next = Math.min(gz.next, 0.05);
+    },
+    setLookPoint(pitchRad, yawRad, weight) {
+      const wNew = Math.max(0, Math.min(1, +weight || 0));
+      lookPt.x = Math.max(-0.28, Math.min(0.28, +pitchRad || 0));
+      lookPt.y = Math.max(-0.42, Math.min(0.42, +yawRad || 0));
+      if (Math.abs(wNew - lookPt.w) > 0.05) gz.next = Math.min(gz.next, 0.03);
+      lookPt.w = wNew;
     },
     get state() { return mode; },
     get mood() { return emb.mood; },
@@ -137,12 +158,15 @@ function create(root, opts) {
     awe:     { smile: 0.10, asym: 0.0,  bu: 0.26, bi: 0.28, bc: 0.0,  wide: 0.22, sq: 0.0,  dimp: 0.0,  tilt: 0.03,  lean: -0.02 },
   };
   const GAZE_TARGETS = {
-    user: { x: 0.0,   y: 0.0 },
-    chat: { x: 0.04,  y: -0.22 },
-    tree: { x: -0.02, y: -0.34 },
-    up:   { x: -0.18, y: 0.04 },
-    down: { x: 0.16,  y: -0.06 },
+    user:   { x: 0.0,   y: 0.0 },
+    chat:   { x: 0.04,  y: -0.22 },
+    tree:   { x: -0.02, y: -0.34 },
+    screen: { x: 0.02,  y: -0.28 },
+    hand:   { x: 0.08,  y: -0.26 },
+    up:     { x: -0.18, y: 0.04 },
+    down:   { x: 0.16,  y: -0.06 },
   };
+  const lookPt = { x: 0, y: 0, w: 0, curW: 0 };
   const emb = {
     mood: 'calm', moodAge: 99,
     gaze: 'user', gazeAge: 99,
@@ -222,6 +246,7 @@ function create(root, opts) {
   Object.defineProperty(api, 'level', { get: () => lvl.med || 0 });   // smoothed voice level for the look track
 
   function update(dt) {
+    if (!Number.isFinite(dt) || dt < 0) dt = 0;
     T += dt; if (api.freezeT !== undefined) T = api.freezeT; const t = T; const dtc = api.freezeClocks ? 0 : dt;   // v13b test hook: freezeClocks stops breath, weight shift, posture, wrist drift and finger fidget clocks (contact fitting)   // v10 test hook: freezeT
     // weights
     const k = 1 - Math.exp(-dt / 0.11);
@@ -304,30 +329,43 @@ function create(root, opts) {
     for (const mkKey in emb.cur) emb.cur[mkKey] += (mp[mkKey] - emb.cur[mkKey]) * mk;
     const gt = GAZE_TARGETS[emb.gaze] || GAZE_TARGETS.user;
     const gazeBias = emb.gaze === 'user' ? 0 : Math.max(0, Math.min(1, 1 - Math.max(0, emb.gazeAge - 4.5) / 2.0));
+    lookPt.curW += (lookPt.w - lookPt.curW) * (1 - Math.exp(-dt / 0.16));
 
     // ---- gaze: eyes saccade (fast min-jerk), head follows with a lag, eyes counter-rotate (VOR) ----
     gz.next -= dt;
     if (gz.next <= 0) {
       // attention point: held for a while; most saccades are small re-fixations around it, some move it
-      const range = p.gr * (1 - 0.55 * gazeBias);
-      const base = { x: p.up * -0.9 + gt.x * gazeBias, y: w.thinking * 0.22 + gt.y * gazeBias };
+      const lpW = lookPt.curW;
+      const range = p.gr * (1 - 0.55 * gazeBias) * (1 - 0.65 * lpW);
+      const base = {
+        x: (p.up * -0.9 + gt.x * gazeBias) * (1 - lpW) + lookPt.x * lpW,
+        y: (w.thinking * 0.22 + gt.y * gazeBias) * (1 - lpW) + lookPt.y * lpW,
+      };
       gz.att = gz.att || { x: 0, y: 0, t: 0 }; gz.att.t -= 1;
       if (gz.att.t <= 0 || rnd() < 0.12) { const far = rnd() < 0.35;
         gz.att = { x: base.x + (rnd() * 2 - 1) * (far ? 0.12 : 0.05) * range, y: base.y + (rnd() * 2 - 1) * (far ? 0.3 : 0.1) * range, t: 2 + Math.floor(rnd() * 4) };
-        if (gazeBias < 0.1 && (w.listening > 0.5 || (w.idle > 0.5 && rnd() < 0.4))) { gz.att.x *= 0.3; gz.att.y *= 0.3; } }   // back to the viewer unless a directed gaze target holds
+        if (lpW < 0.1 && gazeBias < 0.1 && (w.listening > 0.5 || (w.idle > 0.5 && rnd() < 0.4))) { gz.att.x *= 0.3; gz.att.y *= 0.3; } }   // back to the viewer unless a directed gaze target holds
       let ny = gz.att.y + (rnd() * 2 - 1) * 0.035, nx = gz.att.x + (rnd() * 2 - 1) * 0.025;
-      if (w.speaking > 0.5 && rnd() < 0.18) ny += (rnd() < 0.5 ? -1 : 1) * 0.18;   // glance away mid-sentence
+      if (lpW < 0.2 && w.speaking > 0.5 && rnd() < 0.18) ny += (rnd() < 0.5 ? -1 : 1) * 0.18;   // glance away mid-sentence
       const amp = Math.hypot(ny - gz.ty, nx - gz.tx);
       gz.sx = gz.ex; gz.sy = gz.ey; gz.tx = nx; gz.ty = ny; gz.st = 0; gz.dur = Math.min(0.06, 0.03 + amp * 0.1); gz.hd = 0.06 + rnd() * 0.08;
-      gz.next = Math.max(0.3, Math.min(2, (0.3 + rnd() * 1.4) * p.gap));
+      gz.next = Math.max(0.25, Math.min(2, (0.3 + rnd() * 1.4) * p.gap * (1 - 0.45 * lpW)));
       if (amp > 0.22 && rnd() < 0.45 && bl.t < 0) bl.next = Math.min(bl.next, 0.02);   // blinks ride big saccades
     }
     gz.st += dt; const g = ease(Math.min(1, gz.st / gz.dur)), mj = g * g * (3 - 2 * g);
-    const gx = gz.sx + (gz.tx - gz.sx) * mj, gy = gz.sy + (gz.ty - gz.sy) * mj; gz.ex = gx; gz.ey = gy;
+    const gx0 = gz.sx + (gz.tx - gz.sx) * mj, gy0 = gz.sy + (gz.ty - gz.sy) * mj;
+    const gx = gx0 * (1 - lookPt.curW * 0.65) + lookPt.x * (lookPt.curW * 0.65);
+    const gy = gy0 * (1 - lookPt.curW * 0.65) + lookPt.y * (lookPt.curW * 0.65);
+    gz.ex = gx; gz.ey = gy;
     // micro-saccades
     gz.mnext -= dt; if (gz.mnext <= 0) { gz.mx = (rnd() - 0.5) * 0.012; gz.my = (rnd() - 0.5) * 0.016; gz.mnext = 0.25 + rnd() * 0.6; }
-    // head: critically damped spring toward ~55 % of gaze yaw / 40 % of pitch, starts after the eyes
-    if (gz.st >= (gz.hd || 0)) { gz.htY = gz.ty * 0.55; gz.htX = gz.tx * 0.4; }   // head starts 60-140 ms after the eyes
+    // head: critically damped spring toward ~55 % of gaze yaw / 40 % of pitch (stronger when looking at a target)
+    if (gz.st >= (gz.hd || 0)) {
+      const yGain = 0.55 + 0.18 * lookPt.curW;
+      const xGain = 0.40 + 0.22 * lookPt.curW;
+      gz.htY = gy * yGain;
+      gz.htX = gx * xGain;
+    }
     const hY = gz.htY || 0, hX = gz.htX || 0;
     const om = 6.5;
     spring(gz, 'hy', 'hvy', hY, om, dt); spring(gz, 'hx', 'hvx', hX, om, dt);
@@ -347,7 +385,13 @@ function create(root, opts) {
     const hz = hs.z + p.tilt + emb.cur.tilt + 0.012 * D('hz', 5, 12) + 0.005 * N(t * 0.21, 'hz') + 0.07 * ph.tiltK * nodE * w.speaking + stR;
     const hyL = hy, hxL = hx;   // m1 mixer: no scripted spine carries part of the turn any more
     rot('NeckTwist01', hxL * 0.3 - 0.008 * b, hyL * 0.35, hz * 0.35, 0.5);
+    if (clipHead.w > 1e-4 && clipHead.neck && R.NeckTwist01) {
+      R.NeckTwist01.b.rotation = qnlerpQ(R.NeckTwist01.b.rotation, clipHead.neck, clipHead.w);
+    }
     rot('Head', hxL * 0.7 - (p.lean + emb.cur.lean) * 0.6 + 0.02 * b, hyL * 0.65, hz * 0.65, 1);
+    if (clipHead.w > 1e-4 && clipHead.head && R.Head) {
+      R.Head.b.rotation = qnlerpQ(R.Head.b.rotation, clipHead.head, clipHead.w);
+    }
     // eyes = gaze minus what the head already did
     const eyY = Math.max(-0.4, Math.min(0.4, gy - gz.hy)) + gz.my, eyX = Math.max(-0.25, Math.min(0.25, gx - gz.hx)) + gz.mx;
     rot('L_Eye', eyX, eyY, 0); rot('R_Eye', eyX, eyY * 0.97, 0);

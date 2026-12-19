@@ -165,11 +165,6 @@ Item {
                 activeColor: hudRoot.cyanCol
                 onClicked: if (solarCtrl) solarCtrl.requestEnterEarth()
             }
-            PillButton {
-                label: "Hands"
-                active: false
-                onClicked: if (solarCtrl) solarCtrl.requestHands()
-            }
 
             // Close button
             Rectangle {

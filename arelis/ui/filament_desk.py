@@ -31,7 +31,6 @@ from arelis.ui.filament_field import (
 )
 from arelis.ui.filament_tile import play_tile_grow
 from arelis.ui.glass import seal_tool_window
-from arelis.ui.hands_host import apply_hands_face, on_hands_chip
 from arelis.ui.theme import active_theme
 from arelis.ui.world_host import world_available
 
@@ -40,7 +39,6 @@ __all__ = [
     "_of",
     "_test_chat_rect",
     "active_theme",
-    "apply_hands_face",
     "bind",
     "build_filament_menu",
     "chrome_band_on_glass",
@@ -103,7 +101,7 @@ class FilamentDesk:
         self._bound = False
 
     def bind(self) -> None:
-        """Wire title-bar span, float chips, Hands, and chat-tile close."""
+        """Wire title-bar span, float chips, and chat-tile close."""
         if self._bound:
             return
         w = self.window
@@ -113,7 +111,9 @@ class FilamentDesk:
         floats = getattr(w, "_filament_floats", None)
         if floats is not None:
             floats.opened.connect(self._on_filament_float)
-            floats.hands_toggled.connect(self._on_hands_toggled)
+            hovered = getattr(floats, "hovered", None)
+            if hovered is not None:
+                hovered.connect(self._on_filament_hover)
         tile = getattr(w, "_filament_chat_tile", None)
         if tile is not None:
             tile.closed.connect(self._on_filament_chat_closed)
@@ -126,9 +126,6 @@ class FilamentDesk:
     def release_hwnd(self) -> None:
         """Leave to sodium. Seal the desk and unmount chat."""
         self._filament_leave_presence()
-
-    def _on_hands_toggled(self, on: bool) -> None:
-        on_hands_chip(self.window, on)
 
     def _filament_weather(self) -> str:
         w = self.window
@@ -299,6 +296,11 @@ class FilamentDesk:
     def _on_filament_float(self, name: str) -> None:
         _presence.on_filament_float(self, name)
 
+    def _on_filament_hover(self, name: str) -> None:
+        from arelis.ui.sanctuary_presence import on_node_hovered
+
+        on_node_hovered(self.window, name)
+
     def _filament_open_reality(self) -> None:
         _presence.open_reality(self)
 
@@ -338,6 +340,9 @@ class FilamentDesk:
     def _on_filament_chat_closed(self) -> None:
         if self.window._filament_chat_open:
             self._filament_set_chat_open(False)
+            from arelis.ui.sanctuary_presence import react_to_panel_closed
+
+            react_to_panel_closed(self.window, "chat")
 
     def _filament_mount_confirm(self, conv, tile) -> None:
         _presence.mount_confirm(conv, tile)

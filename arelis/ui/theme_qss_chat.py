@@ -145,18 +145,21 @@ def chat_composer_qss() -> str:
     }}
     #FilamentFloat {{
         background: transparent;
-        border: none;
-        color: {c['accent']};
-        font-size: 16px;
-        font-weight: {t['body_weight']};
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: rgba(238, 232, 255, 0.92);
+        font-size: 15px;
+        font-weight: 500;
         letter-spacing: {t['track_mid']};
-        padding: {s['hair']}px {pad_y}px;
+        padding: 2px 8px;
     }}
     #FilamentFloat:hover {{
-        color: {c['accent2']};
+        color: #ffffff;
+        background: rgba(18, 14, 34, 0.55);
+        border: 1px solid rgba(184, 166, 255, 0.34);
     }}
     #FilamentFloat[live="true"] {{
-        color: {c['accent2']};
+        color: #ffffff;
     }}
     #FilamentBead {{
         background: transparent;

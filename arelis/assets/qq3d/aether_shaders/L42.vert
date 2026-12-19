@@ -33,8 +33,8 @@ void MAIN() { fx = COLOR; position = VERTEX; float L=9.5+6.5*fx.y, ph=fract(fx.x
       float a=position.x + ph*(0.8+0.6*fx.z)*(fx.w<0.5?1.0:-1.0), r=position.y*(1.0+0.35*ph);
       vec3 p=vec3(uRing.x+cos(a)*r, position.z + ph*1.385*(0.45+0.55*fx.z), uRing.z+sin(a)*r*0.85);
       p += curl(p*1.2+vec3(0.0,-uTime*0.06,fx.w*7.0))*0.06*ph;
-      p.z -= uFX.y*0.8*ph;
+      p.x -= uFX.z*0.55*ph; p.z -= uFX.y*0.18*ph;
       float col=smoothstep(0.22,0.4,length(p.xz-uRing.xz));   // keep clear of her body column
-      vA=pow(sin(3.14159*ph),1.5)*(1.2+1.2*fx.w)*mix(1.0,col,smoothstep(1.015,1.477,p.y))*(1.0-smoothstep(1.145,1.569,p.y))*(0.9+0.3*uFX.x)*uGain*smoothstep(0.3,0.9,uApp);
+      vA=pow(sin(3.14159*ph),1.5)*(1.2+1.2*fx.w)*mix(1.0,col,smoothstep(1.015,1.477,p.y))*(1.0-smoothstep(1.145,1.569,p.y))*(0.9+0.3*uFX.x+0.22*uFX.w)*uGain*smoothstep(0.3,0.9,uApp);
       vC=0.3+0.9*fx.z;
       vec4 mv=viewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; vPc = UV1 + 0.5; POSITION.xy += UV1 * ((3.4+4.2*fx.w)*uPx*(3.0/-mv.z)) * 2.0 / uVp * POSITION.w;  POSITION.z = mix(NEAR_CLIP_VALUE, 1.0, 1e-3) * POSITION.w; }
