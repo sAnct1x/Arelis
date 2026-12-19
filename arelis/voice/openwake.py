@@ -29,12 +29,15 @@ class OpenWakeUnavailableError(RuntimeError):
 
 
 def openwake_available(model_path: str | Path | None = None) -> bool:
-    try:
-        import openwakeword  # noqa: F401
-    except ImportError:
-        return False
+    import importlib.util
+
     path = Path(model_path) if model_path else _DEFAULT_MODEL
-    return path.is_file()
+    if not path.is_file():
+        return False
+    try:
+        return importlib.util.find_spec("openwakeword") is not None
+    except (ImportError, ValueError):
+        return False
 
 
 class OpenWakeListener:

@@ -161,7 +161,7 @@ __all__ = [
     "wanted",
 ]
 
-_READY_TIMEOUT_MS = 30_000
+_READY_TIMEOUT_MS = 60_000
 _MIN_FRAME_MS = 16  # about 60 fps: her loop re-armed at 0 ms had no cap
 _MINIMIZED_RETRY_MS = 250
 _KICK_EVENTS = (QEvent.Type.WindowStateChange, QEvent.Type.Show, QEvent.Type.Expose)
@@ -197,6 +197,7 @@ class QQ3DAvatar(QWidget):
         self._ready = False
         self._dead = False
         self._greeted = False
+        self._deadline_rearmed = False
         self._state = "idle"
         self._level = -1.0
         self._image: Any = None
@@ -425,6 +426,14 @@ class QQ3DAvatar(QWidget):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        if (
+            not self._ready
+            and not self._dead
+            and not self._deadline_rearmed
+            and getattr(self, "_deadline", None) is not None
+        ):
+            self._deadline_rearmed = True
+            self._deadline.start(_READY_TIMEOUT_MS)
         self._watch_window()
         self._request()
 

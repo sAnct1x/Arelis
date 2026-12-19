@@ -261,7 +261,7 @@ def _incubation():
         def __init__(self) -> None:
             super().__init__()
             self.timer = QTimer()  # its own: the engine can outlive her widget
-            self.timer.setInterval(_INCUBATE_MS)
+            self.timer.setInterval(16)  # leave paint room for the 60 FPS splash timer
             self.timer.timeout.connect(self._slice)
 
         def incubatingObjectCountChanged(self, count: int) -> None:

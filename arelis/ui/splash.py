@@ -250,7 +250,7 @@ class LaunchSplash(QWidget):
 
     def pump(self) -> None:
         """Paint now. Input is held back: nothing else should run before the window."""
-        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents, 16)
 
     def finish(self) -> None:
         self._tick.stop()

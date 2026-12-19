@@ -283,8 +283,6 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
         finally:
             router.mark_warmup_done()
 
-    asyncio.run_coroutine_threadsafe(_startup_models(), loop)
-
     def _import_app() -> tuple[Any, Any]:
         from arelis.ui.app import ArelisWindow, BusBridge
 
@@ -341,6 +339,9 @@ def run_ui(config: dict[str, Any] | None = None, *, background: bool = False) ->
     from arelis.talk_language import session_code
 
     apply_language(window, session_code(config))
+    # Start the 35B model load after the window & scene setup finish so it never
+    # stalls GUI thread initialization or races Ellah_aether.qml's first compile.
+    asyncio.run_coroutine_threadsafe(_startup_models(), loop)
     if splash is not None:
         splash.pump()
         from arelis.ui.startup_gate import hold_until_ready

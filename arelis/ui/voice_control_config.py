@@ -119,10 +119,12 @@ def parse_voice_controller_config(config: dict[str, Any]) -> VoiceControllerConf
         smart_turn_threshold = 0.5
         smart_turn_download = False
 
-    from arelis.voice.smart_turn import _DEFAULT_MODEL as _DEFAULT_SMART_TURN_MODEL
+    from arelis.paths import models_dir
 
     smart_model_path = (
-        Path(smart_turn_path) if smart_turn_path else _DEFAULT_SMART_TURN_MODEL
+        Path(smart_turn_path)
+        if smart_turn_path
+        else models_dir() / "smart_turn" / "smart-turn-v3.2-cpu.onnx"
     )
     expect_smart_turn = bool(
         smart_turn_on and (smart_turn_download or smart_model_path.is_file())
@@ -166,13 +168,21 @@ def parse_voice_controller_config(config: dict[str, Any]) -> VoiceControllerConf
     wake_model_path = str(wake_cfg.get("model_path") or "").strip()
     wake_cooldown_ms = int(wake_cfg.get("cooldown_ms", 1500))
     if raw_engine == "auto":
-        from arelis.voice.openwake import openwake_available
+        from arelis.paths import models_dir
 
-        wake_engine = (
-            "openwakeword"
-            if openwake_available(wake_model_path or None)
-            else "whisper"
+        wake_path = (
+            Path(wake_model_path)
+            if wake_model_path
+            else models_dir() / "wake" / "hey_arelis.onnx"
         )
+        if wake_path.is_file():
+            from arelis.voice.openwake import openwake_available
+
+            wake_engine = (
+                "openwakeword" if openwake_available(wake_path) else "whisper"
+            )
+        else:
+            wake_engine = "whisper"
     else:
         wake_engine = raw_engine
 
