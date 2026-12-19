@@ -22,7 +22,7 @@ from arelis.ui.theme import active_theme
 
 log = logging.getLogger(__name__)
 
-OPEN_HOME_X = -0.28
+OPEN_HOME_X = 0.0
 YIELD_HOME_X = 0.0
 HOVER_DEBOUNCE_MS = 180
 
@@ -328,7 +328,7 @@ def _schedule_retract(window: Any, delay_ms: int, tag: str, *, reason: str = "ac
 
 
 def react_to_user_open(window: Any, tag: str) -> bool:
-    """Partner reaction to an instant user click: brief tendril resonance, eye glance & stance."""
+    """Calm partner reaction to a direct click: gentle eye glance, no scooting or tendrils."""
     if window is None:
         return False
     _cancel_hover_timer(window)
@@ -339,17 +339,9 @@ def react_to_user_open(window: Any, tag: str) -> bool:
     target = resolve_target(window, tag)
     if target is None:
         return False
-    style, _ = choose_reach_style(target)
-    _set_surface_tendril(
-        window,
-        QPointF(target.x, target.y),
-        active=True,
-        intensity=0.85,
-        style=style,
-        external_progress=-1.0,
-    )
-    _schedule_retract(window, 620, target.tag, reason="user_open")
-    _steer_look(window, target, 0.65)
+    _set_surface_tendril(window, None, active=False)
+    _schedule_retract(window, 750, target.tag, reason="user_open")
+    _steer_look(window, target, 0.55)
     return True
 
 
@@ -391,21 +383,13 @@ def _apply_hover_curiosity(window: Any, tag: str) -> None:
     target = resolve_target(window, tag)
     if target is None or target.is_open:
         return
-    style, _ = choose_reach_style(target)
     window._sanctuary_active_node = target.tag
     window._sanctuary_active_reason = "hover"
     retract = getattr(window, "_tendril_retract_timer", None)
     if retract is not None:
         retract.stop()
-    _steer_look(window, target, 0.58)
-    _set_surface_tendril(
-        window,
-        QPointF(target.x, target.y),
-        active=True,
-        intensity=0.28,
-        style=style,
-        external_progress=0.32,
-    )
+    _steer_look(window, target, 0.45)
+    _set_surface_tendril(window, None, active=False)
 
 
 def on_node_hovered(window: Any, tag: str, *, delay_ms: int = HOVER_DEBOUNCE_MS) -> None:
@@ -623,16 +607,8 @@ def sanctuary_idle_tick(window: Any) -> str | None:
 
     window._sanctuary_idle_idx = (idx + 1) % len(_IDLE_ROTATION)
     window._sanctuary_last_active_t = time.monotonic()
-    style, _ = choose_reach_style(target)
-    _steer_look(window, target, 0.52)
-    _set_surface_tendril(
-        window,
-        QPointF(target.x, target.y),
-        active=True,
-        intensity=0.45,
-        style=style,
-        external_progress=-1.0,
-    )
+    _steer_look(window, target, 0.40)
+    _set_surface_tendril(window, None, active=False)
     _schedule_retract(window, 1750, target.tag, reason="idle")
     return target.tag
 

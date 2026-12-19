@@ -21,31 +21,17 @@ from PySide6.QtQml import QmlElement
 from PySide6.QtQuick3D import QQuick3DGeometry
 
 from arelis.ui.persona_q3d.geometry import LOG, MISSING, local_path
+from arelis.ui.persona_q3d.oracle_colliders import (
+    COLLIDER_BONE_NAMES,
+    ColliderBatch,
+    build_collider_batch,
+    solve_colliders_vectorized,
+)
 
 QML_IMPORT_NAME = "Arelis.PersonaQ3D"
 QML_IMPORT_MAJOR_VERSION = 1
 
 _A = QQuick3DGeometry.Attribute
-
-COLLIDER_BONE_NAMES = (
-    "CC_Base_Hip",
-    "CC_Base_Pelvis",
-    "CC_Base_Waist",
-    "CC_Base_Spine01",
-    "CC_Base_Spine02",
-    "CC_Base_L_Thigh",
-    "CC_Base_L_Calf",
-    "CC_Base_L_Foot",
-    "CC_Base_R_Thigh",
-    "CC_Base_R_Calf",
-    "CC_Base_R_Foot",
-    "CC_Base_L_Upperarm",
-    "CC_Base_L_Forearm",
-    "CC_Base_L_Hand",
-    "CC_Base_R_Upperarm",
-    "CC_Base_R_Forearm",
-    "CC_Base_R_Hand",
-)
 
 
 def _find_child(node: QObject, name: str) -> QObject | None:
@@ -111,6 +97,8 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._strap_arch = 0
         self._strap_width = 0
         self._strap_verts = 0
+        self._strap_front_cols: list[int] = []
+        self._strap_back_cols: list[int] = []
         self._v_count = 0
 
         self._rest_pos = np.zeros((0, 3), dtype=np.float32)
@@ -200,6 +188,8 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._strap_arch = int(meta.get("strap_arch", 0))
         self._strap_width = int(meta.get("strap_width", 0))
         self._strap_verts = int(meta.get("strap_verts", 0))
+        self._strap_front_cols = [int(c) for c in meta.get("strap_front_cols", [])]
+        self._strap_back_cols = [int(c) for c in meta.get("strap_back_cols", [])]
         self._bodice_bones = [int(x) for x in meta["bodice_bones"]]
         self._joint_names = [str(x) for x in meta["joint_names"]]
 
@@ -356,109 +346,11 @@ class OracleClothGeometry(QQuick3DGeometry):
         strap_pins = out[n_br:] if self._strap_verts > 0 else None
         return bodice_pins, strap_pins
 
-    def _build_capsules_batch(
-        self,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        a_list: list[np.ndarray] = []
-        b_list: list[np.ndarray] = []
-        r0_list: list[float] = []
-        r1_list: list[float] = []
+    def _bone_mat(self, name: str) -> np.ndarray | None:
+        return _mat4_row_major(self._bone_nodes.get(name))
 
-        pelvis_m = _mat4_row_major(self._bone_nodes.get("CC_Base_Pelvis"))
-        if pelvis_m is not None:
-            right = pelvis_m[:3, 0]
-            up = pelvis_m[:3, 1]
-            fwd = pelvis_m[:3, 2]
-            right = right / max(float(np.linalg.norm(right)), 1e-5)
-            up = up / max(float(np.linalg.norm(up)), 1e-5)
-            fwd = fwd / max(float(np.linalg.norm(fwd)), 1e-5)
-        else:
-            right = np.array([1.0, 0.0, 0.0], np.float32)
-            up = np.array([0.0, 1.0, 0.0], np.float32)
-            fwd = np.array([0.0, 0.0, 1.0], np.float32)
-
-        pelvis = self._bone_pos("CC_Base_Pelvis")
-        waist = self._bone_pos("CC_Base_Waist")
-        spine2 = self._bone_pos("CC_Base_Spine02")
-        lt = self._bone_pos("CC_Base_L_Thigh")
-        lc = self._bone_pos("CC_Base_L_Calf")
-        lf = self._bone_pos("CC_Base_L_Foot")
-        rt = self._bone_pos("CC_Base_R_Thigh")
-        rc = self._bone_pos("CC_Base_R_Calf")
-        rf = self._bone_pos("CC_Base_R_Foot")
-
-        def add(p0: np.ndarray, p1: np.ndarray, rad0: float, rad1: float) -> None:
-            a_list.append(p0)
-            b_list.append(p1)
-            r0_list.append(rad0)
-            r1_list.append(rad1)
-
-        if pelvis is not None and waist is not None:
-            add(pelvis, waist, 0.110, 0.098)
-        if waist is not None and spine2 is not None:
-            add(waist, spine2, 0.100, 0.114)
-
-        if pelvis is not None:
-            # Rear glute pad tucked strictly inside real +/-0.182 m hip silhouette
-            add(
-                pelvis + right * 0.052 - fwd * 0.056 - up * 0.080,
-                pelvis - right * 0.052 - fwd * 0.056 - up * 0.080,
-                0.104,
-                0.104,
-            )
-
-        for t, c, f in ((lt, lc, lf), (rt, rc, rf)):
-            if t is not None and c is not None:
-                # Tucked slightly below hip socket so outer collider never flares past hips
-                add(t + fwd * 0.016 - up * 0.035, c + fwd * 0.012, 0.088, 0.084)
-            if c is not None and f is not None:
-                add(c, f, 0.082, 0.056)
-
-        arm_pairs = (
-            ("CC_Base_L_Forearm", "CC_Base_L_Hand"),
-            ("CC_Base_R_Forearm", "CC_Base_R_Hand"),
-        )
-        for arm_f, arm_h in arm_pairs:
-            af = self._bone_pos(arm_f)
-            ah = self._bone_pos(arm_h)
-            if af is not None and ah is not None:
-                add(af, ah, 0.050, 0.042)
-
-        return (
-            np.asarray(a_list, dtype=np.float32),
-            np.asarray(b_list, dtype=np.float32),
-            np.asarray(r0_list, dtype=np.float32),
-            np.asarray(r1_list, dtype=np.float32),
-        )
-
-    def _solve_capsules_vectorized(
-        self,
-        free_pts: np.ndarray,
-        ca: np.ndarray,
-        cb: np.ndarray,
-        cr0: np.ndarray,
-        cr1: np.ndarray,
-    ) -> None:
-        if len(ca) == 0:
-            return
-        ab = cb - ca
-        len_sq = np.maximum(np.sum(ab * ab, axis=1), 1e-6)
-        ap = free_pts[:, None, :] - ca[None, :, :]
-        t = np.clip(np.sum(ap * ab[None, :, :], axis=2) / len_sq[None, :], 0.0, 1.0)
-        closest = ca[None, :, :] + t[:, :, None] * ab[None, :, :]
-        rad = cr0[None, :] + (cr1 - cr0)[None, :] * t
-        diff = free_pts[:, None, :] - closest
-        dist = np.sqrt(np.sum(diff * diff, axis=2))
-        pen = rad - dist
-        best_k = np.argmax(pen, axis=1)
-        m_idx = np.arange(len(free_pts))
-        best_pen = pen[m_idx, best_k]
-        hit = best_pen > 0.0
-        if hit.any():
-            hi = m_idx[hit]
-            hk = best_k[hit]
-            n = diff[hi, hk] / np.maximum(dist[hi, hk, None], 1e-5)
-            free_pts[hi] = closest[hi, hk] + n * rad[hi, hk, None]
+    def _build_colliders(self) -> ColliderBatch:
+        return build_collider_batch(self._bone_pos, self._bone_mat)
 
     def _compute_gown_normals_and_curv(self, p_grid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         slit = self._slit_row
@@ -523,17 +415,36 @@ class OracleClothGeometry(QQuick3DGeometry):
         strap_pts: np.ndarray,
         strap_nrm: np.ndarray,
     ) -> np.ndarray:
-        """Blend shoulder drape normals tangentially into gown Row 0 at front/back roots."""
+        """Weld shoulder drape normals tangentially into exact matched Row 0 columns."""
         sa, sw = self._strap_arch, self._strap_width
         sg = strap_pts.reshape(sa, sw, 3)
         sn = strap_nrm.reshape(sa, sw, 3).copy()
         row0_p = gown_pts[: self._n_theta]
         row0_n = gown_nrm[0]
-        for root_ai, step_dir in ((0, 1), (sa - 1, -1)):
-            d2 = np.sum((sg[root_ai, :, None, :] - row0_p[None, :, :]) ** 2, axis=-1)
-            nearest = np.argmin(d2, axis=1)
-            target_n = row0_n[nearest]
-            for k, w in ((0, 0.85), (1, 0.55), (2, 0.25)):
+        use_exact = (
+            len(self._strap_front_cols) == sw and len(self._strap_back_cols) == sw
+        )
+        pairs = (
+            ((0, 1, self._strap_front_cols), (sa - 1, -1, self._strap_back_cols))
+            if use_exact
+            else ((0, 1, None), (sa - 1, -1, None))
+        )
+        for root_ai, step_dir, cols in pairs:
+            if cols is None:
+                d2 = np.sum((sg[root_ai, :, None, :] - row0_p[None, :, :]) ** 2, axis=-1)
+                col_idx = np.argmin(d2, axis=1)
+            else:
+                col_idx = np.asarray(cols, dtype=np.int32)
+            # Average boundary normals directly onto BOTH Row 0 and strap root
+            for wi, ci in enumerate(col_idx):
+                avg_n = row0_n[ci] + sn[root_ai, wi]
+                nlen = float(np.linalg.norm(avg_n))
+                if nlen > 1e-6:
+                    avg_n = avg_n / nlen
+                    row0_n[ci] = avg_n
+                    sn[root_ai, wi] = avg_n
+            target_n = row0_n[col_idx]
+            for k, w in ((1, 0.55), (2, 0.25)):
                 ai = root_ai + step_dir * k
                 sn[ai] = sn[ai] * (1.0 - w) + target_n * w
         sn /= np.maximum(np.sqrt(np.sum(sn * sn, axis=2, keepdims=True)), 1e-6)
@@ -543,7 +454,7 @@ class OracleClothGeometry(QQuick3DGeometry):
         self,
         gown_flat: np.ndarray,
         bodice_pins: np.ndarray,
-        capsules: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+        colliders: ColliderBatch,
         iters: int,
     ) -> None:
         nr, nt = self._n_rings, self._n_theta
@@ -554,7 +465,6 @@ class OracleClothGeometry(QQuick3DGeometry):
         pg_full = gown_flat.reshape(nr, nt, 3)
         pg = pg_full[sr:]
         wg = self._w_grid
-        ca, cb, cr0, cr1 = capsules
         free_slice = gown_flat[pr * nt :]
 
         for _ in range(iters):
@@ -606,14 +516,14 @@ class OracleClothGeometry(QQuick3DGeometry):
             avg_t = 0.5 * (np.roll(pg[2:], -1, axis=1) + np.roll(pg[2:], 1, axis=1))
             avg_t[slit_rel - 2 :, 0] = pg[slit_rel:, 0]
             avg_t[slit_rel - 2 :, -1] = pg[slit_rel:, -1]
-            pg[2:] = 0.94 * pg[2:] + 0.06 * avg_t
+            pg[2:] = 0.975 * pg[2:] + 0.025 * avg_t
 
-            self._solve_capsules_vectorized(free_slice, ca, cb, cr0, cr1)
+            solve_colliders_vectorized(free_slice, colliders)
             free_slice[:, 1] = np.maximum(free_slice[:, 1], 0.035)
             pg_full[:pr] = bodice_pins[:pr]
 
-        # Final post-smoothing collision clamp so zero knee/glute poke-through remains
-        self._solve_capsules_vectorized(free_slice, ca, cb, cr0, cr1)
+        # Final post-smoothing collision clamp so zero pelvis/thigh/knee/glute poke-through remains
+        solve_colliders_vectorized(free_slice, colliders)
 
     def _initialize_pose(self, fig_mat: np.ndarray) -> None:
         ones = np.ones((self._v_count, 1), dtype=np.float32)
@@ -628,8 +538,8 @@ class OracleClothGeometry(QQuick3DGeometry):
             pg[: self._bodice_rows] = bodice_pins
             if strap_pins is not None:
                 self._p[self._n_gown :] = strap_pins
-            capsules = self._build_capsules_batch()
-            self._run_constraints(self._p[: self._n_gown], bodice_pins, capsules, iters=10)
+            colliders = self._build_colliders()
+            self._run_constraints(self._p[: self._n_gown], bodice_pins, colliders, iters=10)
             self._p_prev = self._p.copy()
         self._prev_arm_pts.clear()
         self._arm_vel.clear()
@@ -682,7 +592,7 @@ class OracleClothGeometry(QQuick3DGeometry):
         if strap_pins is not None:
             self._p[self._n_gown :] = strap_pins
             self._p_prev[self._n_gown :] = strap_pins
-        capsules = self._build_capsules_batch()
+        colliders = self._build_colliders()
 
         for jname in (
             "CC_Base_L_Hand",
@@ -732,7 +642,7 @@ class OracleClothGeometry(QQuick3DGeometry):
         gown_p = self._p[: self._n_gown]
         gown_prev = self._p_prev[: self._n_gown]
         hip_clear = np.clip((self._skirt_v_frac - 0.24) / 0.76, 0.0, 1.0)
-        rad_buoy_w = (0.09 + halo_amp * 0.78) * (hip_clear[:, None] ** 1.5)
+        rad_buoy_w = (0.055 + halo_amp * 0.55) * (hip_clear[:, None] ** 1.5)
 
         for _sub in range(n_sub):
             nrm_grid, _ = self._compute_gown_normals_and_curv(gown_p.reshape(nr, nt, 3))
@@ -740,11 +650,12 @@ class OracleClothGeometry(QQuick3DGeometry):
 
             vel = (gown_p - gown_prev) / h
             rel_p = gown_p - pelvis[None, :]
-            ph = sim_time * 1.15
-            swirl_amp = 0.17 + 0.08 * spk + 0.09 * en
+            # Dreamy 300-Oracle slow-motion underwater cadence (~2.5-3x slower than before)
+            ph = sim_time * 0.42
+            swirl_amp = 0.075 + 0.035 * spk + 0.045 * en
 
             # Zero-mean omnidirectional underwater eddies + traveling circumferential wave
-            wave3 = np.sin(self._theta_arr * 3.0 - sim_time * 1.55)
+            wave3 = np.sin(self._theta_arr * 3.0 - sim_time * 0.55)
             v_water = np.empty_like(gown_p)
             v_water[:, 0] = swirl_amp * (
                 math.sin(ph) * np.cos(rel_p[:, 1] * 3.8 + ph * 0.7)
@@ -759,7 +670,7 @@ class OracleClothGeometry(QQuick3DGeometry):
             v_water[:, 1] = swirl_amp * 0.38 * np.sin(
                 rel_p[:, 0] * 4.5 + rel_p[:, 2] * 4.5 + ph * 1.3
             )
-            v_water[:, 1] += 0.04 * spk + 0.04 * en
+            v_water[:, 1] += 0.025 * spk + 0.025 * en
 
             # Symmetric radial underwater fullness + wide-arm halo ring (zero directional bias!)
             rad_xz = rel_p.copy()
@@ -768,32 +679,32 @@ class OracleClothGeometry(QQuick3DGeometry):
             v_water += (rad_xz / r_len) * rad_buoy_w
 
             if bow_lean > 0.01:
-                v_water[:, 1] += 1.25 * bow_lean * self._skirt_v_frac
-                v_water -= fwd[None, :] * (1.15 * bow_lean * self._skirt_v_frac[:, None])
+                v_water[:, 1] += 0.85 * bow_lean * self._skirt_v_frac
+                v_water -= fwd[None, :] * (0.80 * bow_lean * self._skirt_v_frac[:, None])
 
             for jname, v_arm in self._arm_vel.items():
                 arm_p = self._prev_arm_pts.get(jname)
                 if arm_p is None or float(np.dot(v_arm, v_arm)) < 0.01:
                     continue
                 d2 = np.sum((gown_p - arm_p[None, :]) ** 2, axis=1)
-                falloff = np.exp(-d2 / 0.22)[:, None] * 0.42
+                falloff = np.exp(-d2 / 0.24)[:, None] * 0.24
                 v_water += falloff * v_arm[None, :]
 
             v_rel = vel - v_water
             vn_mag = np.sum(v_rel * nrm_flat, axis=1, keepdims=True)
             v_n = vn_mag * nrm_flat
             v_t = v_rel - v_n
-            vel_new = v_water + v_n * math.exp(-3.8 * h) + v_t * math.exp(-0.70 * h)
-            vel_new[:, 1] += -0.62 * h  # buoyant graceful drape (no hip bunching)
+            vel_new = v_water + v_n * math.exp(-4.8 * h) + v_t * math.exp(-1.75 * h)
+            vel_new[:, 1] += -0.32 * h  # buoyant slow-motion underwater drape
 
             spd = np.sqrt(np.sum(vel_new * vel_new, axis=1, keepdims=True))
-            over = spd > 3.6
+            over = spd > 2.6
             if over.any():
-                vel_new = np.where(over, vel_new * (3.6 / np.maximum(spd, 1e-5)), vel_new)
+                vel_new = np.where(over, vel_new * (2.6 / np.maximum(spd, 1e-5)), vel_new)
 
             gown_prev[:] = gown_p
             gown_p[:] = gown_p + vel_new * h
-            self._run_constraints(gown_p, bodice_pins, capsules, iters=2)
+            self._run_constraints(gown_p, bodice_pins, colliders, iters=2)
 
         self._upload(fig_mat)
         self._last_step_ms = (time.perf_counter() - t0) * 1000.0

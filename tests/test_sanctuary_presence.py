@@ -117,17 +117,19 @@ def test_tool_to_sanctuary_node_mapping() -> None:
     assert sanctuary_presence.tool_to_sanctuary_node("unknown_xyz") is None
 
 
-def test_dynamic_sanctuary_stance_claims_space_when_panels_closed(monkeypatch, qt_app) -> None:
+def test_dynamic_sanctuary_stance_stays_calmly_poised(monkeypatch, qt_app) -> None:
     monkeypatch.setattr(sanctuary_presence, "active_theme", lambda: "filament")
     panel = _PartnerPanel()
     w = _make_window(panel, qt_app)
 
-    assert sanctuary_presence.sync_sanctuary_stance(w) == sanctuary_presence.OPEN_HOME_X
-    assert panel.home_x[-1] == sanctuary_presence.OPEN_HOME_X
+    assert sanctuary_presence.OPEN_HOME_X == 0.0
+    assert sanctuary_presence.YIELD_HOME_X == 0.0
+    assert sanctuary_presence.sync_sanctuary_stance(w) == 0.0
+    assert panel.home_x[-1] == 0.0
 
     w._filament_chat_open = True
-    assert sanctuary_presence.sync_sanctuary_stance(w) == sanctuary_presence.YIELD_HOME_X
-    assert panel.home_x[-1] == sanctuary_presence.YIELD_HOME_X
+    assert sanctuary_presence.sync_sanctuary_stance(w) == 0.0
+    assert panel.home_x[-1] == 0.0
 
 
 def test_reach_and_open_uses_living_tendril_and_deferred_bloom(monkeypatch, qt_app) -> None:
@@ -289,8 +291,8 @@ def test_hover_curiosity_debounces_glances_and_cancels_cleanly(monkeypatch, qt_a
 
         time.sleep(0.015)
     assert getattr(w, "_sanctuary_active_reason", "") == "hover"
-    assert panel.look_points[-1][2] > 0.4
-    assert w._tendril_log[-1][2] < 0.35
+    assert panel.look_points[-1][2] > 0.3
+    assert not any(entry[1] for entry in w._tendril_log)
 
     # Leaving hover withdraws gently and resets look point to user
     sanctuary_presence.on_node_hovered(w, "")
@@ -343,6 +345,7 @@ def test_chat_orb_float_click_triggers_react_and_close_reset(monkeypatch, qt_app
     filament_desk_presence.on_filament_float(desk, "chat")
     assert w._filament_chat_open is True
     assert w._sanctuary_active_node == "chat"
+    assert not any(entry[1] for entry in w._tendril_log)
 
     filament_desk_presence.on_filament_float(desk, "chat")
     assert w._filament_chat_open is False

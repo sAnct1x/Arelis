@@ -132,9 +132,10 @@ VARYING float vWr;
       // Seamless frosted obsidian-violet silhouette (unified Blender silk gown lives on L46):
       // sleek frosted glass interior contrast + crisp silhouette without bra/shorts cutoffs.
       if (uHair < 0.5) {
+        float armMask = smoothstep(0.145, 0.20, abs(vO.x - uFace.x)) * smoothstep(uHipY + 0.05, uHipY + 0.14, vO.y);
         float torsoGrad = smoothstep(0.06, 0.30, vO.y) * (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.04, vO.y));
         float flowSheen = 0.5 + 0.5 * sin(vO.y * 7.5 - uTime * 0.45 + vO.x * 3.0);
-        float obsidianTone = 1.0 - 0.40 * smoothstep(0.16, 1.48, vO.y) * (0.28 + 0.72 * ndv);
+        float obsidianTone = 1.0 - 0.36 * (1.0 - 0.85 * armMask) * smoothstep(0.16, 1.48, vO.y) * (0.28 + 0.72 * ndv);
         col *= obsidianTone;
         col += mix(uA, uB, 0.45) * torsoGrad * body * (0.04 + 0.03 * flowSheen + 0.16 * pow(1.0 - ndv, 2.1));
       }

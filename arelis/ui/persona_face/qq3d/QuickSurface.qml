@@ -205,8 +205,7 @@ Rectangle {
         objectName: "livingTendril"
         anchors.fill: parent
         opacity: surface.presenceOpacity
-        visible: progress > 0.008 && sourcePoint.x >= 0 && targetPoint.x >= 0
-                 && surface.orbitShaders !== "" && !!orbitState && orbitState.active
+        visible: false
         shaders: surface.orbitShaders
         sourcePoint: surface.tendrilSource
         targetPoint: surface.handPoint.x >= 0

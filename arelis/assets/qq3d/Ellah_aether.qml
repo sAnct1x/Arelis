@@ -27750,9 +27750,9 @@ Node {
             property real uPh: floorPhase
             property real uTime: aetherTime
         } }
-    Model { objectName: "L46"; depthBias: 5600
+    Model { objectName: "L46"; depthBias: 29500
         geometry: OracleClothGeometry { id: oracleCloth; objectName: "oracleCloth"; targetNode: node; source: Qt.resolvedUrl("aether_scene/g26") }
-        materials: CustomMaterial { objectName: "M46"; shadingMode: CustomMaterial.Unshaded; sourceBlend: CustomMaterial.SrcAlpha; destinationBlend: CustomMaterial.OneMinusSrcAlpha; cullMode: Material.NoCulling
+        materials: CustomMaterial { objectName: "M46"; shadingMode: CustomMaterial.Unshaded; sourceBlend: CustomMaterial.SrcAlpha; destinationBlend: CustomMaterial.One; cullMode: Material.NoCulling
             vertexShader: "aether_shaders/L46.vert"; fragmentShader: "aether_shaders/L46.frag"
             property vector3d uA: Qt.vector3d(0.25, 0.07, 0.78)
             property real uAppL: 1.0

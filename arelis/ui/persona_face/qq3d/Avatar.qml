@@ -31,7 +31,7 @@ Item {
     // Her height as a share of head to toe (persona_stage.FIGURE_SCALE; Filament 0.85, else 1).
     // The camera backs off by 1 / figureScale and stays lifted to her soles, so they stay planted.
     property real figureScale: 1
-    property real bodySkinOpacity: 0.50
+    property real bodySkinOpacity: 0.0
     property string mood: "calm"
     property string gazeTarget: "user"
     property real veilEnergyBoost: 0.0

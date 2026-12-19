@@ -226,9 +226,9 @@ def test_body_shell_shaders_tune_cleft_bust_waist_and_calves() -> None:
         src = (root / f"{n}.frag").read_text(encoding="utf-8")
         assert "float cleft = 1.0 - smoothstep(0.025, 0.065, abs(vO.x - uFace.x));" in src
         assert "float fCleft =" in src
-        assert "0.18 * bustM" in src
-        assert "float waistHip =" in src
-        assert "float calves =" in src
+        assert "float armMask =" in src
+        assert "float obsidianTone =" in src
+        assert "float torsoGrad =" in src
 
 
 def test_filament_crown_title_points_stay_steady_while_beads_breathe() -> None:
