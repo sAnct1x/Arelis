@@ -3,14 +3,18 @@
   "n_theta": 72,
   "verts": 2772,
   "tris": 5284,
-  "bodice_rows": 13,
+  "bodice_rows": 17,
   "slit_start_row": 20,
-  "slit_theta": 1.06,
+  "slit_theta": 0.8,
   "strap_arch": 36,
   "strap_width": 9,
   "strap_verts": 324,
   "bodice_bones": [
     2,
+    16,
+    17,
+    31,
+    32,
     33,
     34,
     35,
@@ -21,8 +25,7 @@
     74,
     75,
     76,
-    77,
-    99
+    77
   ],
   "joint_names": [
     "CC_Base_BoneRoot",

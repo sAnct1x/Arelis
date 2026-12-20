@@ -16,21 +16,25 @@ void MAIN() {
   float bodiceMask = 1.0 - smoothstep(0.24, 0.40, vRing);
 
   // Tame horizontal-surface Fresnel spike on shoulder top (N ~ (0,1,0)) so strap matches chest.
-  float ndvSafe = clamp(ndv + 0.28 * bodiceMask * abs(N.y), 0.0, 1.0);
+  float ndvSafe = clamp(ndv + mix(0.14, 0.34, bodiceMask) * abs(N.y), 0.0, 1.0);
   float fres = pow(max(1e-4, 1.0 - ndvSafe), 2.25);
+  // Under-bust & under-hip ledges face down at grazing: suppress bright horizontal Fresnel arcs
+  float downFacing = smoothstep(0.12, 0.62, -N.y) * mix(0.45, 1.0, bodiceMask);
+  fres *= 1.0 - 0.85 * downFacing;
+  // Grazing upward-facing shoulder crest fades at silhouette so zero bright sliver pokes above shoulder
+  float crestEdge = smoothstep(0.76, 0.96, N.y) * (1.0 - smoothstep(0.08, 0.34, ndv)) * bodiceMask;
 
   // Soft studio key + back-rim illumination so draped silk reads clearly on front, sides, and back
   vec3 L = normalize(vec3(-0.28, 0.52, 0.80));
   float key = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
   float sheen = pow(clamp(dot(N, L), 0.0, 1.0), 3.0);
-  float curv = clamp(vCurv * mix(0.92, 1.15, bodiceMask), 0.0, 1.0);
-  float microWeave = 0.96 + 0.04 * sin(vU * 220.0 + vRing * 78.0);
+  float curv = clamp(vCurv * mix(0.90, 1.05, bodiceMask), 0.0, 1.0) * (1.0 - 0.88 * downFacing);
+  float microWeave = 0.985 + 0.015 * sin(vU * 220.0 + vRing * 78.0);
 
-  // All-edge gossamer feather: soft fade on neckline, shoulder borders, slit, and bottom hem
-  float upperFeather = mix(1.0, smoothstep(0.0, 0.26, vEdge), bodiceMask);
-  float hemMask = smoothstep(0.42, 0.65, vRing);
-  float wispy = 0.06 * sin(vU * 34.0 + vRing * 10.0) + 0.04 * cos(vU * 58.0 - vRing * 8.0);
-  float hemFeather = mix(1.0, smoothstep(0.0, 0.36 + wispy, vEdge), hemMask);
+  // Soft feathered neckline/strap cross-fade + clean gossamer silk hem (zero smoky blur, zero teeth!)
+  float upperFeather = mix(1.0, smoothstep(0.0, 0.26, vEdge), bodiceMask) * (1.0 - 0.78 * crestEdge);
+  float hemMask = smoothstep(0.38, 0.58, vRing);
+  float hemFeather = mix(1.0, smoothstep(0.0, 0.135, vEdge), hemMask);
   float edgeFeather = upperFeather * hemFeather;
 
   // Pure luminous amethyst-violet organza palette (additive blend: zero grey/mauve muddying!)
@@ -40,8 +44,9 @@ void MAIN() {
   vec3 col = mix(deepViolet, lavenderSilk, 0.24 + 0.42 * fres + 0.26 * curv + 0.18 * key);
   col *= microWeave * (1.0 + 0.10 * spk + 0.08 * en);
 
-  float flatBody = mix(0.115, 0.150, bodiceMask);
-  float alpha = (flatBody + fres * mix(0.23, 0.15, bodiceMask) + curv * mix(0.14, 0.12, bodiceMask) + sheen * 0.07) * edgeFeather;
+  // Even skirt opacity gently tapering near the lower calf hem so no horizontal shin band forms
+  float flatBody = mix(0.148, 0.118, smoothstep(0.68, 1.0, vRing));
+  float alpha = (flatBody + fres * mix(0.13, 0.11, bodiceMask) + curv * mix(0.06, 0.11, bodiceMask) + sheen * 0.06) * edgeFeather;
 
   if (!gl_FrontFacing) {
     col *= mix(0.60, 0.32, bodiceMask);

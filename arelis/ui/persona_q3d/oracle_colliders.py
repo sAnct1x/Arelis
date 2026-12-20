@@ -141,12 +141,12 @@ def build_collider_batch(
         add_cap(waist, spine2, 0.104, 0.116)
 
     if pelvis is not None:
-        # Oval pelvis/hip collider matching Ellah's +/-0.182 m x [-0.149, +0.101] cross-section
+        # Oval pelvis/hip collider centered at widest hip/glute level (zero upper-hip shelf bump)
         ellipsoids.append(
             EllipsoidCollider(
-                center=pelvis - p_up * 0.068 - p_fwd * 0.024,
+                center=pelvis - p_up * 0.112 - p_fwd * 0.024,
                 axes=np.stack([p_right, p_up, p_fwd], axis=0),
-                radii=np.array([0.189, 0.165, 0.136], dtype=np.float32),
+                radii=np.array([0.165, 0.150, 0.124], dtype=np.float32),
             )
         )
 
@@ -160,9 +160,14 @@ def build_collider_batch(
             EllipsoidCollider(
                 center=waist - w_up * 0.015 - w_fwd * 0.004,
                 axes=w_axes,
-                radii=np.array([0.144, 0.105, 0.114], dtype=np.float32),
+                radii=np.array([0.112, 0.098, 0.102], dtype=np.float32),
             )
         )
+
+    if lt is not None and rt is not None:
+        # Narrow central crotch bridge prevents yoke cloth from tucking into inner-thigh cleft
+        mid_crotch = 0.5 * (lt + rt) - p_up * 0.052 + p_fwd * 0.006
+        add_cap(mid_crotch - p_right * 0.035, mid_crotch + p_right * 0.035, 0.052, 0.052)
 
     for t, c, f in ((lt, lc, lf), (rt, rc, rf)):
         if t is not None and c is not None:
@@ -176,13 +181,13 @@ def build_collider_batch(
                     axis_x=ax_x,
                     axis_z=ax_z,
                     rx0=0.091,
-                    rx1=0.070,
+                    rx1=0.078,
                     rz0=0.108,
-                    rz1=0.080,
+                    rz1=0.088,
                 )
             )
         if c is not None and f is not None:
-            add_cap(c, f, 0.082, 0.058)
+            add_cap(c, f, 0.085, 0.058)
 
     for arm_f, arm_h in (
         ("CC_Base_L_Forearm", "CC_Base_L_Hand"),
