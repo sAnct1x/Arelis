@@ -33,8 +33,8 @@ QML_IMPORT_MAJOR_VERSION = 1
 
 _A = QQuick3DGeometry.Attribute
 
-WALK_CARRY = 0.72  # fraction of walking velocity shared by surrounding wake water
-WALK_STEP_CARRY = 0.52  # immediate added-mass boundary-water carry at the hem (1.0 at waist)
+WALK_CARRY = 0.58  # fraction of walking velocity shared by surrounding wake water
+WALK_STEP_CARRY = 0.36  # immediate added-mass boundary-water carry at the hem (1.0 at waist)
 
 
 def _find_child(node: QObject, name: str) -> QObject | None:
@@ -143,6 +143,7 @@ class OracleClothGeometry(QQuick3DGeometry):
 
         self._last_step_ms = 0.0
         self._fig_vel = np.zeros(3, dtype=np.float32)
+        self._prev_pelvis_fwd: np.ndarray | None = None
 
     def _get_source(self) -> str:
         return self._source
@@ -189,7 +190,7 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._n_theta = int(meta["n_theta"])
         self._n_gown = self._n_rings * self._n_theta
         self._bodice_rows = int(meta["bodice_rows"])
-        self._pin_rows = min(12, max(1, self._bodice_rows - 2))
+        self._pin_rows = min(13, max(1, self._bodice_rows - 2))
         self._slit_row = int(meta["slit_start_row"])
         self._strap_arch = int(meta.get("strap_arch", 0))
         self._strap_width = int(meta.get("strap_width", 0))
@@ -306,16 +307,18 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._rl_shear_a = np.linalg.norm(rg[1:, 1:] - rg[:-1, :-1], axis=-1).astype(np.float32)
         self._rl_shear_b = np.linalg.norm(rg[1:, :-1] - rg[:-1, 1:], axis=-1).astype(np.float32)
 
-        # Inextensible silk warp tether (Kim et al. LRA): cumulative warp arc length from waist pin
-        seg_warp = np.linalg.norm(rg[1:] - rg[:-1], axis=-1).astype(np.float32)
-        self._rl_tether = (np.cumsum(seg_warp, axis=0) * 1.015).astype(np.float32)
+        # Hip-anchored silk warp tether (LRA from lower hip ring so torso lean + wide leg lunges
+        # in Salsa/Wave never yank the skirt off an outstretched leg!)
+        hip_rel = max(0, self._bodice_rows - 1 - sr)
+        seg_warp = np.linalg.norm(rg[hip_rel + 1 :] - rg[hip_rel:-1], axis=-1).astype(np.float32)
+        self._rl_tether = (np.cumsum(seg_warp, axis=0) * 1.075).astype(np.float32)
 
         # Unilateral (stretch-only, k_comp=0) skip-4 weft chords stop bubblegum hoop expansion
         # while offering zero resistance to soft inward silk folding and rippling
         self._rl_weft4 = []
         for off in range(4):
             rl4 = (
-                np.linalg.norm(rg[1:, off + 4 :: 4] - rg[1:, off:-4:4], axis=-1) * 1.015
+                np.linalg.norm(rg[1:, off + 4 :: 4] - rg[1:, off:-4:4], axis=-1) * 1.085
             ).astype(np.float32)
             self._rl_weft4.append((off, rl4))
 
@@ -510,10 +513,10 @@ class OracleClothGeometry(QQuick3DGeometry):
                 pg_full[ri] = (1.0 - pin_w) * pg_full[ri] + pin_w * bodice_pins[ri]
 
             _constrain_grid_slices(
-                pg[0:-1:2], pg[1::2], self._rl_warp_even, wg[0:-1:2], wg[1::2], 0.94, 0.08
+                pg[0:-1:2], pg[1::2], self._rl_warp_even, wg[0:-1:2], wg[1::2], 0.94, 0.16
             )
             _constrain_grid_slices(
-                pg[1:-1:2], pg[2::2], self._rl_warp_odd, wg[1:-1:2], wg[2::2], 0.94, 0.08
+                pg[1:-1:2], pg[2::2], self._rl_warp_odd, wg[1:-1:2], wg[2::2], 0.94, 0.16
             )
             _constrain_grid_slices(
                 pg[1:, 0:-1:2],
@@ -521,8 +524,8 @@ class OracleClothGeometry(QQuick3DGeometry):
                 self._rl_weft_even,
                 wg[1:, 0:-1:2],
                 wg[1:, 1::2],
-                0.84,
-                0.06,
+                0.64,
+                0.05,
             )
             _constrain_grid_slices(
                 pg[1:, 1:-1:2],
@@ -530,8 +533,8 @@ class OracleClothGeometry(QQuick3DGeometry):
                 self._rl_weft_odd,
                 wg[1:, 1:-1:2],
                 wg[1:, 2::2],
-                0.84,
-                0.06,
+                0.64,
+                0.05,
             )
             _constrain_grid_slices(
                 pg[1:slit_rel, -1],
@@ -555,19 +558,22 @@ class OracleClothGeometry(QQuick3DGeometry):
                     rl4,
                     wg[1:, off:-4:4],
                     wg[1:, off + 4 :: 4],
-                    0.75,
+                    0.48,
                     0.0,
                 )
 
-            # Long-Range Attachment (LRA): prevent rubber-band warp stretching from waist pin
-            anchor = bodice_pins[sr][None, :, :]
-            d_anc = pg[1:] - anchor
+            # Long-Range Attachment (LRA) anchored to lower hip ring `bodice_pins[-1]`
+            hip_rel = max(0, len(bodice_pins) - 1 - sr)
+            anchor = bodice_pins[-1][None, :, :]
+            d_anc = pg[hip_rel + 1 :] - anchor
             dist_anc = np.sqrt(np.sum(d_anc * d_anc, axis=-1, keepdims=True))
             max_anc = self._rl_tether[..., None]
             over_anc = dist_anc > max_anc
             if over_anc.any():
-                pg[1:] = np.where(
-                    over_anc, anchor + d_anc * (max_anc / np.maximum(dist_anc, 1e-6)), pg[1:]
+                pg[hip_rel + 1 :] = np.where(
+                    over_anc,
+                    anchor + d_anc * (max_anc / np.maximum(dist_anc, 1e-6)),
+                    pg[hip_rel + 1 :],
                 )
 
             avg_t = 0.5 * (np.roll(pg[2:], -1, axis=1) + np.roll(pg[2:], 1, axis=1))
@@ -601,6 +607,7 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._prev_arm_pts.clear()
         self._arm_vel.clear()
         self._fig_vel = np.zeros(3, dtype=np.float32)
+        self._prev_pelvis_fwd = None
         self._initialized = True
 
     @Slot()
@@ -692,6 +699,22 @@ class OracleClothGeometry(QQuick3DGeometry):
         pelvis_m = _mat4_row_major(self._bone_nodes.get("CC_Base_Pelvis"))
         fwd = pelvis_m[:3, 2] if pelvis_m is not None else np.array([0.0, 0.0, 1.0], np.float32)
         fwd = fwd / max(float(np.linalg.norm(fwd)), 1e-5)
+        if self._prev_pelvis_fwd is not None:
+            pf = self._prev_pelvis_fwd
+            d_yaw = math.atan2(
+                float(pf[2] * fwd[0] - pf[0] * fwd[2]),
+                float(pf[0] * fwd[0] + pf[2] * fwd[2]),
+            )
+            if 1e-4 < abs(d_yaw) < 0.85:
+                # Added-mass rotational wake carry keeps slit aligned over left leg during spins
+                ang = (0.58 * (1.0 - 0.38 * self._skirt_v_frac)) * d_yaw
+                ca, sa = np.cos(ang), np.sin(ang)
+                for arr_p in (self._p[: self._n_gown], self._p_prev[: self._n_gown]):
+                    rx = arr_p[:, 0] - pelvis[0]
+                    rz = arr_p[:, 2] - pelvis[2]
+                    arr_p[:, 0] = pelvis[0] + ca * rx + sa * rz
+                    arr_p[:, 2] = pelvis[2] - sa * rx + ca * rz
+        self._prev_pelvis_fwd = fwd.copy()
 
         en = max(0.0, min(1.0, float(energy)))
         spk = max(0.0, min(1.0, float(speak)))
@@ -712,9 +735,10 @@ class OracleClothGeometry(QQuick3DGeometry):
 
         gown_p = self._p[: self._n_gown]
         gown_prev = self._p_prev[: self._n_gown]
-        hip_clear = np.clip((self._skirt_v_frac - 0.18) / 0.82, 0.0, 1.0)
-        rad_buoy_w = (0.14 + halo_amp * 0.68) * (hip_clear[:, None] ** 1.25)
-        r_target = 0.268 + 0.46 * halo_amp
+        # Zero radial push on waist/hips; buoyant A-line float begins smoothly below mid-thigh
+        hip_clear = np.clip((self._skirt_v_frac - 0.34) / 0.66, 0.0, 1.0)
+        rad_buoy_w = (0.14 + halo_amp * 0.68) * (hip_clear[:, None] ** 1.5)
+        r_target = 0.272 + 0.46 * halo_amp
 
         for _sub in range(n_sub):
             nrm_grid, _ = self._compute_gown_normals_and_curv(gown_p.reshape(nr, nt, 3))
@@ -758,15 +782,17 @@ class OracleClothGeometry(QQuick3DGeometry):
                 if arm_p is None or float(np.dot(v_arm, v_arm)) < 0.01:
                     continue
                 d2 = np.sum((gown_p - arm_p[None, :]) ** 2, axis=1)
-                falloff = np.exp(-d2 / 0.24)[:, None] * 0.24
-                v_water += falloff * v_arm[None, :]
+                falloff = np.exp(-d2 / 0.055)[:, None] * 0.09
+                v_eddy = v_arm.copy()
+                v_eddy[1] = min(float(v_eddy[1]), 0.05)  # never yank skirt hem vertically upward!
+                v_water += falloff * v_eddy[None, :]
 
             v_rel = vel - v_water
             vn_mag = np.sum(v_rel * nrm_flat, axis=1, keepdims=True)
             v_n = vn_mag * nrm_flat
             v_t = v_rel - v_n
             vel_new = v_water + v_n * math.exp(-3.6 * h) + v_t * math.exp(-1.55 * h)
-            vel_new[:, 1] += -0.82 * h  # supple underwater silk drape weight (no horizontal hover)
+            vel_new[:, 1] += -0.96 * h  # supple underwater silk drape weight (no thigh hike)
 
             spd = np.sqrt(np.sum(vel_new * vel_new, axis=1, keepdims=True))
             over = spd > 2.6

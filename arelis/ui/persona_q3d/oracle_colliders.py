@@ -119,7 +119,6 @@ def build_collider_batch(
     oval_thighs: list[OvalThighCollider] = []
 
     p_right, p_up, p_fwd = _orthonormal_frame(bone_mat("CC_Base_Pelvis"))
-    w_right, w_up, w_fwd = _orthonormal_frame(bone_mat("CC_Base_Waist"))
 
     pelvis = bone_pos("CC_Base_Pelvis")
     waist = bone_pos("CC_Base_Waist")
@@ -137,67 +136,52 @@ def build_collider_batch(
         r0_list.append(rad0)
         r1_list.append(rad1)
 
+    if pelvis is not None and waist is not None:
+        add_cap(pelvis, waist, 0.104, 0.094)
     if waist is not None and spine2 is not None:
-        add_cap(waist, spine2, 0.104, 0.116)
+        add_cap(waist, spine2, 0.098, 0.112)
 
     if pelvis is not None:
-        # Oval pelvis/hip collider centered at widest hip/glute level (zero upper-hip shelf bump)
-        ellipsoids.append(
-            EllipsoidCollider(
-                center=pelvis - p_up * 0.112 - p_fwd * 0.024,
-                axes=np.stack([p_right, p_up, p_fwd], axis=0),
-                radii=np.array([0.165, 0.150, 0.124], dtype=np.float32),
-            )
-        )
-
-    if waist is not None:
-        w_axes = (
-            np.stack([w_right, w_up, w_fwd], axis=0)
-            if bone_mat("CC_Base_Waist") is not None
-            else np.stack([p_right, p_up, p_fwd], axis=0)
-        )
-        ellipsoids.append(
-            EllipsoidCollider(
-                center=waist - w_up * 0.015 - w_fwd * 0.004,
-                axes=w_axes,
-                radii=np.array([0.112, 0.098, 0.102], dtype=np.float32),
-            )
+        # Tucked interior rear glute pad (outer X = 0.048 + 0.098 = 0.146 m, strictly inside
+        # Ellah's +/-0.174 m hip contour so zero lateral hip wings or shelves can ever protrude!)
+        add_cap(
+            pelvis + p_right * 0.048 - p_fwd * 0.052 - p_up * 0.088,
+            pelvis - p_right * 0.048 - p_fwd * 0.052 - p_up * 0.088,
+            0.098,
+            0.098,
         )
 
     if lt is not None and rt is not None:
-        # Narrow central crotch bridge prevents yoke cloth from tucking into inner-thigh cleft
-        mid_crotch = 0.5 * (lt + rt) - p_up * 0.052 + p_fwd * 0.006
-        add_cap(mid_crotch - p_right * 0.035, mid_crotch + p_right * 0.035, 0.052, 0.052)
+        mid_crotch = 0.5 * (lt + rt) - p_up * 0.068 + p_fwd * 0.006
+        add_cap(mid_crotch - p_right * 0.032, mid_crotch + p_right * 0.032, 0.048, 0.048)
 
     for t, c, f in ((lt, lc, lf), (rt, rc, rf)):
         if t is not None and c is not None:
-            p0 = t + p_fwd * 0.008 - p_up * 0.018
-            p1 = c + p_fwd * 0.004
-            ax_x, ax_z = _bone_side_fwd_frame(p0, p1, p_fwd)
+            # Anchor p0 right at the hip socket `t` (ZERO coat-hook gap below pelvis!) while
+            # keeping lateral rx0=0.046 tucked 3.3 cm inside her hip silhouette (zero hip wings!)
+            # and full front-back rz0=0.108 shielding her entire quadriceps in Salsa/Spell/Wave.
+            ax_x, ax_z = _bone_side_fwd_frame(t, c, p_fwd)
+            p0 = t + ax_z * 0.008
+            p1 = c + ax_z * 0.012
             oval_thighs.append(
                 OvalThighCollider(
                     p0=p0,
                     p1=p1,
                     axis_x=ax_x,
                     axis_z=ax_z,
-                    rx0=0.091,
-                    rx1=0.078,
-                    rz0=0.108,
-                    rz1=0.088,
+                    rx0=0.046,
+                    rx1=0.102,
+                    rz0=0.084,
+                    rz1=0.108,
                 )
             )
         if c is not None and f is not None:
-            add_cap(c, f, 0.085, 0.058)
+            _, shin_z = _bone_side_fwd_frame(c, f, p_fwd)
+            add_cap(c + shin_z * 0.012, f + shin_z * 0.006, 0.100, 0.072)
 
-    for arm_f, arm_h in (
-        ("CC_Base_L_Forearm", "CC_Base_L_Hand"),
-        ("CC_Base_R_Forearm", "CC_Base_R_Hand"),
-    ):
-        af = bone_pos(arm_f)
-        ah = bone_pos(arm_h)
-        if af is not None and ah is not None:
-            add_cap(af, ah, 0.050, 0.042)
-
+    # Note: hard forearm/hand capsules are intentionally omitted so Mixamo dances that brush hands
+    # across the thighs/hips never pinch the organza against thigh colliders or scoop up the hem;
+    # soft horizontal arm-wake eddies in `oracle_cloth.py` handle gentle hand-to-silk interaction.
     return ColliderBatch(
         cap_a=np.asarray(a_list, dtype=np.float32),
         cap_b=np.asarray(b_list, dtype=np.float32),
@@ -267,8 +251,12 @@ def _solve_oval_thighs(free_pts: np.ndarray, thighs: tuple[OvalThighCollider, ..
         axis_y = ab / math_sqrt(len_sq)
         dy = diff @ axis_y
 
-        rx = th.rx0 + (th.rx1 - th.rx0) * t
-        rz = th.rz0 + (th.rz1 - th.rz0) * t
+        # Stay tucked across upper hip (t < 0.08 -> zero hip wings or hip sheen), ramping smoothly
+        # to full 10.2 cm lower-thigh/knee radius by t=0.40 so Salsa/Spell/Belly knees never graze!
+        u_ramp = np.clip((t - 0.08) / 0.34, 0.0, 1.0)
+        s_ramp = u_ramp * u_ramp * (3.0 - 2.0 * u_ramp)
+        rx = th.rx0 + (th.rx1 - th.rx0) * s_ramp
+        rz = th.rz0 + (th.rz1 - th.rz0) * s_ramp
         # Normalized elliptical distance including hemispherical endcap overflow
         ell = np.sqrt(
             (dx / np.maximum(rx, 1e-4)) ** 2
@@ -280,7 +268,8 @@ def _solve_oval_thighs(free_pts: np.ndarray, thighs: tuple[OvalThighCollider, ..
             inv_e = 1.0 / np.maximum(ell[hit], 1e-5)
             nx = dx[hit] * inv_e
             nz = dz[hit] * inv_e
-            ny = dy[hit] * inv_e
+            # Never push cloth upward toward the hip socket (`axis_y` points hip -> knee, so >= 0)
+            ny = np.maximum(dy[hit] * inv_e, 0.0)
             free_pts[hit] = (
                 closest[hit]
                 + nx[:, None] * th.axis_x[None, :]
