@@ -139,6 +139,8 @@ class OracleClothGeometry(QQuick3DGeometry):
         self._rl_shear_a = np.zeros(0, dtype=np.float32)
         self._rl_shear_b = np.zeros(0, dtype=np.float32)
         self._rl_tether = np.zeros((0, 0), dtype=np.float32)
+        self._rl_weft2: list[tuple[int, np.ndarray]] = []
+        self._rl_warp2: list[tuple[int, np.ndarray]] = []
         self._rl_weft4: list[tuple[int, np.ndarray]] = []
 
         self._last_step_ms = 0.0
@@ -313,6 +315,23 @@ class OracleClothGeometry(QQuick3DGeometry):
         seg_warp = np.linalg.norm(rg[hip_rel + 1 :] - rg[hip_rel:-1], axis=-1).astype(np.float32)
         self._rl_tether = (np.cumsum(seg_warp, axis=0) * 1.075).astype(np.float32)
 
+        # Disjoint stride-4 skip-2 weft & warp bending springs prevent 180-deg circumferential
+        # Z-pleats or horizontal knee shelves while staying slack on soft ripples (ratio >= 0.72)
+        self._rl_weft2 = [
+            (
+                off,
+                np.linalg.norm(rg[1:, off + 2 :: 4] - rg[1:, off:-2:4], axis=-1).astype(np.float32),
+            )
+            for off in range(4)
+        ]
+        self._rl_warp2 = [
+            (
+                off,
+                np.linalg.norm(rg[off + 2 :: 4] - rg[off:-2:4], axis=-1).astype(np.float32),
+            )
+            for off in range(4)
+        ]
+
         # Unilateral (stretch-only, k_comp=0) skip-4 weft chords stop bubblegum hoop expansion
         # while offering zero resistance to soft inward silk folding and rippling
         self._rl_weft4 = []
@@ -394,12 +413,12 @@ class OracleClothGeometry(QQuick3DGeometry):
         if pelvis is not None:
             center_x = 0.5 * (pelvis[0] + (spine2[0] if spine2 is not None else pelvis[0]))
             center_z = 0.5 * (pelvis[2] + (spine2[2] if spine2 is not None else pelvis[2]))
-            rad = np.empty_like(p_grid)
-            rad[:, :, 0] = p_grid[:, :, 0] - center_x
+            rad = np.empty_like(p_grid[: self._bodice_rows])
+            rad[:, :, 0] = p_grid[: self._bodice_rows, :, 0] - center_x
             rad[:, :, 1] = 0.0
-            rad[:, :, 2] = p_grid[:, :, 2] - center_z
-            flip = np.sum(nrm * rad, axis=2) < 0.0
-            nrm[flip] = -nrm[flip]
+            rad[:, :, 2] = p_grid[: self._bodice_rows, :, 2] - center_z
+            if float(np.sum(nrm[: self._bodice_rows] * rad)) < 0.0:
+                nrm = -nrm
 
         nrm /= np.maximum(np.sqrt(np.sum(nrm * nrm, axis=2, keepdims=True)), 1e-6)
         # Two-pass shading-only normal smoothing (geometry untouched): folds read as soft rolling
@@ -438,8 +457,11 @@ class OracleClothGeometry(QQuick3DGeometry):
             up_ref = np.array([0.0, 1.0, 0.0], dtype=np.float32)
         else:
             up_ref = up_ref / float(np.linalg.norm(up_ref))
-        flip = np.sum(sn * up_ref[None, None, :], axis=2) < 0.0
-        sn[flip] = -sn[flip]
+        # Orient the entire continuous strap patch consistently outward as ONE manifold from its
+        # shoulder-top crest (never flip per-vertex across dot==0 on vertical chest/back walls!)
+        crest_n = sn[self._strap_arch // 2].mean(axis=0)
+        if float(np.dot(crest_n, up_ref)) < 0.0:
+            sn = -sn
         sn /= np.maximum(np.sqrt(np.sum(sn * sn, axis=2, keepdims=True)), 1e-6)
         return sn.reshape(-1, 3)
 
@@ -551,6 +573,26 @@ class OracleClothGeometry(QQuick3DGeometry):
             _constrain_grid_slices(
                 pg[:-1, 1:], pg[1:, :-1], self._rl_shear_b, wg[:-1, 1:], wg[1:, :-1], 0.22, 0.0
             )
+            for off, rl2 in self._rl_weft2:
+                _constrain_grid_slices(
+                    pg[1:, off:-2:4],
+                    pg[1:, off + 2 :: 4],
+                    rl2,
+                    wg[1:, off:-2:4],
+                    wg[1:, off + 2 :: 4],
+                    0.16,
+                    0.34,
+                )
+            for off, rlw2 in self._rl_warp2:
+                _constrain_grid_slices(
+                    pg[off:-2:4],
+                    pg[off + 2 :: 4],
+                    rlw2,
+                    wg[off:-2:4],
+                    wg[off + 2 :: 4],
+                    0.22,
+                    0.24,
+                )
             for off, rl4 in self._rl_weft4:
                 _constrain_grid_slices(
                     pg[1:, off:-4:4],
@@ -591,6 +633,48 @@ class OracleClothGeometry(QQuick3DGeometry):
     def _initialize_pose(self, fig_mat: np.ndarray) -> None:
         ones = np.ones((self._v_count, 1), dtype=np.float32)
         world = (np.concatenate([self._rest_pos, ones], axis=1) @ fig_mat.T)[:, :3]
+
+        # Align initial free skirt with live pelvis yaw + pelvis/knee/ankle centerline offset so
+        # resetting during a contrapposto weight-shift or turn never spears through a shifted knee!
+        pelvis_pos = self._bone_pos("CC_Base_Pelvis")
+        pelvis_m = self._bone_mat("CC_Base_Pelvis")
+        if pelvis_pos is not None and pelvis_m is not None:
+            bind_pelv = (np.array([[0.0, 1.05, 0.0, 1.0]], np.float32) @ fig_mat.T)[0, :3]
+            dp_pelv = pelvis_pos - bind_pelv
+            lc, rc = self._bone_pos("CC_Base_L_Calf"), self._bone_pos("CC_Base_R_Calf")
+            lf, rf = self._bone_pos("CC_Base_L_Foot"), self._bone_pos("CC_Base_R_Foot")
+            dp_knee = dp_pelv.copy()
+            if lc is not None and rc is not None:
+                bind_k = (np.array([[0.0, 0.567, -0.025, 1.0]], np.float32) @ fig_mat.T)[0, :3]
+                dp_knee = 0.5 * (lc + rc) - bind_k
+            dp_foot = dp_knee.copy()
+            if lf is not None and rf is not None:
+                bind_f = (np.array([[0.0, 0.095, -0.045, 1.0]], np.float32) @ fig_mat.T)[0, :3]
+                dp_foot = 0.5 * (lf + rf) - bind_f
+
+            # Yaw difference between figure forward and live pelvis forward
+            fig_f = fig_mat[:3, 2]
+            pelv_f = pelvis_m[:3, 2]
+            yaw = math.atan2(
+                float(fig_f[2] * pelv_f[0] - fig_f[0] * pelv_f[2]),
+                float(fig_f[0] * pelv_f[0] + fig_f[2] * pelv_f[2]),
+            )
+            ca, sa = math.cos(yaw), math.sin(yaw)
+            rx = world[: self._n_gown, 0] - bind_pelv[0]
+            rz = world[: self._n_gown, 2] - bind_pelv[2]
+            world[: self._n_gown, 0] = bind_pelv[0] + ca * rx + sa * rz
+            world[: self._n_gown, 2] = bind_pelv[2] - sa * rx + ca * rz
+
+            ry = self._rest_pos[: self._n_gown, 1]
+            t_hi = np.clip((1.05 - ry) / 0.48, 0.0, 1.0)[:, None]
+            t_lo = np.clip((0.57 - ry) / 0.47, 0.0, 1.0)[:, None]
+            shift_xz = (1.0 - t_hi) * dp_pelv[None, :] + t_hi * (
+                (1.0 - t_lo) * dp_knee[None, :] + t_lo * dp_foot[None, :]
+            )
+            world[: self._n_gown, 0] += shift_xz[:, 0]
+            world[: self._n_gown, 2] += shift_xz[:, 2]
+            world[: self._n_gown, 1] += dp_pelv[1] * (1.0 - 0.5 * t_lo[:, 0])
+
         self._p = world.copy()
         self._p_prev = world.copy()
         self._prev_fig_mat = fig_mat.copy()
@@ -602,7 +686,7 @@ class OracleClothGeometry(QQuick3DGeometry):
             if strap_pins is not None:
                 self._p[self._n_gown :] = strap_pins
             colliders = self._build_colliders()
-            self._run_constraints(self._p[: self._n_gown], bodice_pins, colliders, iters=10)
+            self._run_constraints(self._p[: self._n_gown], bodice_pins, colliders, iters=18)
             self._p_prev = self._p.copy()
         self._prev_arm_pts.clear()
         self._arm_vel.clear()

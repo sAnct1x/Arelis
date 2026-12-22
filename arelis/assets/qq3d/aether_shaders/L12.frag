@@ -113,7 +113,7 @@ VARYING float vWr;
       // baked concavity (AO-like): hollows go dark, ridges catch light lines -> collarbones, sternum, stomach line, navel, waist/hip creases
       float chest = chestR;
       float pelvMid = pelvis * (1.0 - smoothstep(0.08, 0.15, abs(vO.x - uFace.x)));
-      float cavS = vCav * (1.0 - chest) * (1.0 - pelvMid);           // chest & pelvic midline stay smooth stylized light
+      float shSeam = smoothstep(0.080, 0.115, abs(vO.x - uFace.x)) * (1.0 - smoothstep(0.155, 0.195, abs(vO.x - uFace.x))) * smoothstep(uNeckY - 0.22, uNeckY - 0.16, vO.y) * (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.03, vO.y)); float cavS = vCav * (1.0 - chest) * (1.0 - pelvMid) * (1.0 - shSeam); /*sh-seam-calm*/           // chest & pelvic midline stay smooth stylized light
       float hol = smoothstep(0.0, 0.55, cavS) * (1.0 - 0.6*smoothstep(uNeckY - 0.24, uNeckY - 0.04, vO.y)), ridge = smoothstep(0.1, 0.8, -cavS);
       col *= mix(1.0, 1.0 - 0.85*hol, body);
       col *= 1.0 - 0.92*navC;   // pass 12: a touch deeper
@@ -133,15 +133,19 @@ VARYING float vWr;
       // sleek frosted glass interior contrast + crisp silhouette without bra/shorts cutoffs.
       if (uHair < 0.5) {
         float ax = abs(vO.x - uFace.x);
-        // Upper arms (old mask) + forearms/hands (bind pose: everything beyond the thighs)
-        float armMask = max(smoothstep(0.145, 0.20, ax) * smoothstep(uHipY + 0.05, uHipY + 0.14, vO.y), smoothstep(0.19, 0.24, ax));
+        // Wide 22 cm shoulder-to-forearm taper: zero deltoid/bicep brightness cliff when arms
+        // foreshorten toward camera (Talking/Waving), while keeping forearms & hands evenly lit!
+        float limbSpan = smoothstep(uHipY + 0.02, uHipY + 0.14, vO.y);
+        float armMask = max(smoothstep(0.11, 0.32, ax) * limbSpan, smoothstep(0.24, 0.38, ax));
+        float forearmLift = max(smoothstep(0.17, 0.40, ax) * limbSpan, smoothstep(0.26, 0.42, ax));
         float neckKeep = 1.0 - smoothstep(uNeckY - 0.12, uNeckY - 0.03, vO.y);   // face/neck stay bright
         float torsoGrad = smoothstep(0.06, 0.30, vO.y) * (1.0 - smoothstep(uNeckY - 0.02, uNeckY + 0.04, vO.y));
         float flowSheen = 0.5 + 0.5 * sin(vO.y * 7.5 - uTime * 0.45 + vO.x * 3.0);
-        float obsidianTone = 1.0 - 0.36 * (1.0 - 0.85 * armMask) * neckKeep * smoothstep(0.16, 1.48, vO.y) * (0.28 + 0.72 * ndv);
+        float obsidianTone = 1.0 - 0.34 * (1.0 - 0.85 * armMask) * neckKeep * smoothstep(0.16, 1.48, vO.y) * (0.28 + 0.72 * ndv);
         col *= obsidianTone;
         // Under-bust arcs & rib dashes: suppress ridge/crease AND grazing rim/edge/th (color x alpha!)
-        float bustBand = smoothstep(uNeckY - 0.46, uNeckY - 0.36, vO.y) * (1.0 - smoothstep(uNeckY - 0.22, uNeckY - 0.16, vO.y)) * (1.0 - armMask);
+        float bustCut = smoothstep(0.145, 0.21, ax);
+        float bustBand = smoothstep(uNeckY - 0.46, uNeckY - 0.36, vO.y) * (1.0 - smoothstep(uNeckY - 0.22, uNeckY - 0.16, vO.y)) * (1.0 - bustCut);
         float downBust = smoothstep(-0.08, 0.38, -Nn.y) * bustBand * body;
         col *= 1.0 - 0.94 * downBust;
         col = max(col - mix(uB, vec3(0.92, 0.86, 1.0), 0.35) * ridge * (0.35 + 0.4 * rim) * body * 0.6 * bustBand, vec3(0.0));
@@ -151,11 +155,11 @@ VARYING float vWr;
         th *= 1.0 - 0.82 * bustBand;
         // Hot silhouette rim bloomed into bead-like dots along limbs: keep a thin, cooler rim
         float e5 = pow(1.0 - ndv, 5.0) * seam * body;
-        col = max(col - (mix(uB, vec3(1.0, 0.95, 1.0), 0.4) * 0.75 + uB * 0.45) * e5 * (1.0 - 0.5 * armMask), vec3(0.0));
+        col = max(col - (mix(uB, vec3(1.0, 0.95, 1.0), 0.4) * 0.75 + uB * 0.45) * e5 * (1.0 - 0.45 * forearmLift), vec3(0.0));
         // Thread texture read as white scribbles on arms/legs: keep only an ultra-faint silk shimmer
         th *= mix(1.0, 0.12, 1.0 - smoothstep(uNeckY - 0.05, uNeckY, vO.y));
-        // Forearms/hands sat murky next to the upper arm: give the arm & palm a soft even inner glow
-        glow += armMask * body * 0.24;
+        // Forearms/hands sat murky next to the upper arm: smooth ramp into forearm & palm glow
+        glow += forearmLift * body * 0.21;
         float handK = smoothstep(0.0, 0.5, vHand) * body;
         glow += handK * 0.20;
         col += mix(uA, uB, 0.52) * handK * 0.13;
@@ -170,7 +174,7 @@ VARYING float vWr;
         float shinLift = smoothstep(0.06, 0.16, vO.y) * (1.0 - smoothstep(0.34, 0.52, vO.y)) * body;
         glow += shinLift * 0.055;
         col += mix(uA, uB, 0.48) * shinLift * 0.040;
-        col += mix(uA, uB, 0.5) * armMask * body * (0.10 + 0.18 * pow(1.0 - ndv, 1.6));
+        col += mix(uA, uB, 0.5) * forearmLift * body * (0.085 + 0.15 * pow(1.0 - ndv, 1.6));
         col += mix(uA, uB, 0.45) * torsoGrad * body * (0.04 + 0.03 * flowSheen + 0.16 * pow(1.0 - ndv, 2.1));
       }
       if (uDbg > 0.5) { float d = uDbg < 1.5 ? calm : uDbg < 2.5 ? chest : uDbg < 3.5 ? shade : uDbg < 4.5 ? hol : uDbg < 5.5 ? ridge : uDbg < 6.5 ? crease*(1.0-small) : uDbg < 7.5 ? th*0.3 : rim;

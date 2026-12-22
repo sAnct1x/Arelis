@@ -10,13 +10,24 @@ from __future__ import annotations
 import heapq
 import json
 import math
-import re
+import sys
 from pathlib import Path
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+_TOOLS_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+
+import blender_oracle_skin as _skin  # noqa: E402
+
+_parse_skin_l10 = _skin.parse_skin_l10
+_sanitize_garment_weights = _skin.sanitize_garment_weights
+_smooth_welded_garment_weights = _skin.smooth_welded_garment_weights
+_transfer_skin_barycentric = _skin.transfer_skin_barycentric
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCENE_DIR = REPO_ROOT / "arelis" / "assets" / "qq3d" / "aether_scene"
@@ -666,124 +677,11 @@ def _compute_welded_geodesic_edge(
     return gown_edge, strap_edge.reshape(-1)
 
 
-def _transfer_skin_barycentric(
-    query_pts_q3d: np.ndarray,
-    src_pos: np.ndarray,
-    src_idx: np.ndarray,
-    src_si: np.ndarray,
-    src_sw: np.ndarray,
-    bvh: BVHTree,
-) -> tuple[np.ndarray, np.ndarray]:
-    n = len(query_pts_q3d)
-    out_si = np.zeros((n, 4), dtype=np.float32)
-    out_sw = np.zeros((n, 4), dtype=np.float32)
-    for i, p in enumerate(query_pts_q3d):
-        qp = Vector((float(p[0]), float(p[1]), float(p[2])))
-        loc, _nrm, tri_idx, _dist = bvh.find_nearest(qp)
-        if tri_idx is None:
-            tri_idx = 0
-        ia, ib, ic = src_idx[tri_idx]
-        va, vb, vc = src_pos[ia], src_pos[ib], src_pos[ic]
-        v0, v1 = vb - va, vc - va
-        v2 = np.array([loc.x, loc.y, loc.z], np.float32) - va
-        d00, d01, d11 = float(np.dot(v0, v0)), float(np.dot(v0, v1)), float(np.dot(v1, v1))
-        d20, d21 = float(np.dot(v2, v0)), float(np.dot(v2, v1))
-        denom = d00 * d11 - d01 * d01
-        if abs(denom) < 1e-12:
-            w_b, w_c = 0.0, 0.0
-        else:
-            w_b = (d11 * d20 - d01 * d21) / denom
-            w_c = (d00 * d21 - d01 * d20) / denom
-        w_a = 1.0 - w_b - w_c
-        bary = np.clip(np.array([w_a, w_b, w_c], dtype=np.float64), 0.0, 1.0)
-        bary = bary / max(bary.sum(), 1e-8)
-
-        acc: dict[int, float] = {}
-        for vid, bw in zip((ia, ib, ic), bary, strict=True):
-            if bw <= 1e-6:
-                continue
-            for slot in range(4):
-                w_val = float(src_sw[vid, slot]) * float(bw)
-                if w_val > 1e-6:
-                    j_id = round(src_si[vid, slot])
-                    acc[j_id] = acc.get(j_id, 0.0) + w_val
-        top4 = sorted(acc.items(), key=lambda kv: -kv[1])[:4]
-        if not top4:
-            out_si[i, 0], out_sw[i, 0] = 2.0, 1.0
-        else:
-            w_tot = sum(w for _, w in top4)
-            for slot, (jid, w) in enumerate(top4):
-                out_si[i, slot] = float(jid)
-                out_sw[i, slot] = float(w / max(w_tot, 1e-8))
-    return out_si, out_sw
-
-
-def _smooth_grid_weights(
-    si: np.ndarray,
-    sw: np.ndarray,
-    n_rows: int,
-    n_cols: int,
-    passes: int = 1,
-    row_start: int = 0,
-    row_end: int | None = None,
-    wrap_cols: bool = True,
-) -> tuple[np.ndarray, np.ndarray]:
-    si_g = si.reshape(n_rows, n_cols, 4).copy()
-    sw_g = sw.reshape(n_rows, n_cols, 4).copy()
-    r_hi = n_rows if row_end is None else min(n_rows, row_end)
-    for _ in range(passes):
-        new_si = si_g.copy()
-        new_sw = sw_g.copy()
-        for r in range(max(0, row_start), r_hi):
-            r_nb = [max(0, r - 1), r, min(n_rows - 1, r + 1)]
-            for c in range(n_cols):
-                acc: dict[int, float] = {}
-                for rr, rw in ((r, 0.56), (r_nb[0], 0.11), (r_nb[2], 0.11)):
-                    for slot in range(4):
-                        w = float(sw_g[rr, c, slot]) * rw
-                        if w > 1e-6:
-                            j = round(si_g[rr, c, slot])
-                            acc[j] = acc.get(j, 0.0) + w
-                c_nbs = (
-                    ((c - 1) % n_cols, (c + 1) % n_cols)
-                    if wrap_cols
-                    else (max(0, c - 1), min(n_cols - 1, c + 1))
-                )
-                for cc in c_nbs:
-                    for slot in range(4):
-                        w = float(sw_g[r, cc, slot]) * 0.11
-                        if w > 1e-6:
-                            j = round(si_g[r, cc, slot])
-                            acc[j] = acc.get(j, 0.0) + w
-                top4 = sorted(acc.items(), key=lambda kv: -kv[1])[:4]
-                wt = max(sum(v for _, v in top4), 1e-8)
-                for slot, (j, v) in enumerate(top4):
-                    new_si[r, c, slot] = float(j)
-                    new_sw[r, c, slot] = float(v / wt)
-        si_g, sw_g = new_si, new_sw
-    return si_g.reshape(-1, 4), sw_g.reshape(-1, 4)
-
-
-def _parse_skin_l10(qml_path: Path = LOOK_QML) -> tuple[list[str], np.ndarray]:
-    text = qml_path.read_text(encoding="utf-8")
-    pat = r"Skin \{ id: skinL10; joints: \[(.*?)\]\s*inverseBindPoses: \[(.*?)\]\s*\}"
-    m = re.search(pat, text, re.S)
-    if not m:
-        raise ValueError("skinL10 not found in Ellah_aether.qml")
-    joint_ids = [j.strip() for j in m.group(1).split(",")]
-    id_to_obj = dict(re.findall(r'id:\s*(\w+)\s+objectName:\s*"([^"]+)"', text))
-    joint_names = [id_to_obj[jid] for jid in joint_ids]
-    raw_mats = [
-        [float(v) for v in s.split(",")] for s in re.findall(r"Qt\.matrix4x4\((.*?)\)", m.group(2))
-    ]
-    return joint_names, np.array(raw_mats, dtype=np.float32).reshape(len(joint_names), 4, 4)
-
-
 def build_unified_dress() -> dict[str, int]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    g1_pos, g1_idx, _g1_si, _g1_sw, _g1_bvh = _load_body_part("g1")
+    g1_pos, g1_idx, g1_si, g1_sw, _g1_bvh = _load_body_part("g1")
     g2_pos, g2_idx, g2_si, g2_sw, g2_bvh_full = _load_body_part("g2")
-    g3_pos, g3_idx, g3_si, g3_sw, _g3_bvh = _load_body_part("g3")
+    g3_pos, g3_idx, _g3_si, _g3_sw, _g3_bvh = _load_body_part("g3")
     g4_pos, g4_idx, g4_si, g4_sw, g4_bvh = _load_body_part("g4")
     _create_blender_body_collider(g1_pos, g1_idx, g2_pos, g2_idx, g3_pos, g3_idx, g4_pos, g4_idx)
 
@@ -791,9 +689,10 @@ def build_unified_dress() -> dict[str, int]:
     g1_sh_idx = g1_idx[(c1_sh[:, 1] > 1.46) & (c1_sh[:, 1] < 1.555)]
     c3_all = g3_pos[g3_idx].mean(axis=1)
     g3_sh_idx = g3_idx[(c3_all[:, 0] > 0.03) & (c3_all[:, 0] < 0.165) & (c3_all[:, 1] > 1.38)]
-    sh_pos = np.concatenate([g2_pos, g3_pos], axis=0)
-    sh_idx = np.concatenate([g2_idx, g3_sh_idx + np.uint32(len(g2_pos))], axis=0)
-    sh_si, sh_sw = np.concatenate([g2_si, g3_si], axis=0), np.concatenate([g2_sw, g3_sw], axis=0)
+    # Transfer shoulder-bridge weights strictly from torso/neck (g2 + g1_sh), NEVER g3 arm mesh!
+    sh_pos = np.concatenate([g2_pos, g1_pos], axis=0)
+    sh_idx = np.concatenate([g2_idx, g1_sh_idx + np.uint32(len(g2_pos))], axis=0)
+    sh_si, sh_sw = np.concatenate([g2_si, g1_si], axis=0), np.concatenate([g2_sw, g1_sw], axis=0)
     comb_sh_bvh = _make_bvh(sh_pos, sh_idx)
 
     c2_all = g2_pos[g2_idx].mean(axis=1)
@@ -834,11 +733,11 @@ def build_unified_dress() -> dict[str, int]:
     dp_t[SLIT_START_ROW:, -1] = grid[SLIT_START_ROW:, -1] - grid[SLIT_START_ROW:, -2]
 
     nrm_grid = np.cross(dp_r, dp_t)
-    rad_g = grid.copy()
+    rad_g = grid[:BODICE_ROWS].copy()
     rad_g[:, :, 1] = 0.0
     rad_g[:, :, 2] -= hip_cz
-    flip = np.sum(nrm_grid * rad_g, axis=2) < 0.0
-    nrm_grid[flip] = -nrm_grid[flip]
+    if float(np.sum(nrm_grid[:BODICE_ROWS] * rad_g)) < 0.0:
+        nrm_grid = -nrm_grid
     nrm_grid /= np.maximum(np.linalg.norm(nrm_grid, axis=2, keepdims=True), 1e-6)
 
     da = np.empty_like(strap)
@@ -851,8 +750,8 @@ def build_unified_dress() -> dict[str, int]:
     dw[:, 1:-1] = 0.5 * (strap[:, 2:] - strap[:, :-2])
     snrm = np.cross(dw, da)
     up_ref = np.array([0.30, 1.0, 0.0], dtype=np.float32)
-    sflip = np.sum(snrm * up_ref[None, None, :], axis=2) < 0.0
-    snrm[sflip] = -snrm[sflip]
+    if float(np.dot(snrm[STRAP_ARCH // 2].mean(axis=0), up_ref)) < 0.0:
+        snrm = -snrm
     snrm /= np.maximum(np.linalg.norm(snrm, axis=2, keepdims=True), 1e-6)
 
     # C1 normal weld across the shared Row 0 shoulder-bridge vertices
@@ -929,6 +828,7 @@ def build_unified_dress() -> dict[str, int]:
     s_uv = np.column_stack([np.tile(s_u, STRAP_ARCH), strap_edge])
     s_veil = np.column_stack([np.zeros(STRAP_ARCH * STRAP_WIDTH, np.float32), s_curv.reshape(-1)])
 
+    joint_names, inv_bind = _parse_skin_l10(LOOK_QML)
     bodice_pts = grid[:BODICE_ROWS].reshape(-1, 3)
     b_si_up, b_sw_up = _transfer_skin_barycentric(
         bodice_pts, g2_pos, g2_idx, g2_si, g2_sw, g2_bvh_full
@@ -939,31 +839,36 @@ def build_unified_dress() -> dict[str, int]:
     use_lo = bodice_pts[:, 1] < 1.035
     b_si = np.where(use_lo[:, None], b_si_lo, b_si_up)
     b_sw = np.where(use_lo[:, None], b_sw_lo, b_sw_up)
-    b_si, b_sw = _smooth_grid_weights(b_si, b_sw, BODICE_ROWS, n_t, 2, 10, BODICE_ROWS)
+    b_si, b_sw = _sanitize_garment_weights(bodice_pts, b_si, b_sw, joint_names)
+
+    strap_pts = strap.reshape(-1, 3)
     s_si, s_sw = _transfer_skin_barycentric(
-        strap.reshape(-1, 3), sh_pos, sh_idx, sh_si, sh_sw, comb_sh_bvh
+        strap_pts, sh_pos, sh_idx, sh_si, sh_sw, comb_sh_bvh
     )
-    s_si, s_sw = _smooth_grid_weights(
-        s_si, s_sw, STRAP_ARCH, STRAP_WIDTH, 1, 2, STRAP_ARCH - 2, False
+    s_si, s_sw = _sanitize_garment_weights(strap_pts, s_si, s_sw, joint_names)
+    b_si, b_sw, s_si, s_sw = _smooth_welded_garment_weights(
+        b_si,
+        b_sw,
+        s_si,
+        s_sw,
+        BODICE_ROWS,
+        n_t,
+        STRAP_ARCH,
+        STRAP_WIDTH,
+        front_cols,
+        back_cols,
+        passes=5,
     )
-    # Lock root weights bit-identical to Row 0
-    s_si_g = s_si.reshape(STRAP_ARCH, STRAP_WIDTH, 4)
-    s_sw_g = s_sw.reshape(STRAP_ARCH, STRAP_WIDTH, 4)
-    b_si_g = b_si.reshape(BODICE_ROWS, n_t, 4)
-    b_sw_g = b_sw.reshape(BODICE_ROWS, n_t, 4)
-    s_si_g[0], s_sw_g[0] = b_si_g[0, front_cols], b_sw_g[0, front_cols]
-    s_si_g[-1], s_sw_g[-1] = b_si_g[0, back_cols], b_sw_g[0, back_cols]
 
     all_pos = np.concatenate([grid.reshape(-1, 3), strap.reshape(-1, 3)], axis=0)
     all_nrm = np.concatenate([nrm_grid.reshape(-1, 3), snrm.reshape(-1, 3)], axis=0)
     all_uv = np.concatenate([uv, s_uv], axis=0)
     all_veil = np.concatenate([veil, s_veil], axis=0)
     all_tris = np.asarray(gown_tris_list + s_tris_list, dtype=np.uint32)
-    all_si = np.concatenate([b_si, s_si_g.reshape(-1, 4)], axis=0)
-    all_sw = np.concatenate([b_sw, s_sw_g.reshape(-1, 4)], axis=0)
+    all_si = np.concatenate([b_si, s_si], axis=0)
+    all_sw = np.concatenate([b_sw, s_sw], axis=0)
 
     active_bones = sorted(int(j) for j in np.unique(all_si[all_sw > 1e-6].astype(int)))
-    joint_names, inv_bind = _parse_skin_l10()
 
     for name, arr, dt in (
         ("g26_position.bin", all_pos, np.float32),
