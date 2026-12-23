@@ -90,7 +90,6 @@ from arelis.ui.theme import (
     theme_from_config,
 )
 from arelis.ui.window_docks import bind_docks
-from arelis.ui.world_host import attach_world, bind_world
 from arelis.workspace import WorkspaceRoots
 
 log = logging.getLogger(__name__)
@@ -439,8 +438,6 @@ class WindowBuild:
         self.calendar_window.hide()
         self._calendar_placed = False
         pump()
-        self.world_window = attach_world(self)
-        self._world_placed = False
 
     def _build_timers_and_state(self) -> None:
         self.sms_watcher: InboundSmsWatcher | None = None
@@ -544,7 +541,6 @@ class WindowBuild:
         assert hasattr(self, "history_dock"), (
             "Docks must be built before signals (view actions need docks)"
         )
-        assert hasattr(self, "world_window"), "Secondary windows must be built before signals"
         self._build_view_actions()
         self._voice_hotkey_at = 0.0
         app = QApplication.instance()
@@ -578,15 +574,9 @@ class WindowBuild:
         pump()
         bind_docks(self)
         pump()
-        bind_world(self)
-        pump()
         self.filament.bind()
         pump()
         apply_startup_hosts(self)
-        pump()
-        from arelis.ui.sentinel_host import attach_sentinel_mote
-
-        attach_sentinel_mote(self)
         pump()
 
         self._sync_filament_face()

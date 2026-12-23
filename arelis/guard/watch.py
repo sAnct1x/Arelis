@@ -284,38 +284,14 @@ class Watch:
                 return True
             return now >= self._mute_until
 
-    _EARTH_TILE_HOSTS = frozenset(
-        {
-            "server.arcgisonline.com",
-            "tilecache.rainviewer.com",
-            "data.osmbuildings.org",
-        }
-    )
     _HORIZONS_HOSTS = frozenset({"ssd.jpl.nasa.gov"})
 
-    def _earth_v2_active(self) -> bool:
-        try:
-            from arelis.ui.reality_earth_bridge import get_active_earth_v2
-
-            return get_active_earth_v2() is not None
-        except Exception:  # fail-soft when UI bridge is unavailable
-            return False
-
     def _egress_burst_now(self) -> int:
-        """Earth Zone V2 streams map tiles + live feeds; allow higher burst while active."""
-        if self._earth_v2_active():
-            return max(int(self.egress_burst), 720)
         return int(self.egress_burst)
 
     def _per_host_burst_now(self, host: str) -> int:
-        """A single 7x5 map tile patch is 35 requests to the tile CDN; don't mute on zoom/pan.
-
-        Solar load fetches 34 ephemeris vectors sequentially from JPL Horizons, which
-        exceeds the default per-host burst of 24 without being a runaway loop.
-        """
+        """Horizons catalog batches can briefly exceed the default per-host burst of 24."""
         lower = host.lower()
-        if lower in self._EARTH_TILE_HOSTS and self._earth_v2_active():
-            return max(int(self.per_host_burst), 600)
         if lower in self._HORIZONS_HOSTS and self.per_host_burst >= 24:
             return max(int(self.per_host_burst), 48)
         return int(self.per_host_burst)

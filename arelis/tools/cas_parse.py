@@ -52,9 +52,9 @@ _SUPER_POWER = {
 # OCR often drops the superscript: (a-b)2 from (a-b)².
 _PAREN_DIGIT_POWER = re.compile(r"\)([2-9])(?!\d)")
 
-_ODE_PRIME3 = re.compile(r"\b([A-Za-z]\w*)'''")
-_ODE_PRIME2 = re.compile(r"\b([A-Za-z]\w*)''")
-_ODE_PRIME1 = re.compile(r"\b([A-Za-z]\w*)'(?![A-Za-z'])")
+_ODE_PRIME3 = re.compile(r"\b([A-Za-z]\w*)'''(?:\(\s*([A-Za-z]\w*)\s*\))?")
+_ODE_PRIME2 = re.compile(r"\b([A-Za-z]\w*)''(?:\(\s*([A-Za-z]\w*)\s*\))?")
+_ODE_PRIME1 = re.compile(r"\b([A-Za-z]\w*)'(?![A-Za-z'])(?:\(\s*([A-Za-z]\w*)\s*\))?")
 
 
 def _normalize_cas_expr(raw: str) -> str:
@@ -205,18 +205,20 @@ def _as_ode_primes(text: str) -> str:
 
     def _sub(pattern: re.Pattern[str], n: int, src: str) -> str:
         def repl(match: re.Match[str]) -> str:
-            names.add(match.group(1))
+            fn = match.group(1)
+            var = match.group(2) or "x"
+            names.add((fn, var))
             if n == 1:
-                return f"Derivative({match.group(1)}(x), x)"
-            return f"Derivative({match.group(1)}(x), x, {n})"
+                return f"Derivative({fn}({var}), {var})"
+            return f"Derivative({fn}({var}), {var}, {n})"
 
         return pattern.sub(repl, src)
 
     out = _sub(_ODE_PRIME3, 3, text)
     out = _sub(_ODE_PRIME2, 2, out)
     out = _sub(_ODE_PRIME1, 1, out)
-    for name in names:
-        out = re.sub(rf"\b{re.escape(name)}\b(?!\s*\()", f"{name}(x)", out)
+    for fn, var in names:
+        out = re.sub(rf"\b{re.escape(fn)}\b(?!\s*\()", f"{fn}({var})", out)
     return out
 
 

@@ -49,22 +49,28 @@ _THEME_ASK = re.compile(
 
 # --- matchers (moved verbatim from preflight / claims) ---
 
+_SCI_TEMP = (
+    r"(?<!room )(?<!room-)(?<!color )(?<!color-)(?<!body )(?<!body-)"
+    r"(?<!critical )(?<!critical-)(?<!curie )(?<!curie-)"
+    r"(?<!melting )(?<!melting-)(?<!boiling )(?<!boiling-)"
+    r"(?<!ambient )(?<!ambient-)temperature"
+)
 _WEATHER_PRE = re.compile(
-    r"(?i)\b("
-    r"weather|forecast|temperature|how\s+hot|how\s+cold|"
-    r"is\s+it\s+(going\s+to\s+)?(rain|snow)|umbrella|"
-    r"degrees?\s+(outside|today)|humid"
-    r")\b"
+    rf"(?i)\b("
+    rf"weather|forecast|{_SCI_TEMP}|how\s+hot|how\s+cold|"
+    rf"is\s+it\s+(going\s+to\s+)?(rain|snow)|umbrella|"
+    rf"degrees?\s+(outside|today)|humid"
+    rf")\b"
 )
 _WEATHER_EXACT = (
     re.compile(
-        r"(?:what(?:'s|\s+is)|how(?:'s|\s+is)|check|tell\s+me).{0,24}"
-        r"(?:weather|temperature|forecast)\b",
+        rf"(?:what(?:'s|\s+is)|how(?:'s|\s+is)|check|tell\s+me).{{0,24}}"
+        rf"(?:weather|{_SCI_TEMP}|forecast)\b",
         re.I | re.S,
     ),
     re.compile(
-        r"\b(?:weather|forecast|temperature)\b.{0,40}"
-        r"(?:today|tonight|tomorrow|outside|now|near\s+me|\bin\s+\w+)",
+        rf"\b(?:weather|forecast|{_SCI_TEMP})\b.{{0,40}}"
+        rf"(?:today|tonight|tomorrow|outside|now|near\s+me|\bin\s+\w+)",
         re.I | re.S,
     ),
     re.compile(

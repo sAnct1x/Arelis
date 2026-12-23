@@ -16,7 +16,6 @@ from arelis.core.orchestrator import Orchestrator
 from arelis.guard.watch import _is_house_host, attach_watch, get_watch, reset_watch
 from arelis.tools.base import ToolRegistry
 from arelis.tools.catalog import CatalogTool
-from arelis.tools.solar_tool import SolarTool
 from tests.hardening_helpers import _collect, _config, _ScriptedRouter
 
 PAUSED = (
@@ -78,26 +77,6 @@ async def test_catalog_lookup_returns_a_pause_when_the_guard_mutes(
     result = await CatalogTool().run(
         action="horizons", target="Mars", date="2026-10-01"
     )
-    assert result.ok is False
-    _assert_plain(result.output)
-    assert muted_outbound["n"] == 1
-
-
-@pytest.mark.asyncio
-async def test_solar_load_returns_a_pause_when_the_guard_mutes(
-    muted_outbound: dict[str, int], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from arelis.physics.runtime import set_system
-
-    monkeypatch.setattr("arelis.tools.solar_tool.world_stage_allowed", lambda: True)
-    monkeypatch.setattr("arelis.tools.solar_tool.rebound_available", lambda: True)
-    set_system(None)
-    try:
-        result = await SolarTool().run(
-            action="load", date="2026-10-01", tracers=0, refresh=True
-        )
-    finally:
-        set_system(None)
     assert result.ok is False
     _assert_plain(result.output)
     assert muted_outbound["n"] == 1

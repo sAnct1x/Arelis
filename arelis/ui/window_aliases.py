@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from arelis.spatial.verbs import PhysicsAct
 from arelis.ui.history_host import (
     toast_finish_or_stop,
 )
 from arelis.ui.notify_host import sync_notify_surface
 from arelis.ui.sms_host import operator_send_sms
+from arelis.ui.tile_host import apply_tile, try_tile_speech
 from arelis.ui.window_docks import (
     docked_in,
     history_camera_tabbed,
@@ -29,18 +29,6 @@ from arelis.ui.window_docks import (
     toggle_contacts,
     toggle_history,
     toggle_notifications,
-)
-from arelis.ui.world_host import (
-    apply_physics_act,
-    apply_physics_verb,
-    apply_tile,
-    hide_and_reset_world,
-    on_world_window_closed,
-    open_world,
-    toggle_world,
-    touch_solar,
-    try_physics_verb,
-    try_tile_speech,
 )
 
 
@@ -64,48 +52,15 @@ class WindowAliases:
         return toggle_calendar(self, checked)
 
     def _open_sentinels(self) -> None:
-        from arelis.ui.sentinel_host import attach_sentinel_mote, open_sentinel_window
+        from arelis.ui.sentinel_host import open_sentinel_window
 
-        attach_sentinel_mote(self)
         open_sentinel_window(self)
-
-    def _open_world(self) -> None:
-        return open_world(self)
-
-    def _toggle_world(self, checked: bool, page: str = "", *, force: bool = False) -> None:
-        return toggle_world(self, checked, page=page, force=force)
-
-    def _hide_world(self) -> None:
-        return hide_and_reset_world(self)
-
-    def _try_physics_verb(self, text: str) -> bool:
-        return try_physics_verb(self, text)
 
     def _try_tile_speech(self, text: str) -> bool:
         return try_tile_speech(self, text)
 
-    def _apply_physics_verb(
-        self,
-        verb: str,
-        *,
-        name: str = "",
-        flag: str = "",
-        on: bool | None = None,
-        page: str = "",
-    ) -> None:
-        return apply_physics_verb(self, verb, name=name, flag=flag, on=on, page=page)
-
-    def _apply_physics_act(self, act: PhysicsAct) -> str | None:
-        return apply_physics_act(self, act)
-
-    def _touch_solar(self) -> None:
-        return touch_solar(self)
-
     def _apply_tile(self, name: str, *, show: bool, page: str = "") -> None:
         return apply_tile(self, name, show=show, page=page)
-
-    def _on_world_window_closed(self) -> None:
-        return on_world_window_closed(self)
 
     def _on_dock_visibility(self, visible: bool) -> None:
         return on_dock_visibility(self, visible)

@@ -393,6 +393,58 @@ def closing_call_ok(name: str, args: object, text: str, trace: object) -> bool:
     return action == "read"
 
 
+def _mutation_step_still_owed(text: str, trace: object) -> bool:
+    """True when a multi-step prompt still owes a file-edit, doc-save, note, or memory step."""
+    raw = (text or "").strip()
+    if not raw:
+        return False
+    used_tools: set[str] = set()
+    used_ws_write = False
+    for row in trace or ():
+        name = ""
+        action = ""
+        if isinstance(row, dict):
+            name = str(row.get("tool") or row.get("name") or "")
+            args = row.get("args") or {}
+            if isinstance(args, dict):
+                action = str(args.get("action") or "").strip().lower()
+        elif isinstance(row, (tuple, list)) and row:
+            name = str(row[0] or "")
+        if name:
+            used_tools.add(name)
+        if name == "workspace" and action in {
+            "write",
+            "edit",
+            "patch",
+            "replace",
+            "append",
+            "create",
+        }:
+            used_ws_write = True
+    if (
+        re.search(r"(?i)\b(?:edit|patch|modify|update|replace)\s+\S+\.\w+\b", raw)
+        and "workspace" in used_tools
+        and not used_ws_write
+    ):
+        return True
+    if (
+        re.search(
+            r"(?i)\b(?:save|write|create|export)\b.{0,48}\b(?:markdown|pdf|docx|text\s+doc(?:ument)?|document|brief|summary\s+titled|report)\b",
+            raw,
+        )
+        and "document" not in used_tools
+    ):
+        return True
+    if re.search(r"(?i)\b(?:add|save|create)\s+(?:a\s+)?note\b", raw) and "notes" not in used_tools:
+        return True
+    if (
+        re.search(r"(?i)\b(?:remember|store\s+in\s+memory|save\s+to\s+memory)\b", raw)
+        and "memory" not in used_tools
+    ):
+        return True
+    return False
+
+
 def close_tools_after_progress(
     *,
     missing_kinds: set[str],
@@ -409,6 +461,8 @@ def close_tools_after_progress(
     if missing_kinds or owed:
         return False
     if read_back_still_owed(text, trace):
+        return False
+    if _mutation_step_still_owed(text, trace):
         return False
     return True
 

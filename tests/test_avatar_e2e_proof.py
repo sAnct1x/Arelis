@@ -9,7 +9,7 @@ from PySide6.QtGui import QAction, QMouseEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
 from arelis.core.events import Event, EventType
-from arelis.ui import avatar_actions, event_host, world_host
+from arelis.ui import avatar_actions, event_host, tile_host
 from arelis.ui.filament_desk_presence import build_filament_menu, on_filament_float
 from arelis.ui.persona_face import qq3d_avatar, qq3d_model
 from arelis.ui.sentinel_host import SentinelMote
@@ -77,7 +77,7 @@ class _FakeWindow(QWidget):
         self._filament_chat_open = False
         self._filament_home = None
         self._filament_span = 1
-        self._try_tile_speech = lambda t: world_host.try_tile_speech(self, t)
+        self._try_tile_speech = lambda t: tile_host.try_tile_speech(self, t)
         for act_name in (
             "act_history",
             "act_notifications",
@@ -224,7 +224,7 @@ def test_tile_verb_and_orb_clicks_walk_then_open(monkeypatch, qt_app) -> None:
 
     # 1. Tile verb "open calendar" via event_host -> grows tendril & reaches, then opens on action_reached
     applied: list[str] = []
-    monkeypatch.setattr(world_host, "apply_tile", lambda _w, n, **_k: applied.append(f"tile:{n}"))
+    monkeypatch.setattr(tile_host, "apply_tile", lambda _w, n, **_k: applied.append(f"tile:{n}"))
     event_host.dispatch_event(win, Event(EventType.TILE_VERB, {"text": "open calendar"}))
     assert panel.calls[-1][0] == "walk" and panel.calls[-1][3] == "days"
     assert tendril_calls[-1][1] is True
@@ -271,7 +271,8 @@ def test_sentinel_mote_and_filament_menu_actions(monkeypatch, qt_app) -> None:
     )
     mote.mouseReleaseEvent(ev)
     assert opened == ["sentinels"]
-    assert tendril_calls[-1][1] is True
+    # Calm partner reaction on direct click: clears tendrils instead of flaring them.
+    assert tendril_calls[-1][1] is False
 
     # Right-click menu has dance + gestures submenus wired directly to panel
     win = _FakeWindow(panel)

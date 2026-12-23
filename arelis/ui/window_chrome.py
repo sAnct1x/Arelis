@@ -61,7 +61,6 @@ from arelis.ui.window_resize import (
     release_native_children,
     try_system_resize,
 )
-from arelis.ui.world_host import world_available
 
 log = logging.getLogger(__name__)
 
@@ -159,9 +158,6 @@ class WindowChrome:
     def _tick_atmosphere(self) -> None:
         if self.isMinimized() or not self.isVisible():
             return
-        world = getattr(self, "world_window", None)
-        if world is not None and world.isVisible():
-            return
         self._atmosphere_phase = (self._atmosphere_phase + 0.012) % 6.283185307179586
         # Slow grain drift. Rim on plates is a static hairline, not a pulse circus.
         advance_rim_pulse(0.1)
@@ -239,14 +235,6 @@ class WindowChrome:
         self.act_sentinels = QAction("Sentinels", self)
         self.act_sentinels.triggered.connect(self._open_sentinels)
         self.addAction(self.act_sentinels)
-
-        self.act_world = QAction("Reality", self)
-        self.act_world.setCheckable(True)
-        self.act_world.setChecked(False)
-        self.act_world.setShortcut(QKeySequence("Ctrl+8"))
-        self.act_world.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.act_world.triggered.connect(self._toggle_world)
-        self.addAction(self.act_world)
 
         self.act_reset = QAction("reset layout", self)
         self.act_reset.triggered.connect(self._reset_layout)
@@ -774,8 +762,6 @@ class WindowChrome:
         menu.addAction(self.act_contacts)
         menu.addAction(self.act_calendar)
         menu.addAction(self.act_sentinels)
-        if world_available():
-            menu.addAction(self.act_world)
         menu.addSeparator()
         menu.addAction(self.act_always_on_top)
         menu.addAction(self.act_fullscreen)
@@ -836,8 +822,6 @@ class WindowChrome:
             self.act_contacts.setChecked(self.contacts_inbox.isVisible())
         if hasattr(self, "act_calendar"):
             self.act_calendar.setChecked(not self.calendar_window.isHidden())
-        if hasattr(self, "act_world"):
-            self.act_world.setChecked(not self.world_window.isHidden())
         self._sync_theme_checks()
         self._sync_language_checks()
 
@@ -925,7 +909,6 @@ class WindowChrome:
         self.notify_inbox.hide()
         self.contacts_inbox.hide()
         self.calendar_window.hide()
-        self._hide_world()
         self._calendar_sync_timer.stop()
         self._calendar_sync_watchdog.stop()
         self.sms_chats.hide_all()

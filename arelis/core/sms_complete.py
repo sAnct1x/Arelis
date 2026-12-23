@@ -564,6 +564,16 @@ def parse_sms_utterance(text: str) -> SmsDraft | None:
     # "Give me three alt-text options" matches bare "text" with to="options".
     if _WRITING_ABOUT_TEXT.search(raw) and not _EXPLICIT_SMS_VERB.match(raw):
         return None
+    # "quote the text printed near the bottom" / "read plain text" is never an SMS.
+    if (
+        re.search(
+            r"(?i)\b(?:the|this|that|some|all|any|plain|printed|visible|extracted)\s+text\b",
+            raw,
+        )
+        and not _EXPLICIT_SMS_VERB.match(raw)
+        and not re.search(r"(?i)\b(?:send\s+(?:a\s+)?text|text\s+message|sms|txt)\b", raw)
+    ):
+        return None
 
     # Pronoun recipient: "send her another text and tell her that …"
     # A send verb after "don't" / "no need to" / "why did you" in the same

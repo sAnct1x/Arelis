@@ -22,11 +22,11 @@ def _modules(path: Path) -> set[str]:
 
 
 def test_single_area_runs_only_that_areas_tests() -> None:
-    tier = decide(["arelis/earth/land.py"])
+    tier = decide(["arelis/calendar/service.py"])
     assert tier.kind == "area"
-    assert tier.area == "earth"
+    assert tier.area == "calendar"
     assert tier.skip_pytest is False
-    assert "tests/test_reality_earth_v2.py" in tier.tests
+    assert "tests/test_issue129_calendar_booking.py" in tier.tests
     assert tier.tests
     assert "tests/test_browser_launch.py" not in tier.tests
 
@@ -53,7 +53,7 @@ def test_area_lists_include_the_importers_the_globs_missed() -> None:
     calendar = decide(["arelis/calendar/service.py"])
     memory = decide(["arelis/memory/store.py"])
     assert physics.area == "physics"
-    assert "tests/test_world_panel.py" in physics.tests
+    assert "tests/test_horizons_vectors.py" in physics.tests
     assert calendar.area == "calendar"
     assert "tests/test_issue129_calendar_booking.py" in calendar.tests
     assert memory.area == "memory"

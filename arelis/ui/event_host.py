@@ -317,19 +317,9 @@ def dispatch_event(window: Any, event: Event) -> None:
         if match_desk_guide(said):
             _publish_speak(window, desk_guide_text())
     elif t == EventType.PHYSICS_VERB:
-        # Closed verbs never publish USER_MESSAGE, so conversation would
-        # wait for a turn that does not exist. Drop the awaiting latch
-        # the same way an empty transcript does, then mutate the scene.
+        # Reality was removed; just drop the awaiting latch so voice does not hang.
         if window.voice_controller is not None:
             window.voice_controller.notify_utterance_dropped()
-        on_val = p.get("on")
-        window._apply_physics_verb(
-            str(p.get("verb") or ""),
-            name=str(p.get("name") or ""),
-            flag=str(p.get("flag") or ""),
-            on=on_val if isinstance(on_val, bool) else None,
-            page=str(p.get("page") or ""),
-        )
     elif t == EventType.CONVERSATION_END:
         # Spoken hangup. Same latch as Ctrl+Shift+M off: the two-arcs
         # button, speak_replies, and wake listen. No turn starts.
@@ -716,21 +706,14 @@ def dispatch_event(window: Any, event: Event) -> None:
             if job_id:
                 window.calendar.reload_jobs(select_id=job_id)
         if p.get("tool") == "tile" and p.get("ok"):
-            from arelis.ui.world_host import tool_may_show_solar
-
             page = str(data.get("page") or "")
             show = bool(data.get("open")) and not data.get("close")
-            # data["page"] is a copy of the call. It does not by itself
-            # switch the plate onto the solar page.
-            blocked = page == "solar" and show and not tool_may_show_solar(window, p)
-            if not blocked:
+            if page != "solar":
                 window._apply_tile(
                     str(data.get("name") or ""),
                     show=show,
                     page=page,
                 )
-        if p.get("tool") in {"tile", "solar", "earth"}:
-            window._solar_view_args = None
         if p.get("tool") in {"browser", "desktop"}:
             if intro:
                 window.chat.add_system(intro)

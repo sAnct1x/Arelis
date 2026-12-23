@@ -13,7 +13,6 @@ from arelis.core.agent_loop import AgentLoop
 from arelis.core.bus import EventBus
 from arelis.core.memory import SessionMemory
 from arelis.tools.base import ToolRegistry
-from arelis.tools.solar_tool import SolarTool
 from tests.hardening_helpers import _collect, _config, _deny, _ScriptedRouter
 
 
@@ -33,7 +32,6 @@ class _CapturingRouter(_ScriptedRouter):
 def _fact_loop(router: _CapturingRouter, *, native: bool = False) -> tuple[EventBus, AgentLoop]:
     bus = EventBus()
     tools = ToolRegistry()
-    tools.register(SolarTool())
     cfg = _config()
     cfg["agent"]["chat_fast_path"] = False
     if native:
@@ -178,20 +176,3 @@ def test_lookalike_names_and_negated_asks_get_no_block(text: str) -> None:
     raw_hit = fs._PLANET_SIZE_ASK.search(text) or fs._MARS_MOONS_ASK.search(text)
     assert raw_hit, f"control {text!r} no longer exercises a guard"
     assert fs.reference_facts_message(text) is None
-
-
-@pytest.mark.asyncio
-async def test_solar_body_exact_directions_and_mass_line() -> None:
-    from arelis.physics.runtime import set_system
-
-    set_system(None)
-    phobos = (await SolarTool().run(action="body", name="Phobos")).output
-    deimos = (await SolarTool().run(action="body", name="Deimos")).output
-    jupiter = (await SolarTool().run(action="body", name="Jupiter")).output
-    assert "rises in the west and sets in the east about twice a day" in phobos.splitlines()
-    assert "rises in the east and sets in the west, slowly" in deimos.splitlines()
-    assert "inner moon of Mars; size about 26 x 23 x 18 km" in phobos.splitlines()
-    assert "outer moon of Mars; size about 16 x 12 x 10 km" in deimos.splitlines()
-    assert not any("inner moon" in line for line in deimos.splitlines())
-    assert "317.8 times Earth's mass (NASA ratio)" in jupiter.splitlines()
-    assert "mean radius 69911.0 km" in jupiter.splitlines()

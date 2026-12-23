@@ -1,6 +1,0 @@
-VARYING vec4 vCol;
-
-void MAIN() {
-    vCol = COLOR;
-    POSITION = MODELVIEWPROJECTION_MATRIX * vec4(VERTEX, 1.0);
-}

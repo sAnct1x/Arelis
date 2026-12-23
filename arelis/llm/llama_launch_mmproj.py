@@ -1,4 +1,4 @@
-"""One-time resumable download and verification for the Q8 mmproj projector."""
+"""One-time resumable download and verification for the BF16 mmproj projector."""
 
 from __future__ import annotations
 
@@ -13,11 +13,12 @@ import httpx
 from arelis import __version__
 from arelis.llm.llama_launch_args import MMPROJ_FILENAME
 
-# ggml-org LFS oid. Same repo that published this Q8 projector.
-MMPROJ_SHA256 = "904cbf8c8e876220066ab3bf676c7efa40f3da372276fdaf8b01d2fb2a37a51d"
-MMPROJ_BYTES = 614_194_304
+# unsloth/Qwen4-35B-A3B-GGUF LFS oid at commit 3260a77d6f04ad2a5b227b1915b6a1d148140fad.
+MMPROJ_SHA256 = "db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e"
+MMPROJ_BYTES = 902_822_144
 MMPROJ_URL = (
-    "https://huggingface.co/ggml-org/Qwen3.6-35B-A3B-GGUF/resolve/main/"
+    "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/"
+    "3260a77d6f04ad2a5b227b1915b6a1d148140fad/"
     + MMPROJ_FILENAME
 )
 

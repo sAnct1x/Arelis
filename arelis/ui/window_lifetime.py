@@ -290,10 +290,6 @@ class WindowLifetime:
         if cal is not None and not cal.isHidden():
             cal._arelis_parked = True
             cal.hide()
-        world = getattr(self, "world_window", None)
-        if world is not None and not world.isHidden():
-            world._arelis_parked = True
-            world.hide()
         sentinels = getattr(self, "sentinel_window", None)
         if sentinels is not None and not sentinels.isHidden():
             sentinels._arelis_parked = True
@@ -322,9 +318,6 @@ class WindowLifetime:
         cal = getattr(self, "calendar_window", None)
         if cal is not None and getattr(cal, "_arelis_parked", False):
             _back(cal)
-        world = getattr(self, "world_window", None)
-        if world is not None and getattr(world, "_arelis_parked", False):
-            _back(world)
         sentinels = getattr(self, "sentinel_window", None)
         if sentinels is not None and getattr(sentinels, "_arelis_parked", False):
             _back(sentinels)

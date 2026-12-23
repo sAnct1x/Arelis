@@ -66,7 +66,6 @@ MODEL_HIDDEN_PARAMS: Mapping[str, frozenset[str]] = MappingProxyType(
                 "warmth",
             }
         ),
-        "solar": frozenset({"dvx", "dvy", "dvz", "tracers", "refresh", "epoch_gyr"}),
         "agenda": frozenset({"work_start", "work_end", "keep", "calendar_id"}),
         "contacts": frozenset({"work_phone", "replace_aliases"}),
         "plot": frozenset({"samples", "var"}),

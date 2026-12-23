@@ -150,7 +150,11 @@ class SqlTool:
     async def run(self, **kwargs: Any) -> ToolResult:
         raw_sql = str(kwargs.get("sql") or kwargs.get("query") or "").strip()
         sql = _strip_sql_fences(raw_sql)
-        path = str(kwargs.get("path") or kwargs.get("file") or "").strip()
+        raw_path = kwargs.get("path") or kwargs.get("file") or kwargs.get("paths") or ""
+        if isinstance(raw_path, (list, tuple)):
+            path = ",".join(str(p).strip() for p in raw_path if str(p).strip())
+        else:
+            path = str(raw_path).strip()
         try:
             limit = int(kwargs.get("limit") or _DEFAULT_ROWS)
         except (TypeError, ValueError):
@@ -233,30 +237,50 @@ class SqlTool:
         )
 
     def _query_file(self, sql: str, path_str: str, limit: int) -> ToolResult:
-        resolved = self._resolve_file(path_str)
-        path = resolved.path
-        if not path.is_file():
-            return ToolResult(ok=False, output=f"Not a file: {path}")
-        suffix = path.suffix.lower()
-        if suffix not in _TABLE_SUFFIXES:
-            return ToolResult(
-                ok=False,
-                output=(
-                    f"{suffix or 'that file'} is not a CSV/TSV/JSON/Excel table. "
-                    "Omit path to query memory.db."
-                ),
-            )
-        frame, load_capped = _load_table(path)
-        stem = _safe_ident(path.stem)
-        aliases = {"data"}
-        if stem:
-            aliases.add(stem)
+        parts = [p.strip() for p in path_str.split(",") if p.strip()]
+        if not parts:
+            return ToolResult(ok=False, output="Missing path.")
+        aliases: set[str] = {"data"}
         con = sqlite3.connect(":memory:", check_same_thread=False)
+        notes: list[str] = []
+        displays: list[str] = []
+        first_path: Path | None = None
+        first_root_name = ""
         try:
             _disable_extensions(con)
-            frame.to_sql("data", con, index=False, if_exists="replace")
-            if stem and stem != "data":
-                con.execute(f'CREATE VIEW "{stem}" AS SELECT * FROM data')
+            for idx, part in enumerate(parts):
+                resolved = self._resolve_file(part)
+                path = resolved.path
+                if not path.is_file():
+                    return ToolResult(ok=False, output=f"Not a file: {path}")
+                suffix = path.suffix.lower()
+                if suffix not in _TABLE_SUFFIXES:
+                    return ToolResult(
+                        ok=False,
+                        output=(
+                            f"{suffix or 'that file'} is not a CSV/TSV/JSON/Excel table. "
+                            "Omit path to query memory.db."
+                        ),
+                    )
+                frame, load_capped = _load_table(path)
+                stem = _safe_ident(path.stem)
+                display = resolved.qualified(multi=len(self.workspace) > 1)
+                displays.append(display)
+                if load_capped:
+                    notes.append(f"loaded first {_MAX_LOAD_ROWS} rows of {display}")
+                if idx == 0:
+                    first_path = path
+                    first_root_name = resolved.root_name
+                    frame.to_sql("data", con, index=False, if_exists="replace")
+                    if stem and stem != "data":
+                        con.execute(f'CREATE VIEW "{stem}" AS SELECT * FROM data')
+                        aliases.add(stem)
+                else:
+                    tbl = stem or f"data_{idx + 1}"
+                    if tbl in aliases:
+                        tbl = f"{tbl}_{idx + 1}"
+                    frame.to_sql(tbl, con, index=False, if_exists="replace")
+                    aliases.add(tbl)
             con.set_authorizer(_authorizer(aliases, _real_tables(con)))
             columns, rows, truncated = _fetch(con, sql, limit)
         except sqlite3.Error as exc:
@@ -266,19 +290,15 @@ class SqlTool:
             )
         finally:
             con.close()
-        display = resolved.qualified(multi=len(self.workspace) > 1)
-        notes = []
-        if load_capped:
-            notes.append(f"loaded first {_MAX_LOAD_ROWS} rows of {display}")
         return _result(
             columns,
             rows,
             truncated,
             source="file",
             extra={
-                "path": display,
-                "abs_path": str(path),
-                "root_name": resolved.root_name,
+                "path": ", ".join(displays),
+                "abs_path": str(first_path) if first_path else "",
+                "root_name": first_root_name,
                 "tables": sorted(aliases),
             },
             notes=notes,

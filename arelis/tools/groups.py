@@ -34,7 +34,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "images": ("image", "image_edit", "vision", "camera", "ocr", "diagram"),
     "comms": ("send_sms", "inbound_sms", "send_email", "inbox", "contacts"),
     "calendar": ("agenda", "schedule", "tasks", "goals"),
-    "astro": ("solar", "earth", "catalog", "cas", "plot", "data_cell"),
+    "astro": ("catalog", "cas", "plot", "data_cell"),
     "files": (
         "workspace",
         "document",
@@ -61,7 +61,7 @@ MENU: dict[str, str] = {
     "images": "images (draw, edit, look, camera, read text, diagrams)",
     "comms": "comms (text, email, inbox, contacts)",
     "calendar": "calendar (agenda, schedule, tasks, goals)",
-    "astro": "astro (solar, earth, catalogs, algebra, plots, data)",
+    "astro": "astro (catalogs, algebra, plots, data)",
     "files": "files (workspace, documents, pdf, extract, tables, audio)",
     "code": "code (git, scripts, project tasks)",
     "research": "research (reports, browser)",

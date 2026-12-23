@@ -16,9 +16,10 @@ LEGACY_PROVIDER = "ollama"
 LEGACY_SECTION = "ollama"
 
 # Shipped chat name. Same key as llamacpp.context_caps. The file is the
-# Unsloth UD-Q4_K_M GGUF. llama_launch resolves a bare file name on disk.
-SHIPPED_CHAT_MODEL = "Qwen3.6-35B-A3B"
-SHIPPED_GGUF_NAME = "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+# Unsloth UD-IQ4_XS GGUF (shard 1 of 2; llama.cpp loads shard 2 alongside it).
+# llama_launch resolves a bare file name on disk.
+SHIPPED_CHAT_MODEL = "Qwen4-35B-A3B"
+SHIPPED_GGUF_NAME = "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
 
 _LLAMA = frozenset({"llamacpp", "llama.cpp", "llama-server"})
 # Retired server tags look like qwen3.5:9b. A path, a URL, or a bare GGUF

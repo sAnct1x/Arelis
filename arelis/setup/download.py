@@ -22,7 +22,9 @@ from arelis.paths import ensure, models_dir
 from arelis.setup.catalog import (
     HF_REPO,
     Q3_FILENAME,
+    Q3_SHARD2_FILENAME,
     Q4_FILENAME,
+    Q4_SHARD2_FILENAME,
     CatalogModel,
 )
 
@@ -31,30 +33,47 @@ log = logging.getLogger(__name__)
 Progress = Callable[[str, int, int], None]
 Cancel = Callable[[], bool]
 
-# Hugging Face LFS pointers at the commits below (paths-info lastCommit).
-# Q4 22134528992, Q3 16600710112.
+# Hugging Face LFS pointers at unsloth/Qwen4-35B-A3B-GGUF commit below.
+_HF_COMMIT = "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
 HF_REVISIONS: dict[str, str] = {
-    Q4_FILENAME: "edc6f12e7bb90602ca1d34faecbec9844137b7fe",
-    Q3_FILENAME: "92d1611d9d709e3f5aa9820e44768d9eb78f8d9c",
+    Q4_FILENAME: _HF_COMMIT,
+    Q4_SHARD2_FILENAME: _HF_COMMIT,
+    Q3_FILENAME: _HF_COMMIT,
+    Q3_SHARD2_FILENAME: _HF_COMMIT,
+}
+HF_PATHS: dict[str, str] = {
+    Q4_FILENAME: f"UD-IQ4_XS/{Q4_FILENAME}",
+    Q4_SHARD2_FILENAME: f"UD-IQ4_XS/{Q4_SHARD2_FILENAME}",
+    Q3_FILENAME: f"UD-IQ3_XXS/{Q3_FILENAME}",
+    Q3_SHARD2_FILENAME: f"UD-IQ3_XXS/{Q3_SHARD2_FILENAME}",
 }
 EXPECTED: dict[str, tuple[int, str]] = {
     Q4_FILENAME: (
-        22_134_528_992,
-        "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61",
+        20_516_282_464,
+        "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832",
+    ),
+    Q4_SHARD2_FILENAME: (
+        11_520_258_240,
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
     ),
     Q3_FILENAME: (
-        16_600_710_112,
-        "1b715841683f960bd9a49f008181bd910ee169b78d4cf465b6fde7f4d929ff99",
+        17_214_963_808,
+        "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30",
+    ),
+    Q3_SHARD2_FILENAME: (
+        11_520_258_240,
+        "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
     ),
 }
 
 
 def hf_file_url(filename: str) -> str:
-    """Pinned resolve URL for a catalog GGUF. Not /resolve/main/."""
+    """Pinned resolve URL for a catalog GGUF shard. Not /resolve/main/."""
     rev = HF_REVISIONS.get(filename)
     if rev is None:
         raise RuntimeError(_UNKNOWN)
-    return f"https://huggingface.co/{HF_REPO}/resolve/{rev}/{filename}"
+    repo_path = HF_PATHS.get(filename, filename)
+    return f"https://huggingface.co/{HF_REPO}/resolve/{rev}/{repo_path}"
 
 _SLACK_BYTES = 64 * 1024 * 1024
 _CHUNK = 1024 * 1024
@@ -94,35 +113,47 @@ def download_model(
     progress: Progress | None = None,
     cancelled: Cancel | None = None,
 ) -> Path:
-    """Fetch the GGUF, then the picture file beside it."""
-    expected = EXPECTED.get(model.filename)
-    if expected is None:
-        raise RuntimeError(_UNKNOWN)
-    size, digest = expected
+    """Fetch all GGUF shard(s), then the picture file beside them."""
+    shard_names = model.shards or (model.filename,)
+    specs: list[tuple[str, int, str]] = []
+    for name in shard_names:
+        expected = EXPECTED.get(name)
+        if expected is None:
+            raise RuntimeError(_UNKNOWN)
+        specs.append((name, expected[0], expected[1]))
     folder = dest_dir or models_dir()
     ensure(folder)
     dest = folder / model.filename
-    url = hf_file_url(model.filename)
-    if dest.is_file() and _file_matches(
-        dest, size, digest, cancelled=cancelled
-    ):
+    remaining = 0
+    pending: list[tuple[str, Path, int, str, int]] = []
+    for name, size, digest in specs:
+        target = folder / name
+        if target.is_file() and _file_matches(
+            target, size, digest, cancelled=cancelled
+        ):
+            continue
+        partial = target.with_name(target.name + ".partial")
+        have = _usable_partial(partial, size, digest, cancelled=cancelled)
+        remaining += max(0, size - have)
+        pending.append((name, target, size, digest, have))
+    if not pending:
         _report(progress, "The chat model is already on this PC.")
         _fetch_mmproj(dest, progress=progress, cancelled=cancelled)
         return dest
-    partial = dest.with_name(dest.name + ".partial")
-    have = _usable_partial(partial, size, digest, cancelled=cancelled)
-    _require_space(folder, max(0, size - have) + MMPROJ_BYTES + _SLACK_BYTES)
-    _report(progress, _status_line(have, size), have, size)
-    download_file(
-        url,
-        dest,
-        expected_bytes=size,
-        sha256=digest,
-        progress=progress,
-        cancelled=cancelled,
-    )
-    if cancelled is not None and cancelled():
-        raise RuntimeError(_STOPPED)
+    _require_space(folder, remaining + MMPROJ_BYTES + _SLACK_BYTES)
+    for name, target, size, digest, have in pending:
+        url = hf_file_url(name)
+        _report(progress, _status_line(have, size), have, size)
+        download_file(
+            url,
+            target,
+            expected_bytes=size,
+            sha256=digest,
+            progress=progress,
+            cancelled=cancelled,
+        )
+        if cancelled is not None and cancelled():
+            raise RuntimeError(_STOPPED)
     _fetch_mmproj(dest, progress=progress, cancelled=cancelled)
     return dest
 

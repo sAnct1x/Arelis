@@ -12,9 +12,7 @@ from arelis.science.keys import ScienceKeys
 from arelis.tools.cas import CasTool
 from arelis.tools.catalog import CatalogTool, _normalize_catalog_date
 from arelis.tools.data_cell import DataCellTool, _strip_code_fences
-from arelis.tools.earth_tool import EarthTool
 from arelis.tools.plot import PlotTool, normalize_plot_args
-from arelis.tools.solar_tool import SolarTool
 from arelis.workspace import RootEntry, WorkspaceRoots
 
 
@@ -158,14 +156,3 @@ async def test_data_cell_fences_and_solar_earth_aliases(tmp_path: Path) -> None:
     dc_res = await dc.run(source="```python\nprint(21 * 2)\n```")
     assert dc_res.ok, dc_res.output
     assert "42" in dc_res.output
-
-    solar = SolarTool()
-    b_res = await solar.run(action="body", target="Mars")
-    assert b_res.ok, b_res.output
-    assert "Mars" in b_res.output
-    s_res = await solar.run(action="info")
-    assert s_res.ok or "solar" in s_res.output.lower()
-
-    earth = EarthTool()
-    e_res = await earth.run(action="info")
-    assert e_res.ok or "earth" in e_res.output.lower()

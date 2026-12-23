@@ -28,12 +28,6 @@
 1 arelis/desktop/session.py
 5 arelis/desktop/snapshot.py
 1 arelis/desktop/windows.py
-2 arelis/earth/ais.py
-2 arelis/earth/barentswatch.py
-3 arelis/earth/gazetteer.py
-1 arelis/earth/geocode.py
-2 arelis/earth/land.py
-1 arelis/earth/wx.py
 1 arelis/eval/board_cleanup.py
 2 arelis/guard/watch.py
 1 arelis/housekeep.py
@@ -46,7 +40,6 @@
 1 arelis/memory/mail_index.py
 12 arelis/mobile.py
 2 arelis/notify/sources.py
-1 arelis/physics/export.py
 4 arelis/presence/activate.py
 4 arelis/presence/ipc_client.py
 6 arelis/presence/ipc_server.py
@@ -66,7 +59,6 @@
 3 arelis/tools/comfy_lifecycle.py
 1 arelis/tools/document.py
 1 arelis/tools/document_render.py
-2 arelis/tools/earth_tool.py
 1 arelis/tools/image.py
 1 arelis/tools/image_io.py
 1 arelis/tools/policy_describe.py
@@ -90,8 +82,6 @@
 6 arelis/ui/window_lifetime.py
 7 arelis/ui/window_resize.py
 2 arelis/ui/window_turn.py
-1 arelis/ui/world_host.py
-1 arelis/ui/world_window.py
 1 arelis/uninstall.py
 1 arelis/voice/__init__.py
 1 arelis/voice/openwake.py

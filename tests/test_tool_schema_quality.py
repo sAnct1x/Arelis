@@ -190,9 +190,9 @@ def test_hidden_params_leave_the_model_schema_and_stay_accepted() -> None:
             is None
         )
     assert not missing, missing
-    # 69 on the old profile, which included desktop. x and y are the two
-    # hidden desktop parameters. A non-Windows session does not register it.
-    expected_hidden = 67 + (2 if "desktop" in visible else 0)
+    # 63 after removing the 6 hidden solar params (dvx, dvy, dvz, tracers,
+    # refresh, epoch_gyr). x and y are the two hidden desktop parameters.
+    expected_hidden = 61 + (2 if "desktop" in visible else 0)
     assert hidden_on_profile == expected_hidden
     assert "text" in visible["memory"] and "limit" in visible["memory"]
 

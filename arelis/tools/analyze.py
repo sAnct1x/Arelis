@@ -480,6 +480,10 @@ def _run_query(df: Any, kwargs: dict[str, Any]) -> str:
         return f"{header}.\nFilter: {where or '(none)'}\nNo rows to aggregate."
 
     if group_by:
+        if agg and agg != "count" and not on:
+            raise QueryError(
+                f"agg={agg!r} requires on=<column>. Columns are: {list(df.columns)}"
+            )
         agg = agg or ("sum" if on else "count")
         grouped = df.groupby(group_by, dropna=False)
         result = grouped[on].agg(agg) if on else grouped.size().to_frame("count")
@@ -514,8 +518,11 @@ def _normalize_kwargs(kwargs: dict[str, Any]) -> dict[str, Any]:
     out = dict(kwargs)
     if not out.get("where") and out.get("filter") is not None:
         out["where"] = out.get("filter")
-    if not out.get("on") and out.get("column") is not None:
-        out["on"] = out.get("column")
+    if not out.get("on"):
+        for alias in ("column", "values", "value", "target", "field", "metric"):
+            if out.get(alias) not in (None, ""):
+                out["on"] = out.get(alias)
+                break
     if not out.get("sort"):
         out["sort"] = out.get("sort_by") or out.get("order_by")
     if out.get("rows") is None and out.get("n") is not None:

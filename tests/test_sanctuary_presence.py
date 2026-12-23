@@ -59,7 +59,7 @@ def _make_window(panel: _PartnerPanel, qt_app) -> QWidget:
     w._turn_busy = False
     w._away_resting = False
     w.sentinel_window = None
-    for attr in ("history_dock", "calendar_window", "camera_dock", "notify_inbox", "contacts_inbox", "world_window"):
+    for attr in ("history_dock", "calendar_window", "camera_dock", "notify_inbox", "contacts_inbox"):
         child = QWidget(w)
         child.hide()
         setattr(w, attr, child)

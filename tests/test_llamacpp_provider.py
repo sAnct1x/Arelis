@@ -324,7 +324,7 @@ async def test_llamacpp_stream_maps_sse_and_refuses_pictures_and_embeddings(
     assert posted_image[1]["image_url"]["url"] == "data:image/jpeg;base64,aaaa"
     await vision_client.aclose()
 
-    model = tmp_path / "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+    model = tmp_path / "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
     model.write_bytes(b"gguf")
     template = tmp_path / "qwen36_35b_insys.jinja"
     template.write_text("{# patched #}", encoding="utf-8")
@@ -340,7 +340,7 @@ async def test_llamacpp_stream_maps_sse_and_refuses_pictures_and_embeddings(
     assert args is not None
     assert (
         args[args.index("--mmproj") + 1]
-        == str((tmp_path / "mmproj-Qwen3.6-35B-A3B-Q8_0.gguf").resolve())
+        == str((tmp_path / "mmproj-BF16.gguf").resolve())
     )
     assert args[args.index("--n-cpu-moe") + 1] == "32"
     assert args[args.index("--image-max-tokens") + 1] == "1024"

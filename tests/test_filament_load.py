@@ -81,13 +81,14 @@ def test_tile_titles_fade_in_at_their_spot_once_the_ring_settles(arelis_window, 
         if layers:  # the GPU's pulses and node rings (reality's light) on the titles' value
             st, orbit, flares, pulses = layers
             st.update(field, rect)
+            show = float(st.titleShow)
             for _f in range(3):  # its own ring clock runs ahead, as when the field's frames stall
                 QMetaObject.invokeMethod(
                     orbit, "step", Qt.ConnectionType.DirectConnection, Q_ARG("QVariant", 0.05)
                 )
-            show = field.title_show()
-            assert abs(flares.property("opacity") - show) < 1e-6
-            assert abs(pulses.property("opacity") - show) < 1e-6
+            wake = float(orbit.property("wake"))
+            assert abs(flares.property("opacity") - show * (0.52 + 0.48 * wake)) < 1e-6
+            assert abs(pulses.property("opacity") - show * (0.22 + 0.78 * wake)) < 1e-6
         here = field.float_points(name, rect)[1]
         assert math.hypot(here.x() - spot.x(), here.y() - spot.y()) < 12.0  # its drift, never the trip from her hub
         shows.append((field.ring_grow, field.title_show()))

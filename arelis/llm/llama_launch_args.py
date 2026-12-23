@@ -17,7 +17,7 @@ from arelis.llm.legacy import SHIPPED_GGUF_NAME
 log = logging.getLogger(__name__)
 
 MODEL_FILENAME = SHIPPED_GGUF_NAME
-MMPROJ_FILENAME = "mmproj-Qwen3.6-35B-A3B-Q8_0.gguf"
+MMPROJ_FILENAME = "mmproj-BF16.gguf"
 TEMPLATE_FILENAME = "qwen36_35b_insys.jinja"
 _CACHE_DEPTH = 5
 

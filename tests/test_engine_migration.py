@@ -69,9 +69,9 @@ def test_old_ollama_model_names_resolve_to_35b_launch_args(
     A missing GGUF returns None. It does not raise.
     """
     shipped = yaml.safe_load(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
-    assert shipped["models"]["fast"] == "Qwen3.6-35B-A3B"
-    assert shipped["models"]["research"] == "Qwen3.6-35B-A3B"
-    assert shipped["models"]["vision"] == "Qwen3.6-35B-A3B"
+    assert shipped["models"]["fast"] == "Qwen4-35B-A3B"
+    assert shipped["models"]["research"] == "Qwen4-35B-A3B"
+    assert shipped["models"]["vision"] == "Qwen4-35B-A3B"
     assert shipped["llamacpp"]["model"] == MODEL_FILENAME
 
     weights = tmp_path / MODEL_FILENAME
@@ -92,16 +92,16 @@ def test_old_ollama_model_names_resolve_to_35b_launch_args(
     migrate_engine_config(config)
     assert LEGACY_SECTION not in config
     assert config["llm"]["provider"] == "llamacpp"
-    assert config["models"]["fast"] == "Qwen3.6-35B-A3B"
-    assert config["models"]["research"] == "Qwen3.6-35B-A3B"
-    assert config["models"]["vision"] == "Qwen3.6-35B-A3B"
+    assert config["models"]["fast"] == "Qwen4-35B-A3B"
+    assert config["models"]["research"] == "Qwen4-35B-A3B"
+    assert config["models"]["vision"] == "Qwen4-35B-A3B"
     assert config["llamacpp"]["model"] == MODEL_FILENAME
 
     args = launch_args_for(config)
     assert args is not None
     assert args[args.index("-m") + 1] == str(weights.resolve())
     assert args[args.index("--mmproj") + 1] == str(
-        (tmp_path / "mmproj-Qwen3.6-35B-A3B-Q8_0.gguf").resolve()
+        (tmp_path / "mmproj-BF16.gguf").resolve()
     )
     assert args[args.index("--n-cpu-moe") + 1] == "32"
     assert args[args.index("-fa") + 1] == "off"
@@ -120,5 +120,5 @@ def test_old_ollama_model_names_resolve_to_35b_launch_args(
         },
     }
     migrate_engine_config(missing)
-    assert missing["models"]["vision"] == "Qwen3.6-35B-A3B"
+    assert missing["models"]["vision"] == "Qwen4-35B-A3B"
     assert launch_args_for(missing) is None

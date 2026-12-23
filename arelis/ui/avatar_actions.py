@@ -76,7 +76,6 @@ TILE_TO_ORB: dict[str, str] = {
     "camera": "camera",
     "notifications": "notify",
     "contacts": "contacts",
-    "world": "reality",
 }
 
 _TILE_WIDGET_ATTR: dict[str, str] = {
@@ -85,7 +84,6 @@ _TILE_WIDGET_ATTR: dict[str, str] = {
     "camera": "camera_dock",
     "notifications": "notify_inbox",
     "contacts": "contacts_inbox",
-    "world": "world_window",
 }
 
 _STOP_DANCE_RE = re.compile(

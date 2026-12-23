@@ -1032,120 +1032,6 @@
   {
     "type": "function",
     "function": {
-      "name": "solar",
-      "description": "Reality sim. live lab is one source",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "status",
-              "load",
-              "pause",
-              "resume",
-              "step",
-              "rate",
-              "lock",
-              "impulse",
-              "add_probe",
-              "add_planet",
-              "hohmann",
-              "lagrange",
-              "toggle",
-              "fetch_maps",
-              "craft",
-              "inspect",
-              "realtime",
-              "tracer",
-              "l4",
-              "epoch",
-              "travel",
-              "dump",
-              "body",
-              "experiment",
-              "reset"
-            ]
-          },
-          "date": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "r1_au": {
-            "type": "number"
-          },
-          "r2_au": {
-            "type": "number"
-          },
-          "rate": {
-            "type": "number"
-          },
-          "flag": {
-            "type": "string",
-            "enum": [
-              "osculating",
-              "trails",
-              "graphs",
-              "lagrange",
-              "gravity",
-              "magnetic",
-              "wind",
-              "grid",
-              "warp"
-            ]
-          }
-        },
-        "required": [
-          "action"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
-      "name": "earth",
-      "description": "Reality look / bands. not a web search",
-      "parameters": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "status",
-              "enter",
-              "leave",
-              "layer",
-              "track",
-              "search",
-              "goto",
-              "record",
-              "rewind",
-              "watch",
-              "basemap"
-            ]
-          },
-          "id": {
-            "type": "string"
-          },
-          "on": {
-            "type": "boolean"
-          },
-          "query": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "action"
-        ]
-      }
-    }
-  },
-  {
-    "type": "function",
-    "function": {
       "name": "plot",
       "description": "chart PNG. expr=sin(x)+xmin/xmax; or path=CSV table, not the picture",
       "parameters": {
@@ -2075,8 +1961,18 @@
               "dblclick",
               "right_click",
               "drag",
-              "watch"
+              "watch",
+              "batch"
             ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "snapshot": {
+            "type": "boolean"
           },
           "url": {
             "type": "string"
@@ -2201,8 +2097,15 @@
               "hotkey",
               "scroll",
               "screenshot",
-              "wait"
+              "wait",
+              "batch"
             ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           },
           "target": {
             "type": "string"

@@ -32,7 +32,6 @@ from arelis.ui.filament_field import (
 from arelis.ui.filament_tile import play_tile_grow
 from arelis.ui.glass import seal_tool_window
 from arelis.ui.theme import active_theme
-from arelis.ui.world_host import world_available
 
 __all__ = [
     "FilamentDesk",
@@ -89,7 +88,6 @@ __all__ = [
     "release_hwnd",
     "sync_filament_face",
     "take_hwnd",
-    "world_available",
 ]
 
 

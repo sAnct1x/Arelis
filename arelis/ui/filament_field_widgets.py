@@ -68,8 +68,10 @@ class FilamentFloatBar(QObject):
         self._placed_ticks = 0
         self._buttons: dict[str, QPushButton] = {}
         self._beads: dict[str, QPushButton] = {}
+        _labels = {"reality": "sentinels"}
         for name, _t, _oy in FLOATS:
-            btn = QPushButton(name, host)
+            label = _labels.get(name, name)
+            btn = QPushButton(label, host)
             btn.setObjectName("FilamentFloat")
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -84,7 +86,7 @@ class FilamentFloatBar(QObject):
             bead.setCursor(Qt.CursorShape.PointingHandCursor)
             bead.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             bead.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
-            bead.setToolTip(name)
+            bead.setToolTip(label)
             bead.clicked.connect(lambda _=False, n=name: self.opened.emit(n))
             bead.hide()
             self._beads[name] = bead

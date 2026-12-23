@@ -254,16 +254,12 @@ def lock_tiles(desk: Any, on: bool) -> None:
 
 def extra_tiles(desk: Any) -> list[tuple[object, str]]:
     w = desk.window
-    extras: list[tuple[object, str]] = [
+    return [
         (w._filament_chat_tile, "chat"),
         (w.calendar_window, "days"),
         (w.notify_inbox, "notify"),
         (w.contacts_inbox, "contacts"),
     ]
-    world = getattr(w, "world_window", None)
-    if world is not None:
-        extras.append((world, "reality"))
-    return extras
 
 
 def wants_click(desk: Any, global_pos: Any) -> bool:
@@ -420,7 +416,6 @@ def tiles_clear_hub(desk: Any) -> None:
         getattr(w, "camera_dock", None),
         getattr(w, "notify_inbox", None),
         getattr(w, "contacts_inbox", None),
-        getattr(w, "world_window", None),
     ):
         if widget is None or not widget.isVisible():
             continue
@@ -475,7 +470,6 @@ def filament_tiles(window: Any) -> list[tuple[QWidget, str]]:
         (getattr(window, "camera_dock", None), "camera"),
         (getattr(window, "notify_inbox", None), "notify"),
         (getattr(window, "contacts_inbox", None), "contacts"),
-        (getattr(window, "world_window", None), "reality"),
         (getattr(window, "_filament_chat_tile", None), "chat"),
     )
     return [(widget, name) for widget, name in rows if widget is not None and not widget.isHidden()]

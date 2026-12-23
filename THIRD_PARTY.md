@@ -8,9 +8,9 @@ runtime components.
 
 - **llama.cpp (`llama-server`)**: Local LLM inference server — MIT License
   (https://github.com/ggml-org/llama.cpp).
-- **Qwen3.6-35B-A3B GGUF**: Default chat and vision model downloaded at
-  first run (`unsloth/Qwen3.6-35B-A3B-GGUF`) — Apache License 2.0
-  (https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF).
+- **Qwen4-35B-A3B GGUF**: Default chat and vision model downloaded at
+  first run (`unsloth/Qwen4-35B-A3B-GGUF`)
+  (https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF).
 - **nomic-embed-text**: Local document and memory embeddings on CPU
   llama-server — Apache License 2.0.
 

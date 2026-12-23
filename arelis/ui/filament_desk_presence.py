@@ -11,12 +11,10 @@ from PySide6.QtWidgets import QMenu
 from arelis.ui.filament_field import filament_row_desks
 from arelis.ui.filament_tile import apply_tile_size, flush_tile_geom
 from arelis.ui.theme import active_theme
-from arelis.ui.world_host import world_available
 
 _DESK_DEFAULTS = {
     "active_theme": active_theme,
     "filament_row_desks": filament_row_desks,
-    "world_available": world_available,
 }
 
 
@@ -49,7 +47,6 @@ def enter_presence(desk: Any) -> None:
     w._filament_home = None
     desk._filament_pin_home()
     w.title_bar.set_span_choice(w._filament_span)
-    world = getattr(w, "world_window", None)
     w._filament_parked = {
         "geometry": parked_geo,
         "maximized": was_max,
@@ -60,7 +57,6 @@ def enter_presence(desk: Any) -> None:
             "notify": not w.notify_inbox.isHidden(),
             "contacts": not w.contacts_inbox.isHidden(),
             "calendar": not w.calendar_window.isHidden(),
-            "world": world is not None and not world.isHidden(),
         },
     }
     w._filament_hiding = True
@@ -72,8 +68,6 @@ def enter_presence(desk: Any) -> None:
         w.notify_inbox.hide()
         w.contacts_inbox.hide()
         w.calendar_window.hide()
-        if world is not None:
-            world.hide()
     finally:
         w._filament_hiding = False
     desk._filament_apply_glass(True)
@@ -144,7 +138,6 @@ def leave_presence(desk: Any) -> None:
             ("notify_inbox", "notify"),
             ("contacts_inbox", "contacts"),
             ("calendar_window", "calendar"),
-            ("world_window", "world"),
         ):
             widget = getattr(w, attr, None)
             if widget is None:
@@ -188,7 +181,6 @@ def hide_unparked(desk: Any, parked: Any) -> None:
         "notify": w.notify_inbox,
         "contacts": w.contacts_inbox,
         "calendar": w.calendar_window,
-        "world": getattr(w, "world_window", None),
     }
     w._filament_hiding = True
     try:
@@ -227,19 +219,15 @@ def place_filament_floats(desk: Any, *, reshape: bool = True) -> None:
     camera = getattr(w, "camera_dock", None)
     notify = getattr(w, "notify_inbox", None)
     contacts = getattr(w, "contacts_inbox", None)
-    world = getattr(w, "world_window", None)
-    world_ok = bool(_desk_attr("world_available", world_available)())
-    floats.skip("reality", not world_ok)
-    hidden = set()
-    if not world_ok:
-        hidden.add("reality")
-    w._filament.set_hidden_faces(hidden)
+    sentinels = getattr(w, "sentinel_window", None)
+    floats.skip("reality", False)
+    w._filament.set_hidden_faces(set())
     floats.set_open("history", desk._filament_plate_open(history))
     floats.set_open("days", desk._filament_plate_open(cal))
     floats.set_open("camera", desk._filament_plate_open(camera))
     floats.set_open("notify", desk._filament_plate_open(notify))
     floats.set_open("contacts", desk._filament_plate_open(contacts))
-    floats.set_open("reality", desk._filament_plate_open(world))
+    floats.set_open("reality", desk._filament_plate_open(sentinels))
     floats.set_open("chat", bool(w._filament_chat_open))
     live: set[str] = set()
     unread = 0
@@ -256,7 +244,6 @@ def place_filament_floats(desk: Any, *, reshape: bool = True) -> None:
             "camera": camera,
             "notify": notify,
             "contacts": contacts,
-            "reality": world,
             "chat": getattr(w, "_filament_chat_tile", None),
         }
         for name in list(hot):
@@ -284,7 +271,6 @@ def sync_tethers(desk: Any) -> None:
         "camera": getattr(w, "camera_dock", None),
         "notify": getattr(w, "notify_inbox", None),
         "contacts": getattr(w, "contacts_inbox", None),
-        "reality": getattr(w, "world_window", None),
         "chat": getattr(w, "_filament_chat_tile", None),
     }
     open_faces = {
@@ -325,7 +311,7 @@ def on_filament_float(desk: Any, name: str) -> None:
         "camera": getattr(w, "camera_dock", None),
         "notify": getattr(w, "notify_inbox", None),
         "contacts": getattr(w, "contacts_inbox", None),
-        "reality": getattr(w, "world_window", None),
+        "reality": getattr(w, "sentinel_window", None),
     }
     if name not in actions and name != "reality":
         return
@@ -338,24 +324,18 @@ def on_filament_float(desk: Any, name: str) -> None:
 
     was_open = desk._filament_plate_open(plates.get(name))
     do_open()
+    cue_name = "sentinels" if name == "reality" else name
     if not was_open:
-        react_to_user_open(w, name)
+        react_to_user_open(w, cue_name)
     else:
-        react_to_panel_closed(w, name)
+        react_to_panel_closed(w, cue_name)
 
 
 def open_reality(desk: Any) -> None:
-    """The particle is the door. Orbit still cannot open the plate."""
-    from arelis.ui.world_host import toggle_world
+    """Sentinels occupies the former Reality slot on the Filament tree."""
+    from arelis.ui.sentinel_host import open_sentinel_window
 
-    w = desk.window
-    if not _desk_attr("world_available", world_available)():
-        toggle_world(w, True)
-        return
-    if desk._filament_plate_open(getattr(w, "world_window", None)):
-        toggle_world(w, False)
-        return
-    toggle_world(w, True, force=True)
+    open_sentinel_window(desk.window)
 
 
 def set_chat_open(desk: Any, on: bool) -> None:
@@ -542,8 +522,6 @@ def build_filament_menu(desk: Any) -> QMenu:
     menu.addAction(w.act_contacts)
     menu.addAction(w.act_calendar)
     menu.addAction(w.act_sentinels)
-    if _desk_attr("world_available", world_available)():
-        menu.addAction(w.act_world)
     menu.addSeparator()
     menu.addAction(w.act_always_on_top)
     menu.addAction(w.act_shortcuts)

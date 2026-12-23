@@ -39,7 +39,6 @@ if TYPE_CHECKING:
     from arelis.tools.diagram import DiagramTool
     from arelis.tools.doc_extract import DocExtractTool
     from arelis.tools.document import DocumentTool
-    from arelis.tools.earth_tool import EarthTool
     from arelis.tools.email_send import SendEmailTool
     from arelis.tools.git_info import GitInfoTool
     from arelis.tools.goals import GoalsTool
@@ -64,7 +63,6 @@ if TYPE_CHECKING:
     from arelis.tools.search import build_search_tool
     from arelis.tools.sentinel_tool import sentinel_tools
     from arelis.tools.sms_send import SendSmsTool
-    from arelis.tools.solar_tool import SolarTool
     from arelis.tools.sql_query import SqlTool
     from arelis.tools.tasks import TasksTool
     from arelis.tools.tile import TileTool
@@ -115,7 +113,6 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "DiagramTool": ("arelis.tools.diagram", "DiagramTool"),
     "DocExtractTool": ("arelis.tools.doc_extract", "DocExtractTool"),
     "DocumentTool": ("arelis.tools.document", "DocumentTool"),
-    "EarthTool": ("arelis.tools.earth_tool", "EarthTool"),
     "SendEmailTool": ("arelis.tools.email_send", "SendEmailTool"),
     "GitInfoTool": ("arelis.tools.git_info", "GitInfoTool"),
     "GoalsTool": ("arelis.tools.goals", "GoalsTool"),
@@ -141,7 +138,6 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "build_search_tool": ("arelis.tools.search", "build_search_tool"),
     "sentinel_tools": ("arelis.tools.sentinel_tool", "sentinel_tools"),
     "SendSmsTool": ("arelis.tools.sms_send", "SendSmsTool"),
-    "SolarTool": ("arelis.tools.solar_tool", "SolarTool"),
     "SqlTool": ("arelis.tools.sql_query", "SqlTool"),
     "TasksTool": ("arelis.tools.tasks", "TasksTool"),
     "TileTool": ("arelis.tools.tile", "TileTool"),
@@ -480,10 +476,6 @@ def build_tool_registry(
     # honestly until a free key is pasted.
     if tools_cfg.get("catalog", {}).get("enabled", True):
         registry.register(CatalogTool(location=catalog_place(config)))
-    if attended and tools_cfg.get("solar", {}).get("enabled", True):
-        registry.register(SolarTool())
-    if attended and tools_cfg.get("earth", {}).get("enabled", True):
-        registry.register(EarthTool())
     # Charts write a PNG in the workspace, no card (#281). Jobs still skip.
     if attended and (tools_cfg.get("plot") or {}).get("enabled", True):
         registry.register(PlotTool(workspace, None))

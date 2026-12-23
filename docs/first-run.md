@@ -13,13 +13,13 @@ She looks at this PC (graphics memory, system memory, and free disk), then
 recommends a chat model and downloads it. Nothing is sent to a paid chat
 service. The file stays on this machine.
 
-There are two sizes of the same model:
+There are two sizes of the same model (each downloaded as 2 shard files):
 
-- About 22.1 GB. This is the usual choice on a 12 GB graphics card.
-- About 16.6 GB. This is the smaller file when memory is tight, or when she
+- About 32.0 GB (`UD-IQ4_XS`). This is the usual choice on a 12 GB graphics card.
+- About 28.7 GB (`UD-IQ3_XXS`). This is the smaller build when memory is tight, or when she
   cannot read how much graphics memory this PC has.
 
-She also fetches a smaller picture file next to it, so she can look at images
+She also fetches a smaller picture file (`mmproj-BF16.gguf`, ~0.9 GB) next to it, so she can look at images
 you send.
 
 You need enough free space on the same drive as her models folder, a bit more

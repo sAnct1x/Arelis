@@ -4,17 +4,17 @@ llm:
   provider: llamacpp
 
 # default_cap is the -c that fits the
-# 12 GB card for Qwen3.6-35B-A3B UD-Q4_K_M. History budget is the smaller of
+# 12 GB card for Qwen4-35B-A3B UD-IQ4_XS. History budget is the smaller of
 # this cap and the n_ctx the server reports on /props or /slots.
-# Launch line (config C, ncmoe 32): Q8 mmproj, -fa off, --image-max-tokens 1024,
-# f16 KV, -c 32768, -b 4096, -ub 512, --n-cpu-moe 32, --jinja, and
-# qwen36_35b_insys.jinja beside the weights when that file is already there.
-# -ub 512 was measured on the target machine. 1024 used 11.88 GB at peak,
-# over the 11.2 GB memory budget. 2048 lost the Vulkan device around 20k context.
-# Q3 was measured at -ub 2048: prompt 2.2x faster than 512, same generation speed, lower VRAM (short prompt).
-# model is the Unsloth UD-Q4_K_M file. A bare name is resolved in the same
-# folders as the other weights. A full path is used as written. If that file
-# is not on disk, the server is not started.
+# Launch line: BF16 mmproj, --image-max-tokens 1024, f16 KV, -b 4096,
+# --n-cpu-moe 32, --jinja, and qwen36_35b_insys.jinja beside the weights when
+# that file is already there.
+# Live Qwen4 overrides (flash_attn, ubatch, override_tensor
+# per_layer_token_embd=CPU, spec_type draft-mtp) can be set in config.local.yaml.
+# model is the Unsloth UD-IQ4_XS GGUF (shard 1 of 2; llama.cpp loads shard 2
+# from the same directory). A bare name is resolved in the same folders as the
+# other weights. A full path is used as written. If that file is not on disk,
+# the server is not started.
 llamacpp:
   base_url: "http://127.0.0.1:8080"
   timeout_s: 300
@@ -22,10 +22,10 @@ llamacpp:
   n_cpu_moe: 32
   ubatch: 512
   context_caps:
-    Qwen3.6-35B-A3B: 32768
-  model: "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+    Qwen4-35B-A3B: 32768
+  model: "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
   # Separate CPU llama-server with nomic-embed-text GGUF (--embeddings).
-  # Pictures go to the 35B, which loads the Q8 picture file.
+  # Pictures go to the 35B, which loads the BF16 picture file.
   # embeds is True only while this server answers POST /v1/embeddings.
   # If it is down, recall stays on keywords.
   # Measured: 32 texts in 0.46 s on CPU. The 35B slows down only under
@@ -37,11 +37,11 @@ llamacpp:
 # See docs/models.md. One chat model hot at a time. Embeddings are a separate
 # small model loaded briefly for recall/indexing, not mid-turn chat.
 models:
-  fast: "Qwen3.6-35B-A3B"
-  research: "Qwen3.6-35B-A3B"
-  # Same weights as fast and research. Pictures go through the Q8 mmproj
+  fast: "Qwen4-35B-A3B"
+  research: "Qwen4-35B-A3B"
+  # Same weights as fast and research. Pictures go through the BF16 mmproj
   # beside the GGUF, so this is not a separate model.
-  vision: "Qwen3.6-35B-A3B"
+  vision: "Qwen4-35B-A3B"
 
 router:
   # Residency for a non-default role after a turn. "0" made every research

@@ -41,7 +41,6 @@ SHORTCUTS: tuple[tuple[str, str, str], ...] = (
     ("panels", "Ctrl+5", "camera"),
     ("panels", "Ctrl+6", "contacts"),
     ("panels", "Ctrl+7", "calendar"),
-    ("panels", "Ctrl+8", "Reality: plate"),
     ("window", "Ctrl+,", "settings: audio, window scale, allow"),
     ("window", "F11", "fullscreen"),
     ("window", "F1", "this sheet"),

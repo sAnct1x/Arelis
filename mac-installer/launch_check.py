@@ -65,10 +65,10 @@ def seed_launch_profile(data_dir: Path) -> None:
     config = "\n".join(
         [
             "models:",
-            '  fast: "Qwen3.6-35B-A3B"',
-            '  research: "Qwen3.6-35B-A3B"',
+            '  fast: "Qwen4-35B-A3B"',
+            '  research: "Qwen4-35B-A3B"',
             "llamacpp:",
-            '  model: "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"',
+            '  model: "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"',
             "memory:",
             '  embed_model: "nomic-embed-text"',
             "workspace:",
@@ -97,14 +97,14 @@ def seed_launch_profile(data_dir: Path) -> None:
     (state / "config.local.yaml").write_text(config, encoding="utf-8", newline="\n")
     models = data_dir / "models"
     models.mkdir(parents=True, exist_ok=True)
-    (models / "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf").write_bytes(b"gguf")
+    (models / "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf").write_bytes(b"gguf")
     marker = {
         "version": 1,
         "workspace_root": str(workspace),
         "answered_at": "2026-10-08T16:55:00+00:00",
         "model_setup": {
             "complete": True,
-            "tag": "Qwen3.6-35B-A3B",
+            "tag": "Qwen4-35B-A3B",
             "completed_at": "2026-10-08T16:55:00+00:00",
         },
     }

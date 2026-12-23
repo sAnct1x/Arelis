@@ -33,7 +33,6 @@ _IDLE_ROTATION: tuple[str, ...] = (
     "camera",
     "contacts",
     "chat",
-    "reality",
     "sentinels",
 )
 _PANEL_ATTRS: tuple[tuple[str, str], ...] = (
@@ -42,7 +41,6 @@ _PANEL_ATTRS: tuple[tuple[str, str], ...] = (
     ("camera", "camera_dock"),
     ("notify", "notify_inbox"),
     ("contacts", "contacts_inbox"),
-    ("reality", "world_window"),
     ("sentinels", "sentinel_window"),
 )
 _TOOL_NODES: dict[str, str] = {

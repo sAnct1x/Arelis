@@ -352,6 +352,12 @@ def detect_analyze_ask(text: str) -> bool:
         return False
     if corrects_a_path(raw):
         return False
+    # Project config / task manifests (.json) are not tabular analyze requests.
+    if re.search(
+        r"(?i)\b(?:run_task|arelis-tasks\.json|package\.json|tsconfig\.json)\b",
+        raw,
+    ):
+        return False
     return mentions_tabular_data(raw)
 
 

@@ -37,7 +37,6 @@ def sync_idle_mode(window) -> None:
         or (not window.notify_inbox.isHidden())
         or (not window.contacts_inbox.isHidden())
         or (not window.calendar_window.isHidden())
-        or (not window.world_window.isHidden())
     )
     filament = active_theme() == "filament"
     # The strip sits above the stage. Showing it on send and hiding it on finish
@@ -73,7 +72,6 @@ def return_to_idle(window) -> None:
     window.history_dock.hide()
     window.camera_dock.hide()
     window.calendar_window.hide()
-    window._hide_world()
     window._calendar_sync_timer.stop()
     window._calendar_sync_watchdog.stop()
     window.notify_inbox.hide()
@@ -139,7 +137,6 @@ def enter_away_rest(window) -> None:
     window.history_dock.hide()
     window.camera_dock.hide()
     window.calendar_window.hide()
-    window._hide_world()
     window._calendar_sync_timer.stop()
     window._calendar_sync_watchdog.stop()
     window.notify_inbox.hide()

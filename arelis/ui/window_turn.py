@@ -171,8 +171,6 @@ class WindowTurn:
             from arelis.ui.avatar_actions import handle_chat_cue
 
             handle_chat_cue(self, text)
-        if not attachments and self._try_physics_verb(text):
-            return
         if not attachments and self._try_tile_speech(text):
             return
         attachments = list(attachments or [])

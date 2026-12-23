@@ -1,4 +1,4 @@
-"""Setup catalog is two Unsloth Qwen3.6 GGUF rows, not Ollama tags."""
+"""Setup catalog is two Unsloth Qwen4 GGUF rows, not Ollama tags."""
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ def _machine(*, vram_gb: float) -> HardwareSnapshot:
 def test_recommend_q4_on_big_machine_q3_on_small_and_no_ollama_tags() -> None:
     big = recommend(_machine(vram_gb=24.0))
     small = recommend(_machine(vram_gb=8.0))
-    assert "Q4_K_M" in big.tag
-    assert "Q3_K_M" in small.tag
+    assert "IQ4_XS" in big.tag
+    assert "IQ3_XXS" in small.tag
     for item in CATALOG:
         blob = " ".join(
             (

@@ -15,11 +15,8 @@ from arelis.config import DEFAULT_CONFIG_PATH
 from arelis.core import prompt_sections as sections
 from arelis.core import turn_prepare as subject
 from arelis.core.agent_loop_helpers import _tool_arg_progress_line
-from arelis.physics.constants import AU_M
 from arelis.ui.filament_desk import FilamentDesk
 from arelis.ui.panels.conversation_composer import _ComposerLineEdit
-from arelis.ui.reality_bridge import RealitySolarController
-from arelis.ui.window_chrome import WindowChrome
 from arelis.voice.wake import match_wake
 
 
@@ -163,40 +160,3 @@ def test_composer_paste_local_files_emits_signal(qt_app, tmp_path: Path, monkeyp
 def test_tool_arg_progress_line_drops_character_count_chatter() -> None:
     assert "characters so far" not in _tool_arg_progress_line("document", 132)
     assert _tool_arg_progress_line("image", 132) == ""
-
-
-def test_solar_fly_to_sun_zooms_in_and_reset_frames_overview(qt_app) -> None:
-    ctrl = RealitySolarController()
-    sun = SimpleNamespace(name="Sun", kind="star", radius=696_340_000.0)
-    ctrl._system = SimpleNamespace(
-        lock="Earth",
-        nbody=SimpleNamespace(find=lambda n: sun if n == "Sun" else None),
-    )
-    ctrl._rebuild_frame_payload = lambda **_k: None  # type: ignore[method-assign]
-    flies: list[tuple[float, float, float]] = []
-    ctrl.cameraFlyRequested.connect(lambda d, y, p: flies.append((d, y, p)))
-
-    ctrl.flyToBody("Sun")
-    assert flies[-1][0] < 1.0 * AU_M
-    assert ctrl._cam_dist_m < 1.0 * AU_M
-
-    ctrl.frameOverview()
-    assert flies[-1][0] == 26.0 * AU_M
-    assert ctrl._cam_dist_m == 26.0 * AU_M
-
-
-def test_tick_atmosphere_skips_when_world_window_is_visible() -> None:
-    class _Dummy(WindowChrome):
-        def __init__(self) -> None:
-            self._atmosphere_phase = 2.0
-            self.world_window = SimpleNamespace(isVisible=lambda: True)
-
-        def isMinimized(self) -> bool:
-            return False
-
-        def isVisible(self) -> bool:
-            return True
-
-    dummy = _Dummy()
-    dummy._tick_atmosphere()
-    assert dummy._atmosphere_phase == 2.0

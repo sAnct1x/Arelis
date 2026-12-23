@@ -686,7 +686,7 @@ def _write_smoke_config(install_dir: Path, dest: Path) -> Path:
 
 
 def seed_completed_first_run_profile(
-    data_dir: Path, *, tag: str = "Qwen3.6-35B-A3B", root: Path | None = None
+    data_dir: Path, *, tag: str = "Qwen4-35B-A3B", root: Path | None = None
 ) -> Path:
     """Pre-seed a profile so the main-window probe is not blocked by first-run.
 
@@ -715,7 +715,7 @@ def seed_completed_first_run_profile(
     )
     models = data_dir / "models"
     models.mkdir(parents=True, exist_ok=True)
-    (models / "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf").write_bytes(b"gguf")
+    (models / "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf").write_bytes(b"gguf")
     # Hand-written YAML: this script stays stdlib-only.
     local = (
         "workspace:\n"
@@ -725,7 +725,7 @@ def seed_completed_first_run_profile(
         f"  fast: {json.dumps(tag)}\n"
         f"  research: {json.dumps(tag)}\n"
         "llamacpp:\n"
-        '  model: "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"\n'
+        '  model: "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"\n'
     )
     (state / "config.local.yaml").write_text(local, encoding="utf-8")
     return workspace

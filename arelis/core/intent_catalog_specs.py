@@ -579,8 +579,10 @@ SCIENCE_CATALOG = IntentSpec(
 # allowed after "the", "all", or "my", so "run the inbox tests" is still her
 # suite (target=) and "run some tests" is not a free slot.
 _DIAGNOSTICS_NAMED = re.compile(
-    r"(?i)(?<!n't )(?<!not )(?<!never )\b"
-    r"(?:run|call|use)\s+(?:the\s+)?diagnostics(?:\s+tool)?(?!\s+on\b)"
+    r"(?i)(?<!n't )(?<!not )(?<!never )\b(?:"
+    r"(?:run|call|use|using)\s+(?:the\s+)?diagnostics(?:\s+tool)?|"
+    r"(?:check|run)\s+(?:tests/test_\w+\.py)"
+    r")"
 )
 _DIAGNOSTICS_SUITE = re.compile(
     r"(?i)(?<!n't )(?<!not )(?<!never )\b(?:"
@@ -616,7 +618,8 @@ _WATCH_ASK = re.compile(
     r"\bhouse watch\b|"
     r"\bwatch status\b|"
     r"\bsecurity (?:watch|status|check)\b|"
-    r"\b(?:open ports|ports open)\b|"
+    r"\b(?:open ports|ports open|listening ports?)\b|"
+    r"\b(?:network\s+listeners?|bound\s+listeners?|inbound\s+(?:watch\s+)?traffic)\b|"
     r"\bmass api\b|"
     r"\b(?:api (?:budget|flood|quota)|being (?:hammered|scanned))\b|"
     r"\b(?:inbound lock|egress mute|auth(?:entication)? fail)\b)"

@@ -56,11 +56,11 @@ async def test_desktop_aliases_and_open_windows_hint(
 
     r_launch = await tool.run(action="launch", app="notepad")
     assert r_launch.ok
-    session.open.assert_awaited_with("notepad")
+    session.open.assert_awaited_with("notepad", quick_snapshot=True)
 
     r_switch = await tool.run(action="switch", window="Firefox")
     assert r_switch.ok
-    session.focus.assert_awaited_with("Firefox")
+    session.focus.assert_awaited_with("Firefox", quick_snapshot=True)
 
     assert (await tool.run(action="list_windows")).ok
     session.windows.assert_awaited_once()
@@ -81,7 +81,9 @@ async def test_desktop_aliases_and_open_windows_hint(
     session.scroll.assert_awaited_with("down", amount=3)
 
     assert (await tool.run(action="type_text", value="hello", field="Editor")).ok
-    session.type_into.assert_awaited_with("hello", into="Editor", ref="", clear=False)
+    session.type_into.assert_awaited_with(
+        "hello", into="Editor", ref="", clear=False, quick_snapshot=True
+    )
 
     # DesktopSession.focus lists open windows when target misses
     real_session = DesktopSession()

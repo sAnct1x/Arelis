@@ -1,9 +1,9 @@
 """The llama.cpp chat models a stranger may actually pick.
 
-Arelis 0.3.3 runs Unsloth Qwen3.6 35B-A3B GGUF through llama.cpp. Two
-rows: UD-Q4_K_M (the default, the file the loader already looks for) and
-UD-Q3_K_M (low VRAM and low RAM fallback). No Ollama name:tag list. No
-Gemma. No DeepSeek. Vision stays on the same 35B weights.
+Arelis runs Unsloth Qwen4 35B-A3B GGUF through llama.cpp. Two rows:
+UD-IQ4_XS (the default, 2 shards totaling ~32.0 GB) and UD-IQ3_XXS
+(smaller 2-shard fallback totaling ~28.7 GB). No Ollama name:tag list.
+No Gemma. No DeepSeek. Vision stays on the same 35B weights via mmproj-BF16.
 """
 
 from __future__ import annotations
@@ -15,23 +15,25 @@ from arelis.setup.hardware import HardwareSnapshot
 
 EMBED_TAG = "nomic-embed-text"
 
-HF_REPO = "unsloth/Qwen3.6-35B-A3B-GGUF"
-Q4_FILENAME = "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
-Q3_FILENAME = "Qwen3.6-35B-A3B-UD-Q3_K_M.gguf"
-# Hugging Face main, bytes: Q4 22134528992, Q3 16600710112.
-Q4_DOWNLOAD_GB = 22.1
-Q3_DOWNLOAD_GB = 16.6
-# GPU floor is the card we actually run with MoE offload, not the GGUF size.
-# Q4 ships on a 12 GB card. Q3 is the smaller-card fallback.
+HF_REPO = "unsloth/Qwen4-35B-A3B-GGUF"
+Q4_FILENAME = "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+Q4_SHARD2_FILENAME = "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf"
+Q3_FILENAME = "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+Q3_SHARD2_FILENAME = "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf"
+# Hugging Face commit 3260a77d6f04ad2a5b227b1915b6a1d148140fad:
+# UD-IQ4_XS: 20516282464 + 11520258240 = 32036540704 bytes (~32.0 GB)
+# UD-IQ3_XXS: 17214963808 + 11520258240 = 28735222048 bytes (~28.7 GB)
+Q4_DOWNLOAD_GB = 32.0
+Q3_DOWNLOAD_GB = 28.7
+# GPU floor is the card we actually run with MoE/Engram offload, not the GGUF size.
+# UD-IQ4_XS ships on a 12 GB card. UD-IQ3_XXS is the smaller-card fallback.
 Q4_MIN_VRAM_GB = 12.0
 Q3_MIN_VRAM_GB = 8.0
-# Experts left on the CPU. Q4 stays 32. Q3 at 28 was measured at 9.96 GB
-# VRAM and 21.8 tok/s.
+# Experts left on the CPU.
 Q4_N_CPU_MOE = 32
 Q3_N_CPU_MOE = 28
-# Micro-batch. Q4 stays 512. Q3 at 2048 was measured: prompt 2.2x
-# faster than 512, same generation speed, lower VRAM (short prompt).
-Q4_UBATCH = 512
+# Micro-batch.
+Q4_UBATCH = 1024
 Q3_UBATCH = 2048
 
 
@@ -47,30 +49,35 @@ class CatalogModel:
     filename: str
     n_cpu_moe: int = Q4_N_CPU_MOE
     ubatch: int = Q4_UBATCH
+    shards: tuple[str, ...] = ()
 
 
 CATALOG: tuple[CatalogModel, ...] = (
     CatalogModel(
-        "Qwen3.6-35B-A3B-UD-Q4_K_M",
+        "Qwen4-35B-A3B-UD-IQ4_XS",
         "Qwen",
         "Recommended",
         Q4_DOWNLOAD_GB,
         Q4_MIN_VRAM_GB,
-        "The usual chat model. About 22.1 GB.",
+        "The usual chat model (2 files). About 32.0 GB.",
         HF_REPO,
         Q4_FILENAME,
+        Q4_N_CPU_MOE,
+        Q4_UBATCH,
+        (Q4_FILENAME, Q4_SHARD2_FILENAME),
     ),
     CatalogModel(
-        "Qwen3.6-35B-A3B-UD-Q3_K_M",
+        "Qwen4-35B-A3B-UD-IQ3_XXS",
         "Qwen",
         "Smaller, for less memory",
         Q3_DOWNLOAD_GB,
         Q3_MIN_VRAM_GB,
-        "The same chat model in a smaller file. About 16.6 GB.",
+        "The same chat model in smaller files (2 files). About 28.7 GB.",
         HF_REPO,
         Q3_FILENAME,
         Q3_N_CPU_MOE,
         Q3_UBATCH,
+        (Q3_FILENAME, Q3_SHARD2_FILENAME),
     ),
 )
 
@@ -111,9 +118,9 @@ def disk_needed_gb(model: CatalogModel) -> float:
 
 
 def recommend(hardware: HardwareSnapshot) -> CatalogModel:
-    """Q4_K_M when the machine fits it, otherwise the Q3_K_M fallback."""
-    q4 = _row("Q4_K_M")
-    q3 = _row("Q3_K_M")
+    """UD-IQ4_XS when the machine fits it, otherwise the UD-IQ3_XXS fallback."""
+    q4 = _row("IQ4_XS")
+    q3 = _row("IQ3_XXS")
     if fits(q4, hardware):
         return q4
     return q3
@@ -124,7 +131,7 @@ def why(model: CatalogModel, hardware: HardwareSnapshot) -> str:
     bits: list[str] = []
     bits.append(hardware.plain_card())
     bits.append(model.summary)
-    if "Q4_K_M" in model.tag and (hardware.vram_gb or 0) >= Q4_MIN_VRAM_GB:
+    if "IQ4_XS" in model.tag and (hardware.vram_gb or 0) >= Q4_MIN_VRAM_GB:
         bits.append(
             "This is the size we run every day on a similar 12 GB card. "
             "Tools, search, and files work without crowding the rest of Windows."

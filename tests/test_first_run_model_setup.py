@@ -87,8 +87,10 @@ def test_download_keeps_partial_and_resumes_with_range(
     q3 = hf_file_url(Q3_FILENAME)
     assert "/resolve/main/" not in q4
     assert "/resolve/main/" not in q3
-    assert "edc6f12e7bb90602ca1d34faecbec9844137b7fe" in q4
-    assert "92d1611d9d709e3f5aa9820e44768d9eb78f8d9c" in q3
+    assert "3260a77d6f04ad2a5b227b1915b6a1d148140fad" in q4
+    assert "3260a77d6f04ad2a5b227b1915b6a1d148140fad" in q3
+    assert "UD-IQ4_XS/" in q4
+    assert "UD-IQ3_XXS/" in q3
 
     with pytest.raises(RuntimeError):
         download_file(url, dest, expected_bytes=len(payload), sha256=digest)
@@ -271,7 +273,7 @@ def test_record_model_choice_pins_llamacpp_model_and_context_cap(
     monkeypatch.setattr("arelis.setup.state.marker_path", lambda: tmp_path / "marker.json")
     monkeypatch.setattr("arelis.setup.state.state_dir", lambda: tmp_path)
 
-    record_model_choice("Qwen3.6-35B-A3B-UD-Q3_K_M")
+    record_model_choice("Qwen4-35B-A3B-UD-IQ3_XXS")
     data = yaml.safe_load(local.read_text(encoding="utf-8"))
     assert data["llamacpp"]["model"] == Q3_FILENAME
     assert data["llamacpp"]["default_cap"] == 32768
@@ -287,17 +289,17 @@ def test_record_model_choice_pins_llamacpp_model_and_context_cap(
     assert args[args.index("-ub") + 1] == "2048"
     assert args[args.index("--n-cpu-moe") + 1] == "28"
 
-    record_model_choice("Qwen3.6-35B-A3B-UD-Q4_K_M")
+    record_model_choice("Qwen4-35B-A3B-UD-IQ4_XS")
     data = yaml.safe_load(local.read_text(encoding="utf-8"))
     assert data["llamacpp"]["model"] == Q4_FILENAME
-    assert data["llamacpp"]["ubatch"] == 512
+    assert data["llamacpp"]["ubatch"] == 1024
     args = llama_server_args(
         binary="llama-server",
         model=data["llamacpp"]["model"],
         mmproj="p.gguf",
         config=data,
     )
-    assert args[args.index("-ub") + 1] == "512"
+    assert args[args.index("-ub") + 1] == "1024"
 
     shipped = yaml.safe_load(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
     shipped_args = llama_server_args(

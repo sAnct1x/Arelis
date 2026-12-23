@@ -27,21 +27,21 @@ From `arelis/config/default.yaml`:
 
 | Role | Name | What it actually is |
 |---|---|---|
-| `fast` | `Qwen3.6-35B-A3B` | Day-to-day name sent to llama-server. File and git work stays here. |
-| `research` | `Qwen3.6-35B-A3B` | Same name. A deeper loop: more rounds, research tools. |
-| `vision` | `Qwen3.6-35B-A3B` | Same weights. The 35B reads pictures itself. |
+| `fast` | `Qwen4-35B-A3B` | Day-to-day name sent to llama-server. File and git work stays here. |
+| `research` | `Qwen4-35B-A3B` | Same name. A deeper loop: more rounds, research tools. |
+| `vision` | `Qwen4-35B-A3B` | Same weights. The 35B reads pictures itself. |
 | embed | `nomic-embed-text` | Recall and document search, on the CPU embed server. |
 
-Chat is Qwen3.6 35B-A3B on llama.cpp. The recommended file is 22.1 GB.
-A machine with less memory uses the smaller file, 16.6 GB.
+Chat is Qwen4 35B-A3B on llama.cpp (`unsloth/Qwen4-35B-A3B-GGUF`). The recommended build is `UD-IQ4_XS` (2 shards, ~32.0 GB total).
+A machine with less memory uses `UD-IQ3_XXS` (2 shards, ~28.7 GB total).
 
 ## The context window
 
-`llamacpp.default_cap` ships at 32768. The history budget is the smaller of
+`llamacpp.default_cap` ships at 32768 (local Qwen4 configs often raise this to 65536). The history budget is the smaller of
 that cap and the `n_ctx` llama-server reports.
 
 The window is paid for in graphics memory whether or not a conversation
-fills it. The 35B on a 12 GB card uses 32768.
+fills it. The 35B on a 12 GB card ships at 32768.
 
 The persona, the tool policy, and the skinny schemas already add up to
 about 5,500 tokens before you have said anything, and history needs the
@@ -50,10 +50,10 @@ persona lives. `tests/test_prompt_fits_window.py` holds that math in place.
 
 ## Pictures on the 35B
 
-When chat uses llama.cpp, the model is Qwen 3.6 35B. A picture you send
+When chat uses llama.cpp, the model is Qwen4 35B-A3B. A picture you send
 is read by that same model. Attach a picture in chat and ask about it:
-the pixels go in that same request as your words. The server loads a Q8
-picture file next to the weights, keeps flash attention off, and caps
+the pixels go in that same request as your words. The server loads the BF16
+picture file (`mmproj-BF16.gguf`) next to the weights and caps
 each picture at 1024 image tokens. If the 35B was already running,
 restart it once so it loads that file.
 
@@ -70,7 +70,7 @@ Parakeet TDT 0.6B v3 (int8, CPU); the pack downloads on first use into
 Kokoro-82M (`af_heart`), Piper Jenny as fallback. More in
 [voice-wake.md](voice-wake.md).
 
-Qwen3.6 streams its native thinking one token per SSE frame. The
+Qwen4 streams its native thinking one token per SSE frame. The
 thinking dock on screen just joins all of those into one wrapping
 paragraph for you to read. Housekeeping details sit below it rather
 than cluttering the actual thought process. A vision look uses that
