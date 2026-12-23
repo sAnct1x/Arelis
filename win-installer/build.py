@@ -1213,8 +1213,8 @@ def verify() -> None:
         raise SystemExit(1)
 
     say("  the app's own modules import in the tree...")
-    # Catch a prune that deletes a binding the UI imports at startup (QtOpenGL via
-    # solar_gl) even when QT_MODULES still imports cleanly. Scratch data root so
+    # Catch a prune that deletes a binding the UI imports at startup
+    # even when QT_MODULES still imports cleanly. Scratch data root so
     # nothing touches a real profile.
     data_root = tempfile.mkdtemp(prefix="arelis_verify_")
     ui_env = dict(
@@ -1225,7 +1225,6 @@ def verify() -> None:
     )
     try:
         module_probe = (
-            "import arelis.ui.solar_gl;"
             "import arelis.ui.launch;"
             "import arelis.ui.app;"
             "print('modules ok')"

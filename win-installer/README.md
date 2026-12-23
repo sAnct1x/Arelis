@@ -214,7 +214,7 @@ this repository.
 
 CI runs `.github/workflows/installer-smoke.yml` after the Windows installer
 build (and on demand via `workflow_dispatch`). It silent-installs the setup
-exe, probes `import arelis.ui.launch` / `arelis.ui.solar_gl`, looks for a real
+exe, probes `import arelis.ui.launch` / `arelis.ui.app`, looks for a real
 top-level window from `{app}\python.exe -m arelis --config ...`, then exercises
 upgrade, downgrade, and wipe uninstall. Logs land in the `installer-smoke-logs`
 artifact. See `scripts/installer_smoke.py`.

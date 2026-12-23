@@ -966,7 +966,6 @@ os.environ["ARELIS_ALLOW_OFFSCREEN"] = "1"
 os.environ["ARELIS_DATA_DIR"] = os.environ["SMOKE_DATA_DIR"]
 os.environ["PYTHONUTF8"] = "1"
 import arelis.ui.launch  # noqa: F401
-import arelis.ui.solar_gl  # noqa: F401
 from PySide6.QtWidgets import QApplication
 from arelis.ui.app import ArelisWindow, BusBridge
 from arelis.core.bus import EventBus
@@ -1021,7 +1020,7 @@ def _import_probe(install_dir: Path) -> dict[str, Any]:
             str(py),
             "-I",
             "-c",
-            "import arelis.ui.launch, arelis.ui.solar_gl",
+            "import arelis.ui.launch, arelis.ui.app",
         ],
         cwd=install_dir,
         env=env,

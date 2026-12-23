@@ -17,7 +17,6 @@ on:
       - "pyproject.toml"
       - "arelis/main.py"
       - "arelis/ui/launch.py"
-      - "arelis/ui/solar_gl.py"
       - "scripts/installer_smoke.py"
       - ".github/workflows/windows-installer.yml"
       - ".github/workflows/installer-smoke.yml"
