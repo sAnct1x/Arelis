@@ -676,8 +676,12 @@ def test_her_control_is_invalidated_on_the_gui_thread_never_her_render_thread(
     )
     host._dead = True  # only the render thread is under test
     render.dispose()
-    for _ in range(100):
-        if not render.isRunning() and render not in qq3d_avatar._LIVE:
+    for _ in range(250):
+        if (
+            not render.isRunning()
+            and render not in qq3d_avatar._LIVE
+            and getattr(render, "_control", None) is None
+        ):
             break
         QTest.qWait(20)
     host.close()

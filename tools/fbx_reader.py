@@ -9,7 +9,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.spatial.transform import Rotation
+
+try:
+    from scipy.spatial.transform import Rotation
+except ImportError:  # optional offline retargeting tool dependency
+    Rotation = None  # type: ignore[assignment,misc]
 
 FBX_MAGIC = b"Kaydara FBX Binary  \x00\x1a\x00"
 FBX_TICKS_PER_SEC = 46186158000.0

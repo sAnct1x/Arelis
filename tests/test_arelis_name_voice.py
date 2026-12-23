@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from arelis.voice import kokoro_tts as kt
 from arelis.voice.sherpa_stt import _encode_hotword_tokens, _hotwords_file, _load_token_vocab
 from arelis.voice.stt import scrub_transcript
@@ -94,6 +96,11 @@ def test_natural_clock_times_in_spoken_and_kokoro_text() -> None:
 
     kokoro_pre = kt.prepare_kokoro_text("It's 6:00 PM, Arelis.")
     assert "six PM" in kokoro_pre
+
+
+def test_natural_clock_times_kokoro_phonemize() -> None:
+    pytest.importorskip("espeakng_loader")
+    kokoro_pre = kt.prepare_kokoro_text("It's 6:00 PM, Arelis.")
     ipa = kt._phonemize(kokoro_pre, "en-us")
     assert "zˈiəɹoʊ" not in ipa
     assert "əɹˈɛlɪs" in ipa
