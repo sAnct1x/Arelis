@@ -210,9 +210,7 @@ started.
 | Research | `arelis/research/` | Deterministic multi-source report (excerpts, not an LLM synthesis). The tool is `research_report` |
 | Eval | `arelis/eval/` | Scripted board. Scores whether the guards still catch a canned mistake. It does not score live tool choice |
 | Voice | `arelis/voice/` | Listening and speaking; `prepare.py` is the first-open fetch. See [voice-wake.md](voice-wake.md) |
-| Spatial | `arelis/spatial/` | World engine, grants, hand-tracking takes. Pose input is not a chat turn |
-| Earth | `arelis/earth/` | Native Qt Quick 3D Earth Zone V2 inside Reality: Esri Satellite / Dark / Streets tiles up to Z17, 3D buildings, live orbital/flight/maritime/camera/event feeds, watch zones, and DVR. See [earth.md](earth.md) |
-| Physics | `arelis/physics/` | Reality's solar system: Horizons initial conditions, REBOUND, IAU attitude |
+| Spatial | `arelis/spatial/` | Hand-tracking takes and spatial grants. Pose input is not a chat turn |
 | Sentinel | `sentinel/` + `arelis/ui/overseer_runtime.py` | Background research/integrity swarm + native Qt Quick 3D Overseer window (`sentinel_host.py`). See [sentinels.md](sentinels.md) |
 | Calendar | `arelis/calendar/` | Google / Outlook OAuth. See [calendar-oauth.md](calendar-oauth.md) |
 | Memory | `arelis/memory/` | SQLite archive plus recall |
@@ -220,13 +218,14 @@ started.
 | Paths | `arelis/paths.py` | Resolves installed vs. checkout roots. Always use this. Never hand-write a path for a write |
 
 Only one chat model ever sits in graphics memory at a time. Chat is
-Qwen3.6 35B-A3B on llama.cpp. The recommended file is 22.1 GB. A
-machine with less memory uses the smaller file, 16.6 GB. The shipped
-name in `default.yaml` is `Qwen3.6-35B-A3B` for both Fast and
+Qwen4 35B-A3B on llama.cpp (`unsloth/Qwen4-35B-A3B-GGUF`). The
+recommended build is `UD-IQ4_XS` (2 shards, ~32.0 GB total). A
+machine with less memory uses `UD-IQ3_XXS` (2 shards, ~28.7 GB total).
+The shipped name in `default.yaml` is `Qwen4-35B-A3B` for both Fast and
 Research. Research mode is just a deeper reasoning loop on the same
 weights. File work always stays on Fast. That model can see images
-itself, so `models.vision` only exists as a fallback for a model that
-can't. Full details in [models.md](models.md).
+itself via `mmproj-BF16.gguf`, so `models.vision` only exists as a
+fallback for a model that can't. Full details in [models.md](models.md).
 
 The persona text and the compact tool-policy block stay byte-identical
 across every turn. Shipped config keeps the full skinny tool schema
@@ -272,7 +271,6 @@ you do, you land in the full workbench: chat, composer, and docks.
 | Settings | Audio / window / allow / notify / roots / memory. Mail is a form on Notify: Gmail address and app password. The password is not shown again after Apply, and it is stored in `data/secrets.yaml`. Phone pairing (the QR and a token) is on that same tab. Calendar OAuth is not a Settings tab. Use `arelis --auth-calendar` (see [calendar-oauth.md](calendar-oauth.md)) |
 | Themes | View → Themes. **Filament** is the main theme and the default for new installs; **Sodium (legacy)** and **Night (legacy)** stay fully working. An install that never picked a theme before filament became the default is pinned to sodium on first load (`config.settle_theme`). Filament is made for a row of desks: three monitors is the intended layout; 1 and 2 still work. Saved to `data/config.local.yaml`. Confirms change with the face: sodium raises the Allow card, filament asks out loud. Sends, deletes, and calendar writes pause on filament the same as the other themes, and a spoken yes is the approval. A calendar change you already named stays light, the same as sodium, except a delete, which always pauses. Image, opening a page, a workspace write, and opening something on the desk stay free on filament. Switching theme switches that policy. Filament is a desk presence: coil at first rest or away-idle, unwrapped once in use. Slim title bar, say “hey arelis”, and 1 / 2 / 3 stay on the primary desk. 1 / 2 / 3 are desk counts, not Windows monitor numbers; default is one primary desk. Text lives on the chat plate. The thinking title breathes while a turn is running. Each title has its own particle on the current (same motion as the word). Click the bead or the word. HWND stays opaque; tiles are floating resizable plates. The field paints a horizontal band and remasks only on span / resize, not every atmosphere tick. Dust stamps live in RAM; camera preview convert is a worker, not the HWND thread |
 | Display | Same model as Chrome / VS Code / Office. Qt 6 per-monitor DPI: a 4K panel at 150% is ~2560×1440 logical, not a second 4K mode. First-launch size (1440×900) shrinks to the current work area so 1080p fits; 2K and 4K stay that size until you maximize. Restored geometry that landed on an unplugged monitor moves back. Settings → window → Interface scale is an optional zoom on top of the OS (`ui.scale`, default 1.0, needs a restart). Chat text size is just the transcript (Ctrl+= / − / 0). |
-| Reality | A floating 3D window (native Qt Quick 3D / Direct3D 11). View → Reality / Ctrl+8, or the filament Reality chip. Only on a source checkout (`world_stage_allowed`). Needs `pip install -e ".[spatial]"` for hand tracking and `.[astro]` for REBOUND / JPL DE440s ephemeris. None of it ships in the installer. Default size 1280×800. Hosts the Solar System (DE440s planetary positions, moons, orbital mechanics, time scrub) and Earth Zone (high-precision `256×128` `EarthSphereGeometry`, Esri Satellite / Dark Tactical / Streets tiles up to Z17, extruded 3D buildings, live feeds, watch zones, and DVR/MP4 capture). See [earth.md](earth.md) |
 
 Under **Settings → window**, you can have unused panels fold away
 after 30, 45, or 60 minutes of no clicking, typing, sending, or wake
@@ -328,8 +326,6 @@ connected. Until then, if you ask, she'll just tell you she can't.
 | `plot` | PNG: line / scatter / residuals / histogram / bar / subplots, or `expr=` for a formula | Yes |
 | `document` | PDF, Word, Excel, CSV, markdown. Lands under `outputs/documents/` | Yes |
 | `catalog` | arXiv, Horizons; APOD / ADS once you add a free key | No |
-| `solar` | Reality's N-body sim (Horizons VECTORS + REBOUND IAS15). Source checkout only. Approach and orbit views, inspect-only fly camera, IAU spheres. No landing | Yes |
-| `earth` | The Earth view inside Reality. Inventory lives in `feeds.py` (109 shipped / 24 keyed / 3 coming later / 4 left out). Source checkout only. See [earth.md](earth.md) | No |
 | `clipboard` / `ocr` / `vision` / `camera` | Paste, read screen text, look at an image, use the webcam | Yes (webcam capture answers to the same vision toggle as looking at a still) |
 | `memory` / `recall` / `tasks` / `goals` | Remembering things, chores, "what needs my attention". `recall action=docs` searches indexed files / PDFs | Mutates: yes |
 | `inbox` / `send_email` / `schedule` | Mail and timed jobs | Sending: yes. Creating a job: yes. Listing the inbox is free; trash / archive / move / flag actions: yes |
@@ -376,16 +372,12 @@ reads the page (tiled when a named problem is missing on a huge
 still). Follow-ups about a paragraph or problem stay on the desk,
 not the webcam. See [desktop-control.md](desktop-control.md).
 
-## Reality
+## Idle timers and background indexing
 
-Reality is a standalone Qt Quick 3D (Direct3D 11) window built around
-`arelis/ui/reality_host.py`, `arelis/earth/`, `arelis/physics/`, and
-`arelis/spatial/`. The world button, Filament Reality chip, `Ctrl+8`, or
-spatial grant opens it. There is no room and no `room_id == physics` gate.
-Source checkout only (`world_stage_allowed`, omitted from packaged
-installers). Idle UI timers pause cleanly when minimized or hidden to the
+Idle UI timers pause cleanly when minimized or hidden to the
 tray (`WindowChrome._tick_atmosphere`, `CaptionHover`) and background indexing
-(`_on_index_tick`) prevents overlapping batch runs.
+(`_on_index_tick`) prevents overlapping batch runs. The 3D Reality/Earth/Solar
+stage was retired in 0.3.5.
 
 ## Memory and safety
 
@@ -478,12 +470,6 @@ this.
 | `data/profile.yaml` | Who you are and where you live |
 | `data/jobs.yaml` | Scheduled jobs: hand-editable, paired with Task Scheduler entries at `\Arelis\<id>` |
 | `arelis/jobs/` | Job storage, Windows task XML generation, the unattended runner |
-| `arelis/physics/` | Reality Solar System physics, JPL DE440s ephemeris (`ephem.py`), and starfield |
-| `arelis/earth/` | Earth Zone V2 tiles, 3D buildings, live telemetry feeds, maritime/cameras/internet, watch zones, and DVR. See [earth.md](earth.md) |
-| `arelis/ui/reality_host.py` | Native Qt Quick 3D hosts for Solar System and Earth Zone |
-| `arelis/ui/reality_earth_bridge.py` | QML bridge driving Earth Zone tiles, async search, layers, 3D buildings, and DVR |
-| `arelis/ui/reality_geom.py` | Procedural 3D geometries (including `256×128` `EarthSphereGeometry`) |
-| `arelis/assets/reality/` | Qt Quick 3D QML scenes and shaders for Solar System and Earth Zone |
 | `arelis/ui/splash.py` | 60 FPS Harmonic Astrolabe & Keplerian Orrery launch splash and cross-dissolve handoff |
 | `arelis/spatial/` | Hand-tracking and spatial input engine (source checkout only) |
 | `outputs/physics/takes/` | Hand-tracking takes: if it's not saved in a take, it didn't happen |

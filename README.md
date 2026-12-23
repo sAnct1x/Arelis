@@ -7,7 +7,7 @@ no cloud API. She searches the web, drives her own browser, and works
 through math and charts right in chat. She asks before she sends or
 deletes anything.
 
-**Overview video:** https://youtu.be/TWZqnyHlh4M • **Download:** [v0.3.4](https://github.com/sAnct1x/Arelis/releases/latest)
+**Overview video:** https://youtu.be/TWZqnyHlh4M • **Download:** [v0.3.5](https://github.com/sAnct1x/Arelis/releases/latest)
 
 ## What it does
 
@@ -37,7 +37,7 @@ added later. The core program works without them.
 
 ## Quick start
 
-**To install:** Download the latest installer from [GitHub releases](https://github.com/sAnct1x/arelis/releases/latest) (`Arelis-0.3.4-win64-setup.exe`, about 293 MB). Run it. The first time you open Arelis, she'll ask which folder she can use, then download a chat model. That's it. More in [first-run.md](docs/first-run.md).
+**To install:** Download the latest installer from [GitHub releases](https://github.com/sAnct1x/arelis/releases/latest) (`Arelis-0.3.5-win64-setup.exe`, about 293 MB). Run it. The first time you open Arelis, she'll ask which folder she can use, then download a chat model. That's it. More in [first-run.md](docs/first-run.md).
 
 If you tried an installer from 0.2.4 to 0.2.9, those were broken and never opened. 0.3.0 and later fix that, so just run the new one.
 
@@ -80,7 +80,7 @@ scripts still ask.
 
 ## Installing
 
-Download the latest setup file from [GitHub releases](https://github.com/sAnct1x/arelis/releases/latest): `Arelis-0.3.4-win64-setup.exe` (about 293 MB download, about 0.9 GB installed). Run it. It installs per-user into `%LOCALAPPDATA%\Programs\Arelis`, so no administrator prompt.
+Download the latest setup file from [GitHub releases](https://github.com/sAnct1x/arelis/releases/latest): `Arelis-0.3.5-win64-setup.exe` (about 293 MB download, about 0.9 GB installed). Run it. It installs per-user into `%LOCALAPPDATA%\Programs\Arelis`, so no administrator prompt.
 
 ### First run
 
@@ -100,8 +100,8 @@ The installer isn't code-signed, so SmartScreen will warn you. That's
 normal. To verify your download wasn't corrupted, check the SHA-256:
 
 ```powershell
-Get-FileHash .\Arelis-0.3.4-win64-setup.exe -Algorithm SHA256
-Get-Content .\Arelis-0.3.4-win64-setup.exe.sha256
+Get-FileHash .\Arelis-0.3.5-win64-setup.exe -Algorithm SHA256
+Get-Content .\Arelis-0.3.5-win64-setup.exe.sha256
 ```
 
 The two hashes should match. Both files are in the release.
@@ -294,16 +294,12 @@ hand first. Daily dated memory copies stay off. See
 
 Type `/tools` in the chat for the full list of what she can do.
 
-## Source-only features
-
-If you're running from source, you get **Reality**—a native Qt Quick 3D (Direct3D 11) 3D Solar System (NASA JPL DE440s ephemeris) and Earth Zone (high-resolution Esri satellite/dark/streets imagery down to street level, 3D buildings, live orbital/flight/maritime/camera/event feeds, watch zones, and DVR rewind; see [earth.md](docs/earth.md)). The world button, filament Reality chip, and spatial grant open that window. Installed copies do not ship the 3D Reality stage.
-
 ## Known limitations
 
 Test coverage is good for most features, but voice timing, the phone
 app, and image generation have mainly been tested on my hardware. If
 something behaves oddly on yours, open an issue. Current release is
-**0.3.4**. See [whats-new.md](docs/whats-new.md) for changes.
+**0.3.5**. See [whats-new.md](docs/whats-new.md) for changes.
 
 ## Common issues
 
@@ -318,7 +314,7 @@ something behaves oddly on yours, open an issue. Current release is
 | Document | What's in it |
 |---|---|
 | [Overview video](https://youtu.be/TWZqnyHlh4M) | Demo and walkthrough on the [Arelis Lab channel](https://www.youtube.com/@ArelisLab) |
-| [whats-new.md](docs/whats-new.md) | 0.3.4 and upcoming 0.3.5 changes |
+| [whats-new.md](docs/whats-new.md) | 0.3.5 release notes and history |
 | [jobs.md](docs/jobs.md) | Timed prompts, emailed |
 | [first-run.md](docs/first-run.md) | First open: folder, model download, dropped connection |
 | [models.md](docs/models.md) | Which models, and why |
@@ -344,7 +340,6 @@ something behaves oddly on yours, open an issue. Current release is
 | [calendar-sign-in-again.md](docs/calendar-sign-in-again.md) | When Google asks you to sign in again |
 | [architecture.md](docs/architecture.md) | How the code is organized |
 | [dev-tools.md](docs/dev-tools.md) | Repo scan and PR scope check |
-| [earth.md](docs/earth.md) | Earth view inside Reality (source checkout) |
 | [sentinels.md](docs/sentinels.md) | Sentinels window: watch the swarm live |
 | [telemetry.md](docs/telemetry.md) | Logs, on your disk |
 | [SECURITY.md](SECURITY.md) | Threat model and private vulnerability reporting |

@@ -1,8 +1,9 @@
 # What's new
 
-This checkout is **0.3.4** (preparing for **0.3.5**). The latest published release is **0.3.4**: [download it here](https://github.com/sAnct1x/Arelis/releases/latest). The 0.2.4 to 0.2.9 installers were broken (they closed at startup), so use 0.3.0 or newer.
+This checkout is **0.3.5**. The latest published release is **0.3.5**: [download it here](https://github.com/sAnct1x/Arelis/releases/latest). The 0.2.4 to 0.2.9 installers were broken (they closed at startup), so use 0.3.0 or newer.
 
-Notes: [v0.3.4](releases/v0.3.4.md). Older:
+Notes: [v0.3.5](releases/v0.3.5.md). Older:
+[v0.3.4](releases/v0.3.4.md).
 [v0.3.3](releases/v0.3.3.md).
 [v0.3.2.1](releases/v0.3.2.1.md).
 [v0.3.2](releases/v0.3.2.md).
@@ -15,9 +16,16 @@ Notes: [v0.3.4](releases/v0.3.4.md). Older:
 [v0.2.3](releases/v0.2.3.md). [v0.2.2](releases/v0.2.2.md).
 [v0.2.1](releases/v0.2.1.md).
 
-## 0.3.5 (in progress)
+## 0.3.5
 
-- Reality: retired the legacy V1 CesiumJS/Chromium globe and offscreen `QOpenGLWidget` Solar lab in favor of the unified native Qt Quick 3D (Direct3D 11) Reality V2 stack. Solar System runs on local NASA JPL DE440s ephemerides with live orbital mechanics; Earth Zone V2 now uses a high-precision `256×128` `EarthSphereGeometry`, street-level zoom down to `0.35 km` (Z17) with `7×5` parallel tile stitching, Esri Satellite / Dark Tactical / World Street Map basemaps, anchored extruded 3D buildings, debounced async place/street search, smooth logarithmic zoom, DVR timeline scrub auto-entry from live mode, and an active-Earth Watch tile-CDN burst allowance. See [earth.md](earth.md).
+Qwen4-35B-A3B becomes the default local chat model, built-in FLUX.2 klein 4B
+image generation replaces the need for a separate ComfyUI install, Arelis's
+Qt Quick 3D figure gains a single-piece sheer silk gown and full Mixamo motion
+suite, the Reality stage is retired, and 0.3.5 ships hardened sandboxing,
+Overseer 3D upgrades, Android companion v11, and full QA fixes. Full notes:
+[v0.3.5](releases/v0.3.5.md).
+
+- Models, Reality retirement & QA fixes: upgraded the default local model to `unsloth/Qwen4-35B-A3B-GGUF` (`UD-IQ4_XS`, 2 shards ~32.0 GB with `mmproj-BF16.gguf` multimodal vision; `UD-IQ3_XXS` ~28.7 GB smaller fallback); retired the 3D Reality/Earth/Solar stage and its `solar`/`earth` tools and `Ctrl+8` shortcut to focus on core assistant, Sentinels, and avatar/Filament quality; bumped the Android companion to `versionCode 11` (`0.3.5`); and fixed 15 QA/live-benchmark issues across SMS intent guards, compound scientific `temperature` detection, `run_task`/JSON analyze routing, `diagnostics`/`watch` routing, multi-step mutation progress tracking, ODE `y'(x)` parsing, `analyze` column aliases, and multi-CSV SQL JOIN loading.
 - Launch splash & handoff: replaced the basic loading rings with a 60 FPS mathematical **Harmonic Astrolabe & Keplerian Orrery** (live Newton–Raphson Kepler solver $E - e \sin E = M$, golden-angle phyllotaxis, Schwarzschild-warped geodesic grid, and Einstein ring) using Arelis's unified display/mono font stack, non-blocking shell-build pumping, reduced-motion Ready state handling, and a synchronized orbital-bloom cross-dissolve into the main window.
 - Avatar, Filament & Window UX: refined Arelis's Qt Quick 3D idle posture with a grounded lower-body stance (planted feet, no sliding or whole-body spin), naturally hanging arms, living finger curl/breathing, skeleton-locked veil shaders, embodiment bridge in the stable prefix, precomputed QQ3D pipeline cache (eliminating main-thread stalls), frameless top-border resize with a bottom-right size grip, and calmer Filament tree, dust layers, and idle tray/minimize timer guards. See [avatar.md](avatar.md).
 - Chat, LLM & performance: worked steps painted in chat stay cleanly formatted without duplicate wrap-ups, KV cache prefixes stay warm across multi-round turns and same-model rewarm, optional `agent.reasoning_effort` supports scalar or per-role configuration (omitted by default and on `think=False` spoken turns), and background indexing skips overlapping batches. See [models.md](models.md).
